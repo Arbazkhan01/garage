@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Phone, Menu, X, ShieldCheck, ChevronRight, Gauge, Activity, User, Shield, Wrench } from 'lucide-react';
+import { Phone, Menu, X, ShieldCheck, ChevronRight, Gauge, Activity, User, Shield, Wrench, LogIn, LogOut } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 import { AuthService } from '../services/authService';
 
@@ -52,6 +52,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
       navigate(pathOrHash);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  const handleLogout = () => {
+    setMobileMenuOpen(false);
+    AuthService.logout();
+    navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navLinks = [
@@ -176,6 +183,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
               <span>{BRAND_INFO.phoneDisplay}</span>
             </a>
 
+            {currentUser ? (
+              <button
+                onClick={handleLogout}
+                title={`Signed in as ${currentUser.name} (${currentUser.role})`}
+                className="flex items-center gap-2 text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 hover:text-white py-2.5 px-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+                id="nav-logout-btn"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => handleNavigation('/login')}
+                className="flex items-center gap-2 text-xs font-tech font-bold uppercase tracking-wider text-white py-2.5 px-3.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 transition-colors"
+                id="nav-login-btn"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#ff5500]" />
+                <span>Login</span>
+              </button>
+            )}
+
             <button
               onClick={() => {
                 if (onBookClick && location.pathname === '/') {
@@ -259,6 +287,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
               )}
 
               <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
+                {currentUser ? (
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#141820] text-white border border-white/10 font-tech text-xs tracking-wider"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Logout ({currentUser.name})</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleNavigation('/login')}
+                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#141820] text-white border border-white/10 font-tech text-xs tracking-wider"
+                  >
+                    <LogIn className="w-4 h-4 text-[#ff5500]" />
+                    <span>Login</span>
+                  </button>
+                )}
+
                 <a
                   href={`tel:${BRAND_INFO.phoneRaw}`}
                   className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#141820] text-white border border-white/10 font-tech text-xs tracking-wider"
