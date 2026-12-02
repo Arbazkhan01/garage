@@ -164,7 +164,7 @@ Demo accounts (password `password123`): `vikram@torqx.com` (customer), `admin@to
 3. **No real payments, SMS, email, or WhatsApp API.** These are simulated. The WhatsApp button is just a `wa.me` link.
 4. **Placeholder contact details.** `BRAND_INFO` phone `+91 98765 43210`, address, and map link are dummies.
 5. **Hard-coded demo booking** `TORQX-2026-00482` in the Navbar "Live Tracker" link.
-6. **Type error.** `npm run lint` fails on one inspection report in `demoData.ts` (missing `tyres`, `battery`).
+6. ~~Type error in `demoData.ts`~~ Fixed: `npm run lint` passes.
 7. **Very large components** (Admin/Customer dashboards, BookingWizard, ServiceTracker) mix UI and logic. Split them before making big changes.
 8. **Unused code and deps**: see section 6 and the stack table.
-9. **No tests, no ESLint, no CI.** There's also no git repository yet.
+9. **No tests, no ESLint, no CI.** Work happens on the `dev` branch (`main` tracks `origin/main`).

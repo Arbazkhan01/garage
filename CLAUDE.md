@@ -27,7 +27,7 @@ npm run preview      # preview the build
 npm run lint         # tsc --noEmit (type check only, no ESLint)
 ```
 
-There are no tests. `npm run lint` currently reports 1 known type error in `src/data/demoData.ts` (an inspection report missing `tyres` and `battery`).
+There are no tests. `npm run lint` currently passes with no type errors.
 
 ## Where things live
 

@@ -1866,6 +1866,22 @@ export const DEMO_INSPECTIONS: Record<string, InspectionReport> = {
           { id: 'b-2', name: 'Rear Brake Pads', status: 'GOOD', measurement: '5.9 mm' }
         ]
       },
+      tyres: {
+        title: 'Wheels & Tyres',
+        icon: 'Compass',
+        items: [
+          { id: 't-1', name: 'Front Tyres Tread Depth', status: 'GOOD', measurement: '6.0 mm' },
+          { id: 't-2', name: 'Rear Tyres Tread Depth', status: 'GOOD', measurement: '6.2 mm' }
+        ]
+      },
+      battery: {
+        title: 'Electrical & Battery',
+        icon: 'Zap',
+        items: [
+          { id: 'bt-1', name: 'Resting Voltage (12V AGM)', status: 'GOOD', measurement: '12.6 Volts' },
+          { id: 'bt-2', name: 'Alternator Charging Rate', status: 'GOOD', measurement: '14.3 Volts under load' }
+        ]
+      },
       suspension: {
         title: 'Suspension & Steering',
         icon: 'Activity',
