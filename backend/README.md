@@ -1,0 +1,132 @@
+# TORQX AUTOCARE: Backend API
+
+Python **FastAPI** + **SQLAlchemy 2** + **MySQL**. It is a server-side version of what the frontend currently keeps in
+`localStorage`: every `torqx_*` key became a table, and every rule in `frontend/src/services/*` is enforced here.
+
+> **Status:** the API is complete and tested, and the frontend is connected to it (`frontend/src/services/*`, base URL via `VITE_API_URL`).
+
+## Setup
+
+Requires Python 3.11+ and MySQL 8.
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env              # then edit DATABASE_URL / JWT_SECRET
+```
+
+Create the database once (MySQL):
+
+```sql
+CREATE DATABASE torqx_autocare CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Create tables and load demo data, then run:
+
+```bash
+python -m scripts.seed                       # tables + demo data (skips if the DB already has users)
+uvicorn app.main:app --reload --port 8000    # http://localhost:8000/docs  (Swagger UI)
+```
+
+`python -m scripts.seed --reset` **drops every table** and re-seeds. Demo logins (password `password123`):
+`vikram@torqx.com` (customer), `admin@torqx.com`, `rahul@torqx.com` (technician).
+
+## Tests
+
+```bash
+pytest -q
+```
+
+Tests run against a throwaway SQLite file (never your MySQL). They cover auth, role access, pricing, the full
+booking → check-in → inspection → quote → parts → QC → invoice → delivery lifecycle, stock accounting,
+overbooking and password reset.
+
+## Layout
+
+```
+backend/
+├── app/
+│   ├── main.py            # FastAPI app, CORS, error handler
+│   ├── config.py          # env settings + GST/GSTIN constants
+│   ├── database.py        # engine / session
+│   ├── models.py          # 25 tables (1:1 with frontend/src/types.ts)
+│   ├── schemas.py         # request bodies (camelCase JSON, like the frontend)
+│   ├── security.py        # bcrypt + JWT
+│   ├── deps.py, access.py # auth dependencies, ownership rules
+│   ├── services/          # business rules (state machine, pricing, stock, invoices, job cards, booking)
+│   └── routers/           # HTTP endpoints, one file per domain
+├── scripts/
+│   ├── export_seed_data.mts   # frontend TS demo data -> seed_data/seed.json
+│   └── seed.py                # create tables + load seed.json
+├── seed_data/seed.json    # generated demo data
+└── tests/
+```
+
+JSON keys are camelCase and match `frontend/src/types.ts`, so frontend code can consume responses unchanged
+(optional fields that are `null` are omitted).
+
+## API overview
+
+Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `POST /api/auth/login`.
+
+| Area | Endpoints | Access |
+|---|---|---|
+| Auth | `POST /api/auth/login, register, forgot-password, reset-password, change-password` · `GET/PATCH /api/auth/me` | public / user |
+| Catalogue | `GET /api/services, addons, vehicle-brands, packages, offers, reviews, settings` | public |
+| Pricing | `POST /api/pricing/quote`, `POST /api/coupons/validate`, `GET /api/coupons` | public |
+| Coupons / reviews / settings admin | `POST/PUT/DELETE /api/coupons`, `PATCH/DELETE /api/reviews/{id}`, `PUT /api/settings` | admin |
+| Vehicles & history | `/api/vehicles` CRUD, `GET /api/service-history` | customer (own) / admin |
+| Bookings | `GET /api/bookings/availability`, `POST /api/bookings` (guests allowed), `GET /api/bookings`, `GET /api/bookings/{id}` | role-scoped |
+| Public tracker | `GET /api/bookings/{id}/tracking` (no contact details) | public |
+| Workflow | `POST /api/bookings/{id}/check-in, assign, cancel` · `PATCH .../status` · `PUT/GET .../inspection` · `PUT/GET .../quotation` · `POST .../quotation/respond` | admin / technician / owner |
+| Job cards | `GET /api/job-cards` · `POST /api/job-cards/{id}/status, complete, parts, labour, additional-work, diagnosis, photos, quality-check, deliver, cancel` | technician (assigned) / admin |
+| Invoices | `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/pay` | owner / admin |
+| Inventory | `/api/inventory/parts`, `/api/inventory/part-requests` (+ `approve`, `reject`) | staff / admin |
+| Workshop | `/api/technicians`, `/api/bays`, `/api/pickup-drop` | staff / admin |
+| Notifications & audit | `/api/notifications`, `GET /api/audit-logs`, `GET /api/admin/users` | user / admin |
+
+## Behaviour worth knowing
+
+- **Prices are computed on the server** from the catalogue. The client never sends a price (booking, parts and
+  quotation totals included), and invoice totals follow the frontend formulas (18% GST split into CGST/SGST).
+- **Status transitions are enforced** with the same table as `serviceStateMachine.ts`. Moving a booking to
+  `OUT_FOR_DELIVERY`/`COMPLETED` has to go through `POST /api/job-cards/{id}/deliver`, which also deducts stock,
+  frees the bay, settles the invoice and writes the service history. Cancelling releases stock and the bay.
+- **Stock**: adding a part to a job reserves it (`stock - reserved >= qty`, row-locked); delivery deducts it;
+  removing a part or cancelling releases it.
+- **Slot capacity**: a time slot holds at most one booking per bay. Bay rows are locked while booking, so two
+  simultaneous requests can't take the last bay.
+- **Roles**: registration always creates a `customer`. A technician only sees and changes job cards assigned to them
+  (their user is linked to a `technicians` row via `technicians.user_id`).
+- **Payments are simulated**: no gateway is called. `Cash at Counter` can only be recorded by an admin.
+- **Password reset**: no email/SMS provider yet. With `DEBUG=true` the reset token is returned in the response;
+  with `DEBUG=false` it is not, so wire up delivery before going live.
+
+## Differences from the localStorage prototype
+
+| Prototype | Backend |
+|---|---|
+| Plain-text demo passwords, any 6+ chars accepted | bcrypt hashes, JWT, real verification |
+| Anyone can read/modify anything | Role + ownership checks on every route |
+| Booking id from `Math.random()` (collisions) | Sequential `TORQX-<year>-00001` |
+| Prices/totals sent from the browser | Computed server-side |
+| Default user when logged out | `401` |
+| Guest bookings assigned to `user-vikram` | Guest bookings have no owner |
+
+## How the frontend connects
+
+- `frontend/src/services/apiClient.ts` is the fetch wrapper (base URL `VITE_API_URL`, default `http://127.0.0.1:8000`, JWT in `localStorage` key `torqx_token`).
+- `frontend/src/services/dataStore.ts` caches the signed-in user's data (what is loaded depends on the role). Services read from it
+  synchronously and every mutation is an `async` API call that refreshes it.
+- `CORS_ORIGINS` already allows the Vite dev server on ports 3000 and 3001.
+
+## Known gaps
+
+- No migrations yet (`create_all` only). Add Alembic before changing the schema on a live database.
+- No rate limiting on login, no email/SMS/WhatsApp, no real payment gateway.
+- Technician/admin accounts can only be created via seed or SQL; there is no admin "create staff user" endpoint yet.
+- Not yet run against a live MySQL server in this repo's setup: the schema compiles for MySQL and the suite passes on
+  SQLite. Run `python -m scripts.seed` + `pytest` against your MySQL to confirm in your environment.

@@ -1,0 +1,320 @@
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from ..access import can_view_booking, forbid, owns_booking, technician_for_user
+from ..config import GST_RATE
+from ..database import get_db
+from ..deps import get_current_user, get_optional_user, require_admin, require_staff
+from ..models import Booking, Inspection, Invoice, JobCard, Quotation, Technician, User
+from ..schemas import (
+    AssignIn,
+    BookingCreateIn,
+    CancelIn,
+    CheckInIn,
+    InspectionIn,
+    QuotationIn,
+    QuotationRespondIn,
+    StatusUpdateIn,
+)
+from ..services import bookings as booking_service
+from ..services import jobcards
+from ..services.common import ServiceError, js_round, log_action, new_id, notify_user
+from ..services.state_machine import allowed_transitions, is_known_status, normalize_status
+from ..utils import serialize, serialize_many
+
+router = APIRouter(prefix="/api/bookings", tags=["bookings"])
+
+
+def _load(db: Session, user: User, booking_id: str) -> Booking:
+    booking = booking_service.get_booking(db, booking_id)
+    if not can_view_booking(db, user, booking):
+        raise forbid()
+    return booking
+
+
+# ------------------------------------------------------------------ availability / create
+@router.get("/availability")
+def slot_availability(date_: str = Query(alias="date", pattern=r"^\d{4}-\d{2}-\d{2}$"), slots: str = Query(description="Comma-separated time slots"), db: Session = Depends(get_db)):
+    result = {}
+    for slot in [s.strip() for s in slots.split(",") if s.strip()]:
+        cap = booking_service.bay_capacity(db, date_, slot)
+        result[slot] = {"availableCount": cap["availableCount"], "isFull": cap["isFull"]}
+    return result
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_booking(body: BookingCreateIn, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    """Guests may book (public booking form); a logged-in customer's booking is linked to their account."""
+    if body.service_date < date.today().isoformat():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Service date cannot be in the past")
+    booking = booking_service.create_booking(db, body, user if user and user.role == "customer" else None)
+    db.commit()
+    return serialize(booking)
+
+
+@router.get("")
+def list_bookings(
+    status_: str | None = Query(default=None, alias="status"),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    q = select(Booking).order_by(Booking.created_at.desc())
+    if user.role == "customer":
+        q = q.where((Booking.user_id == user.id) | (func.lower(Booking.customer_email) == user.email.lower()))
+    elif user.role == "technician":
+        tech = technician_for_user(db, user)
+        q = q.where(Booking.technician_id == (tech.id if tech else "__none__"))
+    if status_:
+        q = q.where(Booking.status == normalize_status(status_))
+    return serialize_many(db.scalars(q))
+
+
+@router.get("/{booking_id}")
+def get_booking(booking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    booking = _load(db, user, booking_id)
+    data = serialize(booking)
+    data["allowedTransitions"] = allowed_transitions(booking.status)
+    return data
+
+
+@router.get("/{booking_id}/tracking")
+def public_tracking(booking_id: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    """Live tracker (anyone holding the booking id, like the frontend's /service/:id page).
+    Contact details are not included; the invoice is only returned to the booking's owner or staff."""
+    booking = booking_service.get_booking(db, booking_id)
+    data = serialize(booking)
+    for private in ("customerPhone", "customerEmail", "customerAddress", "userId", "pickupAddress"):
+        data.pop(private, None)
+    inspection = db.scalar(select(Inspection).where(Inspection.booking_id == booking.id))
+    quotation = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+
+    technician = None
+    if booking.technician_id:
+        tech = db.get(Technician, booking.technician_id)
+        if tech:
+            technician = {k: v for k, v in serialize(tech).items() if k in ("id", "name", "role", "specialization", "rating", "avatar", "experienceYears")}
+
+    invoice = None
+    if user and can_view_booking(db, user, booking) and user.role != "technician":
+        inv = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id))
+        invoice = serialize(inv) if inv else None
+
+    return {
+        "booking": data,
+        "inspection": serialize(inspection) if inspection else None,
+        "quotation": serialize(quotation) if quotation else None,
+        "technician": technician,
+        "invoice": invoice,
+        "allowedTransitions": allowed_transitions(booking.status),
+    }
+
+
+# ------------------------------------------------------------------ workflow actions
+@router.post("/{booking_id}/check-in")
+def check_in(booking_id: str, body: CheckInIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    booking = booking_service.get_booking(db, booking_id)
+    booking, jc = booking_service.check_in(db, booking, body.technician_id, body.bay_number)
+    db.commit()
+    return {"booking": serialize(booking), "jobCard": serialize(jc)}
+
+
+@router.post("/{booking_id}/assign")
+def assign(booking_id: str, body: AssignIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    booking = booking_service.get_booking(db, booking_id)
+    if body.technician_id:
+        booking.technician_id = body.technician_id
+        jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+        if jc:
+            from ..models import Technician
+
+            tech = db.get(Technician, body.technician_id)
+            if tech is None:
+                raise ServiceError("Technician not found", 404)
+            old = jc.assigned_technician_id
+            jc.assigned_technician_id, jc.assigned_technician_name = tech.id, tech.name
+            db.flush()
+            jobcards._refresh_technician_load(db, old)
+            jobcards._refresh_technician_load(db, tech.id)
+    if body.bay_number:
+        booking.bay_number = body.bay_number
+    log_action(db, "admin", admin.name, "ASSIGN_BOOKING", f"Booking {booking.id}: technician={body.technician_id}, bay={body.bay_number}", user_id=admin.id, entity="Booking", entity_id=booking.id)
+    db.commit()
+    return serialize(booking)
+
+
+@router.patch("/{booking_id}/status")
+def update_status(booking_id: str, body: StatusUpdateIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    if not is_known_status(body.status):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Unknown status '{body.status}'")
+    booking = booking_service.get_booking(db, booking_id)
+    if not can_view_booking(db, staff, booking):
+        raise forbid()
+    new = normalize_status(body.status)
+
+    jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+    if jc is None:
+        booking_service.update_status_without_job_card(db, booking, new, body.estimated_completion)
+    else:
+        from ..services.state_machine import can_transition
+
+        if not can_transition(booking.status, new):
+            raise ServiceError(f"Invalid transition: {normalize_status(booking.status)} -> {new}", 409)
+        if new == "CANCELLED":
+            jobcards.cancel_job(db, jc, body.note, staff.name)
+        elif new in ("COMPLETED", "OUT_FOR_DELIVERY"):
+            raise ServiceError("Use POST /api/job-cards/{id}/deliver to dispatch or complete a delivery", 409)
+        else:
+            jobcards.update_status(db, jc, new, body.note, actor=staff.name)
+        if body.estimated_completion:
+            booking.estimated_completion = body.estimated_completion
+    db.commit()
+    return serialize(booking)
+
+
+@router.post("/{booking_id}/cancel")
+def cancel(booking_id: str, body: CancelIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    booking = booking_service.get_booking(db, booking_id)
+    if user.role == "customer" and not owns_booking(user, booking):
+        raise forbid()
+    if user.role == "technician":
+        raise forbid()
+    jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+    if jc:
+        jobcards.cancel_job(db, jc, body.reason, user.name)
+    else:
+        booking_service.update_status_without_job_card(db, booking, "CANCELLED", None)
+        log_action(db, user.role, user.name, "CANCEL_BOOKING", f"Booking {booking.id} cancelled. Reason: {body.reason or 'N/A'}", user_id=user.id, entity="Booking", entity_id=booking.id)
+    db.commit()
+    return serialize(booking)
+
+
+# ------------------------------------------------------------------ inspection report
+@router.get("/{booking_id}/inspection")
+def get_inspection(booking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    booking = _load(db, user, booking_id)
+    report = db.scalar(select(Inspection).where(Inspection.booking_id == booking.id))
+    if report is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No inspection report for this booking yet")
+    return serialize(report)
+
+
+@router.put("/{booking_id}/inspection")
+def save_inspection(booking_id: str, body: InspectionIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    booking = _load(db, staff, booking_id)
+    required = {"engine", "brakes", "tyres", "battery", "suspension", "ac"}
+    missing = required - set(body.categories)
+    if missing:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Missing inspection categories: {', '.join(sorted(missing))}")
+
+    report = db.scalar(select(Inspection).where(Inspection.booking_id == booking.id))
+    if report is None:
+        report = Inspection(id=new_id("INSP"), booking_id=booking.id)
+        db.add(report)
+    tech = technician_for_user(db, staff)
+    report.technician_id = body.technician_id or (tech.id if tech else "")
+    report.technician_name = body.technician_name or (tech.name if tech else staff.name)
+    report.vehicle_reg = body.vehicle_reg or booking.vehicle_reg_number or ""
+    report.vehicle_name = body.vehicle_name or f"{booking.vehicle_brand} {booking.vehicle_model}"
+    report.odometer = body.odometer
+    report.date = body.date or date.today().isoformat()
+    report.categories = body.categories
+    report.overall_health_score = body.overall_health_score
+    report.technician_notes = body.technician_notes
+    report.recommendations = body.recommendations
+
+    jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+    if jc:
+        jc.inspection_id = report.id
+    db.commit()
+    return serialize(report)
+
+
+# ------------------------------------------------------------------ quotation
+@router.get("/{booking_id}/quotation")
+def get_quotation(booking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    booking = _load(db, user, booking_id)
+    quote = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+    if quote is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No quotation for this booking yet")
+    return serialize(quote)
+
+
+@router.put("/{booking_id}/quotation")
+def save_quotation(booking_id: str, body: QuotationIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+    booking = _load(db, staff, booking_id)
+    quote = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+    if quote is not None and quote.status == "approved":
+        raise HTTPException(status.HTTP_409_CONFLICT, "An approved quotation cannot be modified")
+    if quote is None:
+        quote = Quotation(
+            id=new_id("QT"),
+            booking_id=booking.id,
+            quotation_number=f"QTN-{booking.id.replace('TORQX-', '')}",
+        )
+        db.add(quote)
+
+    items = [{**i.model_dump(), "id": i.id or new_id("q")} for i in body.items]
+    subtotal = sum(i["cost"] for i in items)
+    gst = js_round(subtotal * GST_RATE)
+    quote.items, quote.subtotal, quote.gst, quote.total = items, subtotal, gst, subtotal + gst
+    quote.date = date.today().isoformat()
+    quote.status = "pending"
+    quote.customer_notes = body.customer_notes
+
+    jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+    if jc:
+        jc.quotation_id = quote.id
+        jc.approval_status = "PENDING"
+        jobcards.update_status(db, jc, "APPROVAL_PENDING", "Quotation sent to customer for approval.", actor=staff.name)
+    else:
+        booking.status = "APPROVAL_PENDING"
+    notify_user(
+        db, booking.user_id or booking.customer_email, "Quotation Ready for Approval",
+        f"A quotation of ₹{quote.total:,} is ready for booking #{booking.id}. Please review and approve.",
+        "warning", f"/service/{booking.id}",
+    )
+    db.commit()
+    return serialize(quote)
+
+
+@router.post("/{booking_id}/quotation/respond")
+def respond_quotation(booking_id: str, body: QuotationRespondIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    booking = booking_service.get_booking(db, booking_id)
+    if user.role == "technician" or (user.role == "customer" and not owns_booking(user, booking)):
+        raise forbid()
+    quote = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+    if quote is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No quotation for this booking")
+    if quote.status == "approved":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Quotation is already approved")
+
+    quote.status = body.status
+    if body.customer_notes:
+        quote.customer_notes = body.customer_notes
+
+    jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+    if body.status == "approved":
+        if jc:
+            jc.approval_status = "APPROVED"
+            jobcards.update_status(db, jc, "WORK_IN_PROGRESS", "Quotation approved by customer", actor=user.name)
+        else:
+            booking.status = "WORK_IN_PROGRESS"
+        notify_user(db, booking.technician_id, "Quotation Approved",
+                    f"Customer approved the quotation for booking #{booking.id}. Work can begin.", "success")
+    elif jc:
+        jc.approval_status = "REJECTED" if body.status == "rejected" else "PENDING"
+    log_action(db, user.role, user.name, "QUOTATION_RESPONSE", f"Quotation {quote.quotation_number} {body.status}.", user_id=user.id, entity="Quotation", entity_id=quote.id)
+    db.commit()
+    return serialize(quote)
+
+
+@router.get("/{booking_id}/invoice")
+def booking_invoice(booking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    booking = _load(db, user, booking_id)
+    invoice = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id))
+    if invoice is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No invoice for this booking yet")
+    return serialize(invoice)

@@ -1,0 +1,302 @@
+"""Request bodies. All use camelCase JSON to match the frontend types (snake_case also accepted)."""
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from .utils import to_camel
+
+
+class CamelModel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+FuelType = Literal["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
+PickupDropMode = Literal["garage_drop", "pickup_only", "pickup_and_drop"]
+PaymentMethod = Literal["UPI", "Card", "Net Banking", "Razorpay", "Cash at Counter"]
+QCResult = Literal["PASS", "FAIL", "NOT_CHECKED"]
+
+
+# ------------------------------------------------------------------ auth
+class LoginIn(CamelModel):
+    identifier: str = Field(description="Email or phone number")
+    password: str
+
+
+class RegisterIn(CamelModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=5, max_length=190, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    phone: str = Field(min_length=7, max_length=32)
+    password: str = Field(min_length=6, max_length=72)
+    address: Optional[str] = None
+
+
+class ProfileUpdateIn(CamelModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    phone: Optional[str] = Field(default=None, min_length=7, max_length=32)
+    address: Optional[str] = None
+    avatar: Optional[str] = None
+
+
+class ChangePasswordIn(CamelModel):
+    current_password: str
+    new_password: str = Field(min_length=6, max_length=72)
+
+
+class ForgotPasswordIn(CamelModel):
+    identifier: str
+
+
+class ResetPasswordIn(CamelModel):
+    token: str
+    new_password: str = Field(min_length=6, max_length=72)
+
+
+# ------------------------------------------------------------------ pricing
+class PricingQuoteIn(CamelModel):
+    brand_name: Optional[str] = None
+    model_name: Optional[str] = None
+    variant_name: Optional[str] = None
+    service_id: str
+    addon_ids: list[str] = []
+    pickup_drop: PickupDropMode = "garage_drop"
+    coupon_code: Optional[str] = None
+
+
+class CouponValidateIn(CamelModel):
+    code: str
+    subtotal: float
+
+
+class CouponIn(CamelModel):
+    code: str = Field(min_length=2, max_length=40)
+    description: str = ""
+    discount_type: Literal["percentage", "flat"]
+    value: float = Field(gt=0)
+    min_order: int = 0
+    max_discount: Optional[int] = None
+    valid_until: str = ""
+    applicable_services: Optional[list[str]] = None
+    active: bool = True
+
+
+# ------------------------------------------------------------------ vehicles
+class VehicleIn(CamelModel):
+    reg_number: str = Field(min_length=3, max_length=32)
+    brand: str
+    model: str
+    variant: str = ""
+    year: int = Field(ge=1950, le=2100)
+    fuel_type: FuelType = "Petrol"
+    current_km: int = Field(default=0, ge=0)
+    vin: Optional[str] = None
+    last_service_date: Optional[str] = None
+    next_service_due_km: Optional[int] = None
+    next_service_due_date: Optional[str] = None
+    insurance_expiry: Optional[str] = None
+    puc_expiry: Optional[str] = None
+
+
+# ------------------------------------------------------------------ bookings
+class BookingCreateIn(CamelModel):
+    customer_name: str = Field(min_length=2, max_length=120)
+    customer_phone: str = Field(min_length=7, max_length=32)
+    customer_email: Optional[str] = None
+    customer_address: Optional[str] = None
+    vehicle_brand: str
+    vehicle_model: str
+    vehicle_variant: Optional[str] = None
+    vehicle_reg_number: Optional[str] = None
+    fuel_type: FuelType = "Petrol"
+    service_id: str
+    addon_ids: list[str] = []
+    service_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    service_time: str
+    pickup_drop: PickupDropMode = "garage_drop"
+    pickup_address: Optional[str] = None
+    additional_notes: Optional[str] = None
+    coupon_code: Optional[str] = None
+
+
+class StatusUpdateIn(CamelModel):
+    status: str
+    note: Optional[str] = None
+    estimated_completion: Optional[str] = None
+
+
+class AssignIn(CamelModel):
+    technician_id: Optional[str] = None
+    bay_number: Optional[str] = None
+
+
+class CheckInIn(CamelModel):
+    technician_id: Optional[str] = None
+    bay_number: Optional[str] = None
+
+
+class CancelIn(CamelModel):
+    reason: Optional[str] = None
+
+
+class InspectionIn(CamelModel):
+    technician_id: str = ""
+    technician_name: str = ""
+    vehicle_reg: str = ""
+    vehicle_name: str = ""
+    odometer: int = 0
+    date: Optional[str] = None
+    categories: dict[str, Any]
+    overall_health_score: int = Field(default=0, ge=0, le=100)
+    technician_notes: str = ""
+    recommendations: list[str] = []
+
+
+class QuotationItemIn(CamelModel):
+    id: Optional[str] = None
+    name: str
+    type: Literal["parts", "labour", "addon"]
+    cost: int = Field(ge=0)
+
+
+class QuotationIn(CamelModel):
+    items: list[QuotationItemIn] = Field(min_length=1)
+    customer_notes: Optional[str] = None
+
+
+class QuotationRespondIn(CamelModel):
+    status: Literal["approved", "rejected", "changes_requested"]
+    customer_notes: Optional[str] = None
+
+
+# ------------------------------------------------------------------ job cards
+class JobStatusIn(CamelModel):
+    status: str
+    note: Optional[str] = None
+
+
+class JobPartIn(CamelModel):
+    inventory_part_id: str
+    quantity: int = Field(gt=0)
+    unit_price: Optional[int] = Field(default=None, ge=0, description="Defaults to the inventory selling price")
+
+
+class JobLabourIn(CamelModel):
+    description: str
+    hours: float = Field(gt=0)
+    rate_per_hour: int = Field(default=950, ge=0)
+
+
+class AdditionalWorkIn(CamelModel):
+    description: str
+    parts_cost: int = Field(default=0, ge=0)
+    labour_cost: int = Field(default=0, ge=0)
+
+
+class AdditionalWorkRespondIn(CamelModel):
+    decision: Literal["approved", "rejected"]
+
+
+class DiagnosisIn(CamelModel):
+    diagnosis: str
+    notes: Optional[str] = None
+
+
+class PhotoIn(CamelModel):
+    url: str = Field(min_length=5, max_length=500)
+
+
+class QualityCheckIn(CamelModel):
+    inspector_name: str
+    items: dict[str, QCResult]
+    notes: Optional[str] = None
+
+
+class DeliverIn(CamelModel):
+    delivery_type: Literal["workshop_pickup", "doorstep_delivery"] = "workshop_pickup"
+    driver_name: Optional[str] = None
+
+
+class CompleteIn(CamelModel):
+    notes: Optional[str] = None
+
+
+# ------------------------------------------------------------------ invoices
+class PayInvoiceIn(CamelModel):
+    method: PaymentMethod
+    amount: Optional[int] = Field(default=None, gt=0)
+    transaction_id: Optional[str] = None
+
+
+# ------------------------------------------------------------------ inventory
+class PartCreateIn(CamelModel):
+    name: str
+    part_number: str
+    brand: str = ""
+    category: str = ""
+    compatible_vehicles: list[str] = []
+    supplier: str = ""
+    purchase_price: int = Field(ge=0)
+    selling_price: int = Field(ge=0)
+    gst: int = 18
+    stock_quantity: int = Field(default=0, ge=0)
+    min_stock: int = Field(default=0, ge=0)
+    warehouse_location: str = ""
+
+
+class StockAdjustIn(CamelModel):
+    new_quantity: int = Field(ge=0)
+    reason: Optional[str] = None
+
+
+class PartRequestIn(CamelModel):
+    job_card_id: str
+    part_id: str
+    quantity: int = Field(gt=0)
+    notes: Optional[str] = None
+
+
+# ------------------------------------------------------------------ pickup & drop
+class PickupCreateIn(CamelModel):
+    booking_id: str
+    pickup_address: str
+    drop_address: str
+    date: str
+    time: str
+    notes: Optional[str] = None
+
+
+class AssignDriverIn(CamelModel):
+    driver_name: str
+    driver_phone: str
+
+
+class PickupStatusIn(CamelModel):
+    status: Literal[
+        "REQUESTED",
+        "DRIVER_ASSIGNED",
+        "DRIVER_EN_ROUTE",
+        "VEHICLE_PICKED_UP",
+        "AT_WORKSHOP",
+        "READY_FOR_DROP",
+        "DELIVERED",
+    ]
+    notes: Optional[str] = None
+
+
+# ------------------------------------------------------------------ misc
+class ReviewIn(CamelModel):
+    name: str
+    location: str = ""
+    car_model: str = ""
+    rating: int = Field(ge=1, le=5)
+    quote: str = Field(min_length=5)
+    service_type: str = ""
+
+
+class TechnicianUpdateIn(CamelModel):
+    status: Optional[Literal["available", "busy", "off_duty"]] = None
+    phone: Optional[str] = None
+    specialization: Optional[str] = None
+
+
+class BayUpdateIn(CamelModel):
+    status: Literal["empty", "occupied", "maintenance"]

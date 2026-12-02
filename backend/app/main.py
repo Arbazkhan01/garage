@@ -1,0 +1,55 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+
+from . import models  # noqa: F401  (register tables on Base.metadata)
+from .config import get_settings
+from .database import Base, SessionLocal, engine
+from .routers import auth, bookings, catalog, inventory, invoices, job_cards, notifications, vehicles, workshop
+from .services.common import ServiceError
+
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if not settings.debug and (settings.jwt_secret == "change-me-in-production" or len(settings.jwt_secret) < 32):
+        raise RuntimeError("Set JWT_SECRET to a random string of at least 32 characters when DEBUG=false")
+    # Creates missing tables only; use scripts/seed.py --reset to rebuild with demo data.
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(
+    title="TORQX AUTOCARE API",
+    version="1.0.0",
+    description="Backend for the TORQX AUTOCARE garage platform (FastAPI + MySQL).",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.exception_handler(ServiceError)
+async def service_error_handler(_: Request, exc: ServiceError):
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
+
+
+@app.get("/api/health", tags=["meta"])
+def health():
+    with SessionLocal() as db:
+        db.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+for module in (auth, catalog, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications):
+    app.include_router(module.router)

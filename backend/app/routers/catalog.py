@@ -1,0 +1,179 @@
+"""Public catalogue + pricing + reviews + settings + coupons."""
+from datetime import date
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..deps import get_optional_user, require_admin
+from ..models import ActiveOffer, Addon, CatalogService, Coupon, Review, ServicePackage, Setting, User, VehicleBrand
+from ..schemas import CouponIn, CouponValidateIn, PricingQuoteIn, ReviewIn
+from ..services import pricing
+from ..services.common import log_action, new_id
+from ..utils import apply_updates, serialize, serialize_many
+
+router = APIRouter(prefix="/api", tags=["catalog"])
+
+
+@router.get("/services")
+def list_services(category: str | None = None, db: Session = Depends(get_db)):
+    q = select(CatalogService).where(CatalogService.active.is_(True))
+    if category and category != "all":
+        q = q.where(CatalogService.category == category)
+    return serialize_many(db.scalars(q.order_by(CatalogService.id)))
+
+
+@router.get("/services/{service_id}")
+def get_service(service_id: str, db: Session = Depends(get_db)):
+    return serialize(pricing.get_service(db, service_id))
+
+
+@router.get("/addons")
+def list_addons(db: Session = Depends(get_db)):
+    return serialize_many(db.scalars(select(Addon).order_by(Addon.id)))
+
+
+@router.get("/vehicle-brands")
+def list_brands(db: Session = Depends(get_db)):
+    return serialize_many(db.scalars(select(VehicleBrand).order_by(VehicleBrand.name)))
+
+
+@router.get("/packages")
+def list_packages(db: Session = Depends(get_db)):
+    return serialize_many(db.scalars(select(ServicePackage).order_by(ServicePackage.id)))
+
+
+@router.get("/offers")
+def list_offers(db: Session = Depends(get_db)):
+    return serialize_many(db.scalars(select(ActiveOffer).order_by(ActiveOffer.id)))
+
+
+# ------------------------------------------------------------------ pricing & coupons
+@router.post("/pricing/quote")
+def price_quote(body: PricingQuoteIn, db: Session = Depends(get_db)):
+    return pricing.calculate_pricing(
+        db,
+        service_id=body.service_id,
+        brand_name=body.brand_name,
+        model_name=body.model_name,
+        variant_name=body.variant_name,
+        addon_ids=body.addon_ids,
+        pickup_drop=body.pickup_drop,
+        coupon_code=body.coupon_code,
+    )
+
+
+@router.post("/coupons/validate")
+def validate_coupon(body: CouponValidateIn, db: Session = Depends(get_db)):
+    return pricing.validate_coupon(db, body.code, body.subtotal)
+
+
+@router.get("/coupons")
+def list_coupons(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    """Admins see every coupon; everyone else only currently valid ones."""
+    q = select(Coupon).order_by(Coupon.code)
+    if user is None or user.role != "admin":
+        q = q.where(Coupon.active.is_(True), Coupon.valid_until >= date.today().isoformat())
+    return serialize_many(db.scalars(q))
+
+
+@router.post("/coupons", status_code=status.HTTP_201_CREATED)
+def create_coupon(body: CouponIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    code = body.code.strip().upper()
+    if db.get(Coupon, code):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Coupon code already exists")
+    coupon = Coupon(**{**body.model_dump(), "code": code})
+    db.add(coupon)
+    log_action(db, "admin", admin.name, "CREATE_COUPON", f"Coupon {code} created.", user_id=admin.id, entity="Coupon", entity_id=code)
+    db.commit()
+    return serialize(coupon)
+
+
+@router.put("/coupons/{code}")
+def update_coupon(code: str, body: CouponIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    coupon = db.get(Coupon, code.upper())
+    if coupon is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Coupon not found")
+    for field, value in body.model_dump(exclude={"code"}).items():
+        setattr(coupon, field, value)
+    log_action(db, "admin", admin.name, "UPDATE_COUPON", f"Coupon {coupon.code} updated.", user_id=admin.id, entity="Coupon", entity_id=coupon.code)
+    db.commit()
+    return serialize(coupon)
+
+
+@router.delete("/coupons/{code}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_coupon(code: str, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    coupon = db.get(Coupon, code.upper())
+    if coupon is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Coupon not found")
+    db.delete(coupon)
+    log_action(db, "admin", admin.name, "DELETE_COUPON", f"Coupon {code.upper()} deleted.", user_id=admin.id, entity="Coupon", entity_id=code.upper())
+    db.commit()
+
+
+# ------------------------------------------------------------------ reviews
+@router.get("/reviews")
+def list_reviews(
+    include_pending: bool = False,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    q = select(Review).order_by(Review.date.desc(), Review.id)
+    if not (include_pending and user and user.role == "admin"):
+        q = q.where(Review.approved.is_(True))
+    return serialize_many(db.scalars(q))
+
+
+@router.post("/reviews", status_code=status.HTTP_201_CREATED)
+def submit_review(body: ReviewIn, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    review = Review(
+        id=new_id("rev"),
+        **body.model_dump(),
+        avatar=(user.avatar if user and user.avatar else ""),
+        approved=False,  # needs admin moderation
+        date=date.today().isoformat(),
+    )
+    db.add(review)
+    db.commit()
+    return serialize(review)
+
+
+@router.patch("/reviews/{review_id}")
+def moderate_review(review_id: str, approved: bool, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    review = db.get(Review, review_id)
+    if review is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
+    review.approved = approved
+    db.commit()
+    return serialize(review)
+
+
+@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_review(review_id: str, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    review = db.get(Review, review_id)
+    if review is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
+    db.delete(review)
+    db.commit()
+
+
+# ------------------------------------------------------------------ settings
+@router.get("/settings")
+def get_settings_public(db: Session = Depends(get_db)):
+    """Garage info, GST rate, fees, pickup/drop prices (nothing secret lives here)."""
+    return {row.key: row.value for row in db.scalars(select(Setting))}
+
+
+@router.put("/settings")
+def update_settings(body: dict[str, Any], admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    for key, value in body.items():
+        row = db.get(Setting, key)
+        if row is None:
+            db.add(Setting(key=key, value=value))
+        else:
+            row.value = value
+    log_action(db, "admin", admin.name, "UPDATE_SETTINGS", f"Settings updated: {', '.join(body)}", user_id=admin.id, entity="Setting")
+    db.commit()
+    return {row.key: row.value for row in db.scalars(select(Setting))}

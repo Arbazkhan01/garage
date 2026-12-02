@@ -1,0 +1,116 @@
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from ..config import get_settings
+from ..database import get_db
+from ..deps import get_current_user
+from ..models import User
+from ..schemas import (
+    ChangePasswordIn,
+    ForgotPasswordIn,
+    LoginIn,
+    ProfileUpdateIn,
+    RegisterIn,
+    ResetPasswordIn,
+)
+from ..security import create_token, decode_token, hash_password, verify_password
+from ..services.common import log_action, new_id
+from ..utils import serialize
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+settings = get_settings()
+
+# Constant-time-ish defence against user enumeration: always run a bcrypt check.
+_DUMMY_HASH = hash_password("not-a-real-password")
+
+
+def _find_by_identifier(db: Session, identifier: str) -> User | None:
+    ident = identifier.strip()
+    if "@" in ident:
+        return db.scalar(select(User).where(func.lower(User.email) == ident.lower()))
+    digits = "".join(c for c in ident if c.isdigit())
+    if len(digits) >= 7:
+        for user in db.scalars(select(User).where(User.phone != "")):
+            if "".join(c for c in user.phone if c.isdigit()).endswith(digits[-10:]):
+                return user
+    return None
+
+
+def _token_response(user: User) -> dict:
+    return {"accessToken": create_token(user.id, role=user.role), "tokenType": "bearer", "user": serialize(user)}
+
+
+@router.post("/login")
+def login(body: LoginIn, db: Session = Depends(get_db)):
+    user = _find_by_identifier(db, body.identifier)
+    ok = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
+    if not user or not ok or not user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email/phone or password")
+    return _token_response(user)
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def register(body: RegisterIn, db: Session = Depends(get_db)):
+    if db.scalar(select(User.id).where(func.lower(User.email) == body.email.lower())):
+        raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists")
+    user = User(
+        id=new_id("user"),
+        name=body.name.strip(),
+        email=body.email.lower(),
+        phone=body.phone.strip(),
+        role="customer",  # self-registration is always a customer
+        address=body.address,
+        member_since=date.today().strftime("%B %Y"),
+        password_hash=hash_password(body.password),
+    )
+    db.add(user)
+    log_action(db, "customer", user.name, "REGISTER_USER", f"New customer account created: {user.email}", user_id=user.id, entity="User", entity_id=user.id)
+    db.commit()
+    return _token_response(user)
+
+
+@router.get("/me")
+def me(user: User = Depends(get_current_user)):
+    return serialize(user)
+
+
+@router.patch("/me")
+def update_me(body: ProfileUpdateIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    for field, value in body.model_dump(exclude_unset=True).items():
+        setattr(user, field, value)
+    db.commit()
+    return serialize(user)
+
+
+@router.post("/change-password")
+def change_password(body: ChangePasswordIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Current password is incorrect")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    return {"message": "Password updated"}
+
+
+@router.post("/forgot-password")
+def forgot_password(body: ForgotPasswordIn, db: Session = Depends(get_db)):
+    """No email/SMS provider is wired up yet. In DEBUG the reset token is returned so the flow can be tested;
+    in production it must be delivered out-of-band instead."""
+    user = _find_by_identifier(db, body.identifier)
+    response: dict = {"message": "If an account exists, a password reset link has been sent."}
+    if user and settings.debug:
+        response["resetToken"] = create_token(user.id, purpose="reset", expires_minutes=30)
+    return response
+
+
+@router.post("/reset-password")
+def reset_password(body: ResetPasswordIn, db: Session = Depends(get_db)):
+    payload = decode_token(body.token, purpose="reset")
+    user = db.get(User, payload["sub"]) if payload else None
+    if user is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Reset link is invalid or has expired")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    return {"message": "Password has been reset"}

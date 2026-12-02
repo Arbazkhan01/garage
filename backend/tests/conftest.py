@@ -1,0 +1,47 @@
+import os
+import tempfile
+from pathlib import Path
+
+import pytest
+
+# Must be set before `app` is imported: tests run against a throwaway SQLite file, never MySQL.
+_tmp = Path(tempfile.mkdtemp()) / "torqx_test.db"
+os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}"
+os.environ["DEBUG"] = "true"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.database import Base, SessionLocal, engine  # noqa: E402
+from app.main import app  # noqa: E402
+from scripts.seed import seed  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def client():
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        seed(db)
+    with TestClient(app) as c:
+        yield c
+
+
+def login(client, email: str, password: str = "password123") -> dict:
+    res = client.post("/api/auth/login", json={"identifier": email, "password": password})
+    assert res.status_code == 200, res.text
+    return {"Authorization": f"Bearer {res.json()['accessToken']}"}
+
+
+@pytest.fixture(scope="module")
+def admin(client):
+    return login(client, "admin@torqx.com")
+
+
+@pytest.fixture(scope="module")
+def tech(client):
+    return login(client, "rahul@torqx.com")
+
+
+@pytest.fixture(scope="module")
+def customer(client):
+    return login(client, "vikram@torqx.com")
