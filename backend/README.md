@@ -15,13 +15,13 @@ python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env              # then edit DATABASE_URL / JWT_SECRET
+cp .env.example .env              # then edit the MYSQL_* values / JWT_SECRET
 ```
 
 Create the database once (MySQL):
 
 ```sql
-CREATE DATABASE torqx_autocare CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE caronmechanic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 Create tables and load demo data, then run:

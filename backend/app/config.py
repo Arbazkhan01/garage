@@ -1,17 +1,43 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    database_url: str = "mysql+pymysql://root:password@localhost:3306/torqx_autocare?charset=utf8mb4"
+    # Database: set the MYSQL_* parts below, or a full DATABASE_URL (which wins if both are set;
+    # the tests use DATABASE_URL=sqlite:///...).
+    database_url: str = ""
+    mysql_host: str = "localhost"
+    mysql_port: int = 3306
+    mysql_user: str = "root"
+    mysql_password: str = ""
+    mysql_database: str = "caronmechanic"
+    mysql_ssl: bool = False  # true for cloud MySQL that enforces TLS (e.g. Azure Database for MySQL)
+
     jwt_secret: str = "change-me-in-production"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
     debug: bool = True
+
+    @model_validator(mode="after")
+    def _build_database_url(self) -> "Settings":
+        if not self.database_url:
+            # URL.create escapes special characters in the password (@, :, /, # ...).
+            self.database_url = URL.create(
+                "mysql+pymysql",
+                username=self.mysql_user,
+                password=self.mysql_password or None,
+                host=self.mysql_host,
+                port=self.mysql_port,
+                database=self.mysql_database,
+                query={"charset": "utf8mb4"},
+            ).render_as_string(hide_password=False)
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:
