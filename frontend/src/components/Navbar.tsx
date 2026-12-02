@@ -79,11 +79,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             : 'bg-gradient-to-b from-[#090b0f]/95 via-[#090b0f]/60 to-transparent py-4'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           {/* Logo */}
           <button
             onClick={() => handleNavigation('/')}
-            className="flex items-center gap-3 group focus:outline-none text-left"
+            className="flex items-center gap-3 group focus:outline-none text-left shrink-0"
             id="brand-logo"
           >
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#1c222c] to-[#0c0e13] border border-white/10 flex items-center justify-center relative overflow-hidden group-hover:border-[#ff5500]/60 transition-colors shadow-lg shadow-black/40">
@@ -106,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 bg-[#12161f]/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-inner">
+          <nav className="hidden xl:flex items-center gap-0.5 xl:gap-1 bg-[#12161f]/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-inner">
             {navLinks.map((link) => {
               const isActive =
                 link.target.startsWith('#')
@@ -117,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
                 <button
                   key={link.label}
                   onClick={() => handleNavigation(link.target)}
-                  className={`relative px-3.5 py-1.5 text-xs font-semibold tracking-wider transition-colors rounded-full uppercase font-tech ${
+                  className={`relative px-2.5 xl:px-3.5 py-1.5 text-xs font-semibold tracking-wider transition-colors rounded-full uppercase font-tech whitespace-nowrap ${
                     isActive ? 'text-white' : 'text-neutral-400 hover:text-white'
                   }`}
                 >
@@ -136,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             {currentUser?.role === 'customer' && (
               <button
                 onClick={() => handleNavigation('/dashboard')}
-                className={`px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors ${
+                className={`px-2.5 xl:px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors whitespace-nowrap ${
                   location.pathname.startsWith('/dashboard')
                     ? 'bg-[#ff5500]/20 text-[#ff5500] font-bold border border-[#ff5500]/30'
                     : 'text-neutral-300 hover:text-white'
@@ -149,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             {currentUser?.role === 'technician' && (
               <button
                 onClick={() => handleNavigation('/technician')}
-                className={`px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors ${
+                className={`px-2.5 xl:px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors whitespace-nowrap ${
                   location.pathname.startsWith('/technician')
                     ? 'bg-cyan-500/20 text-cyan-400 font-bold border border-cyan-500/30'
                     : 'text-cyan-400/80 hover:text-cyan-300'
@@ -162,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             {currentUser?.role === 'admin' && (
               <button
                 onClick={() => handleNavigation('/admin')}
-                className={`px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors ${
+                className={`px-2.5 xl:px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors whitespace-nowrap ${
                   location.pathname === '/admin'
                     ? 'bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30'
                     : 'text-amber-400/80 hover:text-amber-300'
@@ -174,10 +174,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
           </nav>
 
           {/* Right CTA */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 xl:gap-3 shrink-0 ml-auto xl:ml-0">
             <a
               href={`tel:${BRAND_INFO.phoneRaw}`}
-              className="hidden xl:flex items-center gap-2 text-xs font-tech text-neutral-300 hover:text-white transition-colors py-1.5 px-3 rounded-lg border border-white/5 bg-white/5"
+              className="hidden 2xl:flex items-center gap-2 text-xs font-tech text-neutral-300 hover:text-white transition-colors py-1.5 px-3 rounded-lg border border-white/5 bg-white/5 whitespace-nowrap"
             >
               <Phone className="w-3.5 h-3.5 text-[#ff5500]" />
               <span>{BRAND_INFO.phoneDisplay}</span>
@@ -187,16 +187,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
               <button
                 onClick={handleLogout}
                 title={`Signed in as ${currentUser.name} (${currentUser.role})`}
-                className="flex items-center gap-2 text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 hover:text-white py-2.5 px-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+                className="flex items-center gap-2 text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 hover:text-white py-2.5 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors whitespace-nowrap"
+                aria-label="Logout"
                 id="nav-logout-btn"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden xl:inline">Logout</span>
+                <span className="hidden 2xl:inline">Logout</span>
               </button>
             ) : (
               <button
                 onClick={() => handleNavigation('/login')}
-                className="flex items-center gap-2 text-xs font-tech font-bold uppercase tracking-wider text-white py-2.5 px-3.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 transition-colors"
+                className="flex items-center gap-2 text-xs font-tech font-bold uppercase tracking-wider text-white py-2.5 px-3.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 transition-colors whitespace-nowrap"
                 id="nav-login-btn"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#ff5500]" />
@@ -212,7 +213,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
                   navigate('/book-service');
                 }
               }}
-              className="relative group overflow-hidden px-4 sm:px-5 py-2.5 rounded-xl font-tech font-bold text-xs uppercase tracking-wider text-white bg-[#ff5500] hover:bg-[#ff6a1a] transition-all duration-200 shadow-lg shadow-[#ff5500]/25 hover:shadow-[#ff5500]/40 flex items-center gap-2"
+              className="relative group overflow-hidden whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl font-tech font-bold text-xs uppercase tracking-wider text-white bg-[#ff5500] hover:bg-[#ff6a1a] transition-all duration-200 shadow-lg shadow-[#ff5500]/25 hover:shadow-[#ff5500]/40 flex items-center gap-2"
               id="nav-book-service-btn"
             >
               <span>Book a Service</span>
@@ -221,7 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2 xl:hidden ml-2 sm:ml-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2.5 rounded-lg bg-[#141820] text-neutral-200 hover:text-white border border-white/10"
@@ -242,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-x-0 top-[65px] z-40 bg-[#090b0f]/98 backdrop-blur-xl border-b border-white/10 p-6 lg:hidden shadow-2xl max-h-[calc(100vh-80px)] overflow-y-auto"
+            className="fixed inset-x-0 top-[65px] z-40 bg-[#090b0f]/98 backdrop-blur-xl border-b border-white/10 p-6 xl:hidden shadow-2xl max-h-[calc(100vh-80px)] overflow-y-auto"
           >
             <div className="flex flex-col space-y-2.5">
               {navLinks.map((link) => (
