@@ -79,7 +79,7 @@ export const BeforeAfterSlider: React.FC = () => {
           </div>
         </div>
 
-        {/* Interactive Comparison Stage */}
+        {/* Comparison slider */}
         <div className="max-w-4xl mx-auto">
           <div className="mb-3 flex items-center justify-between text-xs font-tech text-neutral-400">
             <span className="flex items-center gap-1.5 text-neutral-300">

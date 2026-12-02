@@ -14,7 +14,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
       id="hero"
       className="relative min-h-[92vh] flex items-center justify-center pt-28 pb-20 overflow-hidden bg-[#0b0b0c]"
     >
-      {/* Cinematic Background Image with dark vignette and gradient overlays */}
+      {/* Background image */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         <motion.div
           initial={{ scale: 1.08, opacity: 0.4 }}
@@ -31,7 +31,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
           />
         </motion.div>
 
-        {/* Multi-stage dark gradient overlays for maximum contrast and luxury atmosphere */}
+        {/* Gradient overlays so the text stays readable */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/75 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0c] via-[#0b0b0c]/80 to-transparent" />
       </div>

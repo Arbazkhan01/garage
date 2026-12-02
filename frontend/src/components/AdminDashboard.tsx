@@ -1072,7 +1072,7 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: DYNAMIC PRICING MATRIX */}
+      {/* Tab 3: pricing */}
       {activeTab === 'pricing' && (
         <div className="space-y-6">
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">

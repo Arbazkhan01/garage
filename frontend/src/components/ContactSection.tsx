@@ -157,7 +157,7 @@ export const ContactSection: React.FC = () => {
 
           </div>
 
-          {/* Right: Google Maps-Style Stylized Dark Location Panel */}
+          {/* Right: map panel */}
           <div className="lg:col-span-7">
             <div className="h-full min-h-[440px] rounded-3xl overflow-hidden border border-white/12 bg-[#171719] relative flex flex-col justify-between shadow-2xl">
               
@@ -175,7 +175,7 @@ export const ContactSection: React.FC = () => {
                 </div>
               ) : (
               <>
-              {/* Simulated stylized dark automotive map background */}
+              {/* Decorative map background (used when no map.embedUrl is set) */}
               <div className="absolute inset-0 z-0">
                 <img
                   src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1400&q=80"
@@ -196,7 +196,7 @@ export const ContactSection: React.FC = () => {
 
               {/* Pin Center Marker */}
               <div className="absolute top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
-                {/* Pin Pulse */}
+                {/* Pin animation */}
                 <div className="w-14 h-14 rounded-full bg-[#ff5500]/20 animate-ping absolute -top-1" />
                 
                 {/* Pin Head */}

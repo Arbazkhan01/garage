@@ -15,7 +15,7 @@ Always ask first, state exactly what command will run, and wait for a "yes". App
 
 ## Project in one paragraph
 
-**TORQX AUTOCARE** is a car service center website + workshop management platform for a garage in Pune. It was generated with **Google AI Studio (Build mode)** and is split into two folders:
+**Car On Mechanic** is a car service center website + workshop management platform for a garage in Pune. It is split into two folders:
 
 - **`frontend/`**: React 19 + Vite 6 + Tailwind v4 + TypeScript. Talks to the backend through `frontend/src/services/*` (JWT login, data cached in `DataStore`). Set `VITE_API_URL` (default `http://127.0.0.1:8000`). Marketing content and the vehicle/pricing catalogue are still bundled static data.
 - **`backend/`**: Python FastAPI + SQLAlchemy + MySQL REST API that reimplements the frontend's services server-side (JWT auth, role checks, pricing, stock, invoices). **The frontend is connected to it** (the backend must be running for login, booking and the portals). See [backend/README.md](backend/README.md).
@@ -27,7 +27,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full map.
 Frontend (run inside `frontend/`):
 
 ```bash
-npm install          # install deps (bun.lock also exists; npm is the default)
+npm install          # install deps
 npm run dev          # dev server on http://localhost:3000
 npm run build        # production build → dist/
 npm run preview      # preview the build
@@ -79,11 +79,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 ## Gotchas
 
 - **Auth**: real JWT login against the backend. Demo accounts (password `password123`) come from `python -m scripts.seed`; logged-out visitors are guests (no default user).
-- **Data is per-browser**: a booking made on one device is invisible on another. Changing demo data in `frontend/src/data/*` won't show up for a browser that already has seeded `localStorage`. Clear storage or use the dev role switcher's reset.
 - **Status strings are messy**: `ServiceStatus` accepts both `UPPER_CASE` and `lower_case` variants. Use `ServiceStateMachine.normalizeStatus()` before comparing.
 - `DevelopmentRoleSwitcher` renders only in dev (`import.meta.env.DEV`), so it doesn't appear in production builds.
-- Unused leftovers: `RegisterPage`, `ForgotPasswordPage`, and `RoleSwitcherBar` components aren't routed or imported. `@google/genai`, `express`, and `dotenv` are installed but unused (AI Studio template defaults).
-- `frontend/vite.config.ts` has an AI Studio media plugin and an HMR toggle (`DISABLE_HMR`). Leave them unless the project moves off AI Studio.
 - After changing `site.config.ts`, re-run the seed export (it stores `brand_info` in the backend `settings` table, used for customer notifications).
 - Internal identifiers still use the old TORQX prefix on purpose: booking/job-card IDs (`TORQX-2026-...`), coupon `TORQX10`, demo logins `*@torqx.com`, storage keys `torqx_*`. Changing them needs backend + seed changes.
-- `TORQX_PROJECT_GUIDE.html` (root + `public/`) is an AI-generated blueprint document, not part of the app.

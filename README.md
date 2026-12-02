@@ -1,6 +1,6 @@
-# TORQX AUTOCARE
+# Car On Mechanic
 
-Website and workshop management prototype for a car service center in Pune. It covers marketing pages, online booking, a live service tracker, and customer/admin/technician portals.
+Website and workshop management platform for a car service center in Pune. It covers marketing pages, online booking, a live service tracker, and customer/admin/technician portals.
 
 The repo has two independent parts:
 

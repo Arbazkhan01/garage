@@ -1,7 +1,7 @@
-# TORQX AUTOCARE: Backend API
+# Car On Mechanic: Backend API
 
-Python **FastAPI** + **SQLAlchemy 2** + **MySQL**. It is a server-side version of what the frontend currently keeps in
-`localStorage`: every `torqx_*` key became a table, and every rule in `frontend/src/services/*` is enforced here.
+Python **FastAPI** + **SQLAlchemy 2** + **MySQL**. It owns all garage data (users, bookings, job cards, inventory,
+invoices...) and enforces the business rules: auth, roles, pricing, stock and the service state machine.
 
 > **Status:** the API is complete and tested, and the frontend is connected to it (`frontend/src/services/*`, base URL via `VITE_API_URL`).
 
@@ -105,9 +105,9 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 - **Password reset**: no email/SMS provider yet. With `DEBUG=true` the reset token is returned in the response;
   with `DEBUG=false` it is not, so wire up delivery before going live.
 
-## Differences from the localStorage prototype
+## Safeguards
 
-| Prototype | Backend |
+| Risk | How the backend handles it |
 |---|---|
 | Plain-text demo passwords, any 6+ chars accepted | bcrypt hashes, JWT, real verification |
 | Anyone can read/modify anything | Role + ownership checks on every route |

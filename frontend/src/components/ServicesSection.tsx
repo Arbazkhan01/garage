@@ -43,7 +43,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
 
   return (
     <section id="services" className="relative py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
-      {/* Background glow accents */}
+      {/* Background glow */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         

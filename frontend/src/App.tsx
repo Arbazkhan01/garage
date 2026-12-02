@@ -45,7 +45,7 @@ function PageLoader() {
   );
 }
 
-// Home Page Component preserving exact marketing layout
+// Home page: marketing sections in display order
 function HomePage({
   selectedService,
   onSelectService,
@@ -59,19 +59,19 @@ function HomePage({
 }) {
   return (
     <main className="flex-1">
-      {/* Cinematic Hero */}
+      {/* Hero */}
       <Hero
         onBookClick={() => scrollToSection('booking')}
         onExploreServices={() => scrollToSection('services')}
       />
 
-      {/* Animated Numbers / Stats Strip */}
+      {/* Stats */}
       <StatsStrip />
 
-      {/* Services Section */}
+      {/* Services */}
       <ServicesSection onSelectService={onSelectService} />
 
-      {/* About Garage / Split-Screen Tech Facility */}
+      {/* About */}
       <AboutSection />
 
       {/* Why Choose Us */}
@@ -80,31 +80,31 @@ function HomePage({
       {/* Process Timeline */}
       <ProcessTimeline />
 
-      {/* Before & After Interactive Draggable Slider */}
+      {/* Before / after slider */}
       <BeforeAfterSlider />
 
-      {/* Our Work / Masonry Garage Gallery */}
+      {/* Gallery */}
       <GallerySection />
 
-      {/* Testimonials Carousel */}
+      {/* Testimonials */}
       <TestimonialsSection />
 
-      {/* Special Offer Promotional Callout */}
+      {/* Special offer */}
       <SpecialOffer onBookClick={() => scrollToSection('booking')} />
 
-      {/* Interactive Service Booking Form */}
+      {/* Booking form */}
       <BookingSection
         preselectedService={selectedService}
         onBookingSuccess={onBookingSuccess}
       />
 
-      {/* Contact & Location Section */}
+      {/* Contact */}
       <ContactSection />
     </main>
   );
 }
 
-// Standalone Booking Page wrapper
+// /book-service page
 function StandaloneBookingPage() {
   return (
     <div className="pt-28 pb-28">
@@ -189,10 +189,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
-        {/* Development-only Floating Role Switcher Emulator */}
+        {/* Role switcher (dev builds only) */}
         <DevelopmentRoleSwitcher />
 
-        {/* Top Sticky Transparent/Blurred Navbar */}
+        {/* Navbar */}
         <Navbar onBookClick={() => scrollToSection('booking')} />
 
         <RouteMeta />
@@ -214,7 +214,7 @@ export default function App() {
             <Route path="/book-service" element={<StandaloneBookingPage />} />
             <Route path="/service/:bookingId" element={<ServiceTracker />} />
             
-            {/* RBAC Protected Portals */}
+            {/* Role-protected portals */}
             <Route
               path="/dashboard/*"
               element={
@@ -252,22 +252,22 @@ export default function App() {
           </Suspense>
         </div>
 
-        {/* Premium Dark Footer */}
+        {/* Footer */}
         <Footer
           onOpenLegal={(type) => setLegalModalType(type)}
           onSelectService={handleSelectServiceFromCard}
         />
 
-        {/* Floating Action Buttons (WhatsApp, Scroll-To-Top, Mobile Bar) */}
+        {/* WhatsApp button, scroll-to-top, mobile bar */}
         <FloatingCTAs onBookClick={() => scrollToSection('booking')} />
 
-        {/* Legal Information Modal */}
+        {/* Privacy / terms modal */}
         <LegalModal
           type={legalModalType}
           onClose={() => setLegalModalType(null)}
         />
 
-        {/* Toast Notification */}
+        {/* Toast */}
         <Toast
           message={toastMessage}
           onClose={() => setToastMessage(null)}

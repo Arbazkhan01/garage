@@ -25,7 +25,7 @@ export const TestimonialsSection: React.FC = () => {
 
   return (
     <section id="reviews" className="relative py-24 lg:py-36 bg-[#0e0e0e] overflow-hidden">
-      {/* Glow orb */}
+      {/* Background glow */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         

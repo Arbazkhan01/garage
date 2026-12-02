@@ -69,7 +69,7 @@ export const CustomerDashboard: React.FC = () => {
   const [serviceHistory, setServiceHistory] = useState<ServiceHistoryRecord[]>([]);
   const [couponCopied, setCouponCopied] = useState<string | null>(null);
 
-  // Computed dynamic vehicle reminders
+  // Vehicle service reminders
   const computedReminders = useMemo(() => {
     if (vehicles.length === 0) return [];
 

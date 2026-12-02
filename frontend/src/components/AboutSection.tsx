@@ -17,7 +17,7 @@ export const AboutSection: React.FC = () => {
             transition={{ duration: 0.8 }}
             className="lg:col-span-6 relative"
           >
-            {/* Ambient backglow */}
+            {/* Background glow */}
 
             <div className="relative rounded-2xl overflow-hidden border border-white/12 shadow-2xl bg-neutral-900 group">
               <img
