@@ -5,28 +5,41 @@
     --color-accent: #ff5500;
     --color-accent-hover: #ff6a1a;
     --color-accent-glow: rgba(255, 85, 0, 0.25);
-    --color-surface-dark: #0f1218;
-    --color-surface-card: #141820;
-    --color-surface-elevated: #1b212c;
+    --color-surface-dark: #101012;
+    --color-surface-card: #171719;
+    --color-surface-elevated: #1e1e1e;
     --color-border-subtle: rgba(255, 255, 255, 0.08);
     --color-border-highlight: rgba(255, 85, 0, 0.4);
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #0a0c10;
+    background-color: #0b0b0c;
     color: #e5e7eb;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: 'Syne', sans-serif;
-    letter-spacing: -0.02em;
+  /* Premium type system: serif display for headlines, clean sans for everything else */
+  h1, h2, .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500 !important;
+    letter-spacing: -0.025em;
+    text-transform: none !important;
+    font-optical-sizing: auto;
   }
 
-  .font-tech {
-    font-family: 'Chakra Petch', monospace;
+  h3, h4 {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
+
+  /* "tech" labels used to be uppercase gaming-style; now calm sentence-case sans */
+  .font-tech {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    text-transform: none !important;
+    letter-spacing: 0.005em !important;
+  }
+  .font-tech.font-bold { font-weight: 600; }
 }
 
 /* Custom subtle glass & automotive textures */
@@ -43,26 +56,25 @@
 
 .glass-panel-hover:hover {
   background: rgba(24, 30, 42, 0.88);
-  border-color: rgba(255, 85, 0, 0.35);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), 0 0 24px -4px rgba(255, 85, 0, 0.15);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
 }
 
 .carbon-pattern {
-  background-color: #0b0d12;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
+  background-color: #0b0b0c;
+  background-image: none;
 }
 
 .metallic-gradient {
-  background: linear-gradient(135deg, #1b212c 0%, #10141a 50%, #171d26 100%);
+  background: linear-gradient(135deg, #1e1e1e 0%, #121212 50%, #1a1a1a 100%);
 }
 
 .accent-glow-sm {
-  box-shadow: 0 0 15px rgba(255, 85, 0, 0.3);
+  box-shadow: none;
 }
 
 .accent-glow-md {
-  box-shadow: 0 0 30px rgba(255, 85, 0, 0.4);
+  box-shadow: none;
 }
 
 /* Custom scrollbar for modern dark feel */
@@ -70,10 +82,10 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0c10;
+  background: #0b0b0c;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232a36;
+  background: #262626;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -119,4 +131,13 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Quiet section eyebrow: sentence case, no pill */
+.eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #ff6a1a;
+  text-transform: none;
 }

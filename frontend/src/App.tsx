@@ -97,15 +97,14 @@ function HomePage({
 // Standalone Booking Page wrapper
 function StandaloneBookingPage() {
   return (
-    <div className="pt-8 pb-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-6 text-center">
-        <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500] px-3 py-1 rounded bg-[#ff5500]/10 border border-[#ff5500]/25">
-          TORQX Precision Booking Engine
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-white mt-2">
-          Configure Your Automotive Service
-        </h1>
-        <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+    <div className="pt-28 pb-28">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-10">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="w-7 h-px bg-[#ff5500]" />
+          <span className="eyebrow">TORQX precision booking engine</span>
+        </div>
+        <h1 className="text-4xl sm:text-5xl text-white leading-[1.05] mb-4">Configure your automotive service</h1>
+        <p className="text-base text-neutral-400 max-w-2xl">
           Dynamic itemized quotes, genuine OEM add-on packages, and verified technician allocation.
         </p>
       </div>
@@ -171,7 +170,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#0a0c10] flex items-center justify-center text-neutral-500 text-xs font-tech uppercase tracking-widest">
+      <div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center text-neutral-500 text-xs font-tech uppercase tracking-widest">
         Loading TORQX AUTOCARE...
       </div>
     );
@@ -179,7 +178,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-[#0a0c10] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
+      <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
         {/* Development-only Floating Role Switcher Emulator */}
         <DevelopmentRoleSwitcher />
 

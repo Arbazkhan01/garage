@@ -68,11 +68,11 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-md space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-tech uppercase tracking-widest text-[#ff5500]">
+          <div className="inline-flex items-center gap-2 text-[13px] font-medium text-[#ff6a1a]">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Secure Automotive Gateway</span>
           </div>
-          <h1 className="text-3xl font-display font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl text-white">
             Sign In to TORQX
           </h1>
           <p className="text-xs text-neutral-400">
@@ -81,7 +81,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* Form Container */}
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-7 sm:p-10 space-y-5">
           {/* Status Messages */}
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-start gap-2.5 animate-in fade-in">
@@ -100,7 +100,7 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleLogin} className="space-y-4 text-xs">
             {/* Identifier */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Email Address or Registered Mobile
               </label>
               <div className="relative">
@@ -118,12 +118,12 @@ export const LoginPage: React.FC = () => {
             {/* Password */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Password
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-[#ff5500] hover:underline text-[11px] font-medium"
+                  className="text-[#ff5500] hover:underline text-xs font-medium"
                 >
                   Forgot Password?
                 </Link>
@@ -151,7 +151,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5500] to-[#ff7700] hover:from-[#ff6611] hover:to-[#ff8811] text-white font-tech font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#ff5500]/20 transition-all disabled:opacity-50"
+              className="w-full py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {isLoading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

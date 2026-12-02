@@ -389,7 +389,7 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header Banner */}
-      <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
+      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Shield className="w-4 h-4 text-amber-400" />
@@ -436,7 +436,7 @@ export const AdminDashboard: React.FC = () => {
           { label: 'Gross Revenue', val: `₹${invoices.reduce((acc, i) => acc + i.total, 0).toLocaleString('en-IN')}`, sub: 'Billed & GST paid' },
           { label: 'Master Techs', val: technicians.length, sub: 'On shift roster' }
         ].map((kpi, i) => (
-          <div key={i} className={`bg-[#12161f] border rounded-xl p-4 ${kpi.alert ? 'border-amber-500/50 bg-amber-500/5' : 'border-white/10'}`}>
+          <div key={i} className={`bg-[#141416] border rounded-xl p-4 ${kpi.alert ? 'border-amber-500/50 bg-amber-500/5' : 'border-white/10'}`}>
             <span className="text-[11px] font-tech uppercase tracking-wider text-neutral-400 block truncate">
               {kpi.label}
             </span>
@@ -485,7 +485,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 1: BOOKINGS MANAGEMENT */}
       {activeTab === 'bookings' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           {/* Controls: Search & Status Filter */}
           <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
             <div className="relative flex-1 max-w-md">
@@ -646,7 +646,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB: JOB CARDS & WORK ORDERS */}
       {activeTab === 'job-cards' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -766,7 +766,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB: PARTS & INVENTORY MANAGEMENT */}
       {activeTab === 'inventory' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -889,7 +889,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB: VALET LOGISTICS (PICKUP & DROP) */}
       {activeTab === 'pickup-drop' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -995,7 +995,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 2: WORKSHOP BAYS FLOORPLAN */}
       {activeTab === 'bays' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">Workshop Bays Floorplan (Baner Facility)</h3>
@@ -1014,7 +1014,7 @@ export const AdminDashboard: React.FC = () => {
                 key={bay.id}
                 className={`p-6 rounded-2xl border transition-all flex flex-col justify-between space-y-4 ${
                   bay.status === 'occupied'
-                    ? 'bg-[#181f2c] border-[#ff5500]/40 shadow-lg'
+                    ? 'bg-[#1c1c1c] border-[#ff5500]/40 shadow-lg'
                     : 'bg-black/30 border-white/10 opacity-70'
                 }`}
               >
@@ -1074,7 +1074,7 @@ export const AdminDashboard: React.FC = () => {
       {/* TAB 3: DYNAMIC PRICING MATRIX */}
       {activeTab === 'pricing' && (
         <div className="space-y-6">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
               <h3 className="text-xl font-bold text-white">Dynamic Pricing Engine & Matrix</h3>
               <p className="text-xs text-neutral-400">
@@ -1098,7 +1098,7 @@ export const AdminDashboard: React.FC = () => {
                       const b = VEHICLE_DATABASE.find((item) => item.name === e.target.value);
                       if (b && b.models.length > 0) setCalcModel(b.models[0].name);
                     }}
-                    className="w-full bg-[#12161f] border border-white/10 rounded-xl p-3 text-white"
+                    className="w-full bg-[#141416] border border-white/10 rounded-xl p-3 text-white"
                   >
                     {VEHICLE_DATABASE.map((b) => (
                       <option key={b.name} value={b.name}>
@@ -1113,7 +1113,7 @@ export const AdminDashboard: React.FC = () => {
                   <select
                     value={calcModel}
                     onChange={(e) => setCalcModel(e.target.value)}
-                    className="w-full bg-[#12161f] border border-white/10 rounded-xl p-3 text-white"
+                    className="w-full bg-[#141416] border border-white/10 rounded-xl p-3 text-white"
                   >
                     {VEHICLE_DATABASE.find((b) => b.name === calcBrand)?.models.map((m) => (
                       <option key={m.name} value={m.name}>
@@ -1128,7 +1128,7 @@ export const AdminDashboard: React.FC = () => {
                   <select
                     value={calcService}
                     onChange={(e) => setCalcService(e.target.value)}
-                    className="w-full bg-[#12161f] border border-white/10 rounded-xl p-3 text-white"
+                    className="w-full bg-[#141416] border border-white/10 rounded-xl p-3 text-white"
                   >
                     {COMPREHENSIVE_SERVICES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1207,7 +1207,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 4: TECHNICIANS ROSTER */}
       {activeTab === 'technicians' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">Certified Master Technicians</h3>
@@ -1273,7 +1273,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 5: INVOICES & BILLING */}
       {activeTab === 'invoices' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">All Issued GST Invoices</h3>
@@ -1335,7 +1335,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 6: COUPONS & OFFERS */}
       {activeTab === 'coupons' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">Coupons & Promotional Offers</h3>
@@ -1382,7 +1382,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 7: REVIEWS MODERATION */}
       {activeTab === 'reviews' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">Customer Reviews Moderation</h3>
@@ -1428,7 +1428,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB 8: AUDIT TRAIL & SYSTEM LOGS */}
       {activeTab === 'audit' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -1489,7 +1489,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* TAB: SERVICE HISTORY & REPORTS */}
       {activeTab === 'reports' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -1647,7 +1647,7 @@ export const AdminDashboard: React.FC = () => {
       {/* JOB CARD DETAILS MODAL */}
       {selectedJobCard && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/15 rounded-2xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start border-b border-white/10 pb-4">
               <div>
                 <span className="text-xs font-tech uppercase text-amber-400 font-bold tracking-widest block">
@@ -1789,7 +1789,7 @@ export const AdminDashboard: React.FC = () => {
       {/* SERVICE HISTORY RECORD INSPECTION MODAL */}
       {selectedHistoryRecord && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/15 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start border-b border-white/10 pb-4">
               <div>
                 <span className="text-xs font-tech uppercase text-amber-400 font-bold tracking-widest block">
@@ -1887,7 +1887,7 @@ export const AdminDashboard: React.FC = () => {
       {/* ADD OEM PART MODAL */}
       {showAddPartModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-amber-400" />
@@ -2026,7 +2026,7 @@ export const AdminDashboard: React.FC = () => {
       {/* ASSIGN CHAUFFEUR / DRIVER MODAL */}
       {driverModalRequest && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <Truck className="w-5 h-5 text-amber-400" />
@@ -2092,7 +2092,7 @@ export const AdminDashboard: React.FC = () => {
       {/* CREATE COUPON MODAL */}
       {showCouponModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <h3 className="font-bold text-lg text-white">Create New Workshop Coupon</h3>
               <button

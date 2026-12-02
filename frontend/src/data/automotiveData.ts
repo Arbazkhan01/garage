@@ -52,7 +52,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '4 - 8 Hours',
     priceEstimate: 'From ₹4,499',
     iconName: 'Wrench',
-    image: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=800&q=80',
     features: [
       'Digital bore-scope valve inspection',
       'ECU timing & fuel rail calibration',
@@ -154,7 +154,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '45 - 90 Mins',
     priceEstimate: 'From ₹1,299',
     iconName: 'Zap',
-    image: 'https://images.unsplash.com/photo-1597766353926-e26b1318a096?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&w=800&q=80',
     features: [
       'Digital CCA (Cold Cranking Amps) health audit',
       'Alternator ripple & diode rectifier check',

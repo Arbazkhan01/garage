@@ -38,7 +38,7 @@ export const FloatingCTAs: React.FC<FloatingCTAsProps> = ({ onBookClick }) => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               onClick={scrollToTop}
-              className="pointer-events-auto w-11 h-11 rounded-full bg-[#141924]/90 backdrop-blur-md border border-white/15 text-white hover:bg-[#ff5500] flex items-center justify-center shadow-2xl transition-colors"
+              className="pointer-events-auto w-11 h-11 rounded-full bg-[#171719]/90 backdrop-blur-md border border-white/15 text-white hover:bg-[#ff5500] flex items-center justify-center shadow-2xl transition-colors"
               aria-label="Scroll back to top"
             >
               <ArrowUp className="w-5 h-5" />
@@ -66,10 +66,10 @@ export const FloatingCTAs: React.FC<FloatingCTAsProps> = ({ onBookClick }) => {
       </div>
 
       {/* Sticky Mobile Bottom Bar (visible on mobile only) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#090b0f]/95 backdrop-blur-xl border-t border-white/10 p-3 flex items-center gap-2.5 shadow-2xl">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#09090a]/95 backdrop-blur-xl border-t border-white/10 p-3 flex items-center gap-2.5 shadow-2xl">
         <a
           href={`tel:${BRAND_INFO.phoneRaw}`}
-          className="w-12 h-12 rounded-xl bg-[#171d28] border border-white/10 text-[#ff5500] flex items-center justify-center flex-shrink-0"
+          className="w-12 h-12 rounded-xl bg-[#1c1c1f] border border-white/10 text-[#ff5500] flex items-center justify-center flex-shrink-0"
           aria-label="Call Garage"
         >
           <Phone className="w-5 h-5" />
@@ -88,7 +88,7 @@ export const FloatingCTAs: React.FC<FloatingCTAsProps> = ({ onBookClick }) => {
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={onBookClick}
-          className="flex-1 py-3 px-4 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/30 flex items-center justify-center gap-2"
+          className="flex-1 py-3 px-4 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
         >
           <Calendar className="w-4 h-4" />
           <span>Book Service</span>

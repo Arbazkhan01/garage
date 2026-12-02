@@ -20,30 +20,29 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500] px-3 py-1 rounded bg-[#ff5500]/10 border border-[#ff5500]/25">
-          Reach Our Service Engineers
-        </span>
-        <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-wide">
-          Contact TORQX AUTOCARE
-        </h1>
-        <p className="text-sm sm:text-base text-neutral-400">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-28">
+      <header className="max-w-2xl mb-16">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="w-7 h-px bg-[#ff5500]" />
+          <span className="eyebrow">Reach our service engineers</span>
+        </div>
+        <h1 className="text-4xl sm:text-6xl text-white leading-[1.05] mb-5">Contact TORQX AUTOCARE</h1>
+        <p className="text-base sm:text-lg text-neutral-400 leading-relaxed">
           Have an inquiry, custom modification request, or need emergency roadside support in Pune?
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20">
         {/* Contact Info Card */}
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-5 space-y-8">
           <div>
-            <h3 className="text-lg font-bold text-white mb-1">Baner Workshop Hub</h3>
-            <p className="text-xs text-neutral-400">
+            <h3 className="text-2xl font-semibold text-white mb-2">Baner Workshop Hub</h3>
+            <p className="text-sm text-neutral-400">
               Direct access from Bangalore-Pune Highway (NH 48).
             </p>
           </div>
 
-          <div className="space-y-4 text-xs text-neutral-300">
+          <div className="divide-y divide-white/10 border-t border-white/10 text-sm text-neutral-300 [&>div]:py-5">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-[#ff5500] shrink-0 mt-0.5" />
               <div>
@@ -59,7 +58,7 @@ export const ContactPage: React.FC = () => {
                 <a href={`tel:${BRAND_INFO.phoneRaw}`} className="hover:text-white font-mono">
                   {BRAND_INFO.phoneDisplay}
                 </a>
-                <span className="text-[10px] text-neutral-500 block">24/7 Roadside Assistance hotline</span>
+                <span className="text-xs text-neutral-500 block">24/7 Roadside Assistance hotline</span>
               </div>
             </div>
 
@@ -100,10 +99,10 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Contact Form */}
-        <div className="lg:col-span-2 bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-7 bg-[#141416] rounded-2xl p-7 sm:p-10 space-y-8 self-start">
           <div>
-            <h3 className="text-xl font-bold text-white">Send Us a Direct Message</h3>
-            <p className="text-xs text-neutral-400 mt-1">
+            <h3 className="text-2xl font-semibold text-white">Send us a direct message</h3>
+            <p className="text-sm text-neutral-400 mt-2">
               Our lead technical advisor will respond within 30 minutes during business hours.
             </p>
           </div>
@@ -115,49 +114,49 @@ export const ContactPage: React.FC = () => {
               <p className="text-xs">Thank you! An engineer has been assigned to your query.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+            <form onSubmit={handleSubmit} className="space-y-5 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-1">Your Name</label>
+                  <label className="block text-neutral-400 mb-2">Your Name</label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Vikram Malhotra"
-                    className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
+                    className="w-full bg-transparent border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white focus:border-white/50 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-1">Phone Number</label>
+                  <label className="block text-neutral-400 mb-2">Phone Number</label>
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98221 44556"
-                    className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white font-mono focus:border-[#ff5500] focus:outline-none"
+                    className="w-full bg-transparent border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white font-mono focus:border-white/50 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-tech uppercase text-neutral-400 mb-1">Message / Vehicle Model / Issue</label>
+                <label className="block text-neutral-400 mb-2">Message / Vehicle Model / Issue</label>
                 <textarea
                   rows={4}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe your vehicle model, symptoms, or service package of interest..."
-                  className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
+                  className="w-full bg-transparent border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white focus:border-white/50 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/25 transition-all"
+                className="px-7 py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors"
               >
-                Transmit Message
+                Send message
               </button>
             </form>
           )}

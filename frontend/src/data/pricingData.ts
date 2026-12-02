@@ -158,7 +158,7 @@ export const COMPREHENSIVE_SERVICES: ServiceItem[] = [
     duration: '45 - 60 Mins',
     priceEstimate: 'From ₹499',
     iconName: 'Compass',
-    image: 'https://images.unsplash.com/photo-1574769002242-990e6dc23974?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=800&q=80',
     basePriceEconomy: 499,
     basePricePremium: 999,
     basePriceLuxury: 2199,

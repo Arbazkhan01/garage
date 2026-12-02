@@ -29,16 +29,16 @@ export const GallerySection: React.FC = () => {
   };
 
   return (
-    <section id="our-work" className="relative py-24 bg-[#0a0c10] overflow-hidden">
+    <section id="our-work" className="relative py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161a24] border border-white/10 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />
-              <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-                TRACK RECORD & PRECISION BUILDS
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+                Track record & precision builds
               </span>
             </div>
 
@@ -60,7 +60,7 @@ export const GallerySection: React.FC = () => {
                 className={`px-3 py-1.5 rounded-lg text-xs font-tech uppercase tracking-wider transition-all ${
                   filterCategory === cat
                     ? 'bg-[#ff5500] text-white shadow-md'
-                    : 'bg-[#121620] text-neutral-400 hover:text-white border border-white/6'
+                    : 'bg-[#171719] text-neutral-400 hover:text-white border border-white/6'
                 }`}
               >
                 {cat === 'all' ? 'All Builds' : cat}
@@ -90,11 +90,11 @@ export const GallerySection: React.FC = () => {
               />
 
               {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090b0f] via-[#090b0f]/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09090a] via-[#09090a]/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
               {/* Category Tag */}
               <div className="absolute top-4 left-4">
-                <span className="px-2.5 py-1 rounded-md bg-[#090c12]/80 backdrop-blur-md border border-white/10 text-[11px] font-tech font-bold uppercase tracking-wider text-[#ff5500]">
+                <span className="px-2.5 py-1 rounded-md bg-[#09090a]/80 backdrop-blur-md border border-white/10 text-[11px] font-tech font-bold uppercase tracking-wider text-[#ff5500]">
                   {project.category}
                 </span>
               </div>
@@ -138,7 +138,7 @@ export const GallerySection: React.FC = () => {
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.93, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#11151e] border border-white/15 shadow-2xl"
+                className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#141416] border border-white/15 shadow-2xl"
               >
                 {/* Close Button */}
                 <button
@@ -172,7 +172,7 @@ export const GallerySection: React.FC = () => {
                     alt={selectedProject.title}
                     className="w-full h-full object-cover filter brightness-[0.9]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#11151e] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-transparent to-transparent" />
                   
                   <div className="absolute bottom-4 left-6">
                     <span className="px-3 py-1 rounded-md bg-[#ff5500] text-white font-tech font-bold text-xs uppercase tracking-wider">

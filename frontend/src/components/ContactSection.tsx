@@ -15,15 +15,15 @@ import { BRAND_INFO } from '../data/automotiveData';
 
 export const ContactSection: React.FC = () => {
   return (
-    <section id="contact" className="relative py-24 bg-[#090c12] border-t border-white/5 overflow-hidden">
+    <section id="contact" className="relative py-24 lg:py-36 bg-[#09090a] border-t border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161a24] border border-white/10 mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />
-            <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              VISIT OUR PUNE WORKSHOP
+          <div className="flex items-center justify-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+              Visit our Pune workshop
             </span>
           </div>
 
@@ -43,7 +43,7 @@ export const ContactSection: React.FC = () => {
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
             
             {/* Primary Details Card */}
-            <div className="rounded-3xl bg-[#11151f] border border-white/10 p-6 sm:p-8 shadow-xl">
+            <div className="rounded-3xl bg-[#131313] border border-white/10 p-6 sm:p-8 shadow-xl">
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/8">
                 <div className="w-10 h-10 rounded-xl bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center font-bold">
                   <MapPin className="w-5 h-5" />
@@ -117,7 +117,7 @@ export const ContactSection: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 pt-6 border-t border-white/8">
                 <a
                   href={`tel:${BRAND_INFO.phoneRaw}`}
-                  className="py-3 px-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#ff5500]/25 transition-all"
+                  className="py-3 px-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Call Us</span>
@@ -136,7 +136,7 @@ export const ContactSection: React.FC = () => {
             </div>
 
             {/* Quick Roadside Assistance badge */}
-            <div className="p-4 rounded-2xl bg-[#141924] border border-white/8 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-[#171719] border border-white/8 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
                   <ShieldAlert className="w-5 h-5" />
@@ -160,7 +160,7 @@ export const ContactSection: React.FC = () => {
 
           {/* Right: Google Maps-Style Stylized Dark Location Panel */}
           <div className="lg:col-span-7">
-            <div className="h-full min-h-[440px] rounded-3xl overflow-hidden border border-white/12 bg-[#121620] relative flex flex-col justify-between shadow-2xl">
+            <div className="h-full min-h-[440px] rounded-3xl overflow-hidden border border-white/12 bg-[#171719] relative flex flex-col justify-between shadow-2xl">
               
               {/* Simulated stylized dark automotive map background */}
               <div className="absolute inset-0 z-0">
@@ -169,7 +169,7 @@ export const ContactSection: React.FC = () => {
                   alt="City Map Aerial Night View"
                   className="w-full h-full object-cover filter brightness-[0.25] contrast-[1.4] saturate-50"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d1017] via-[#0d1017]/40 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e10] via-[#0e0e10]/40 to-transparent" />
                 <div className="absolute inset-0 carbon-pattern opacity-60 pointer-events-none" />
 
                 {/* Map Grid Road Lines Graphic */}
@@ -215,8 +215,8 @@ export const ContactSection: React.FC = () => {
               </div>
 
               {/* Map Bottom Card with Get Directions CTA */}
-              <div className="relative z-10 p-6 sm:p-8 bg-gradient-to-t from-[#0d1017] via-[#0d1017]/95 to-transparent">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#141822]/90 border border-white/10 backdrop-blur-md">
+              <div className="relative z-10 p-6 sm:p-8 bg-gradient-to-t from-[#0e0e10] via-[#0e0e10]/95 to-transparent">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#171719]/90 border border-white/10 backdrop-blur-md">
                   <div>
                     <h4 className="text-sm font-display font-bold text-white">
                       123 Automotive Avenue, Pune

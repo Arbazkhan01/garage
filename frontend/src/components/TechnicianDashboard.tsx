@@ -253,7 +253,7 @@ export const TechnicianDashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Workspace Header */}
-      <div className="bg-[#12161f] border border-cyan-500/20 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
+      <div className="bg-[#141416] border border-cyan-500/20 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
         <div className="absolute -top-12 -right-12 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
@@ -339,7 +339,7 @@ export const TechnicianDashboard: React.FC = () => {
                   className={`p-5 rounded-2xl border transition-all cursor-pointer space-y-3 ${
                     isSelected
                       ? 'bg-cyan-950/20 border-cyan-500/50 shadow-lg shadow-cyan-950/50'
-                      : 'bg-[#12161f] border-white/10 hover:border-white/20'
+                      : 'bg-[#141416] border-white/10 hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -390,7 +390,7 @@ export const TechnicianDashboard: React.FC = () => {
       {activeTab === 'job-detail' && selectedJob && (
         <div className="space-y-6">
           {/* Active Job Hero Bar */}
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-cyan-400 text-xs font-bold">{selectedJob.jobCardNumber}</span>
@@ -428,7 +428,7 @@ export const TechnicianDashboard: React.FC = () => {
           </div>
 
           {/* Workflow Stage Transitions */}
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-5 space-y-3">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-5 space-y-3">
             <span className="text-xs font-tech uppercase tracking-wider text-neutral-400 block">
               Workshop Stage Progression
             </span>
@@ -465,7 +465,7 @@ export const TechnicianDashboard: React.FC = () => {
           {/* Diagnosis & Labour Sections */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Left: Diagnosis & Notes */}
-            <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-4">
+            <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-white text-base">Technician Diagnostics & Fault Log</h3>
                 <span className="text-[11px] font-tech text-cyan-400">OBD-II LIVE LINKED</span>
@@ -512,7 +512,7 @@ export const TechnicianDashboard: React.FC = () => {
             </div>
 
             {/* Right: Labour Hours Tracker */}
-            <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-4">
+            <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-white text-base">Labour & Workshop Operations</h3>
                 <span className="text-[11px] font-tech text-emerald-400">BILLABLE LABOUR</span>
@@ -572,7 +572,7 @@ export const TechnicianDashboard: React.FC = () => {
           </div>
 
           {/* Parts Requisition for this Job */}
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-4">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <h3 className="font-bold text-white text-base">Allocated Spare Parts</h3>
@@ -648,7 +648,7 @@ export const TechnicianDashboard: React.FC = () => {
           </div>
 
           {/* Additional Work Discovered / Customer Approvals */}
-          <div className="bg-[#12161f] border border-amber-500/30 rounded-2xl p-6 space-y-4">
+          <div className="bg-[#141416] border border-amber-500/30 rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <AlertTriangle className="w-5 h-5 text-amber-400" />
@@ -700,7 +700,7 @@ export const TechnicianDashboard: React.FC = () => {
           </div>
 
           {/* Photo Attachments */}
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-4">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
             <h3 className="font-bold text-white text-base">Repair Documentation & Photos</h3>
             <div className="flex items-center gap-2">
               <input
@@ -740,7 +740,7 @@ export const TechnicianDashboard: React.FC = () => {
       {/* TAB 3: DIGITAL VEHICLE INSPECTION (DVI) */}
       {activeTab === 'inspection' && (
         <div className="space-y-6">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-tech font-bold uppercase text-cyan-400">
@@ -770,7 +770,7 @@ export const TechnicianDashboard: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {dviCategories.map((cat, idx) => (
-              <div key={idx} className="p-4 rounded-xl bg-[#12161f] border border-white/10 space-y-2">
+              <div key={idx} className="p-4 rounded-xl bg-[#141416] border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <strong className="text-white text-xs font-medium">{cat.name}</strong>
                   <div className="flex items-center gap-1">
@@ -848,7 +848,7 @@ export const TechnicianDashboard: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {inventory.map((item) => (
-              <div key={item.id} className="p-4 rounded-xl bg-[#12161f] border border-white/10 space-y-2">
+              <div key={item.id} className="p-4 rounded-xl bg-[#141416] border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono text-cyan-400">{item.partNumber}</span>
                   <span
@@ -877,17 +877,17 @@ export const TechnicianDashboard: React.FC = () => {
       {activeTab === 'bay' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-[#12161f] border border-white/10 space-y-1">
+            <div className="p-5 rounded-2xl bg-[#141416] border border-white/10 space-y-1">
               <span className="text-xs font-tech uppercase text-neutral-400">Active Bay Station</span>
               <h3 className="text-2xl font-bold text-white font-tech">Bay 01 - Diagnostics</h3>
               <p className="text-xs text-emerald-400">Hydraulic lift: Calibrated • OBD: Online</p>
             </div>
-            <div className="p-5 rounded-2xl bg-[#12161f] border border-white/10 space-y-1">
+            <div className="p-5 rounded-2xl bg-[#141416] border border-white/10 space-y-1">
               <span className="text-xs font-tech uppercase text-neutral-400">Shift Elapsed</span>
               <h3 className="text-2xl font-bold text-white font-tech">5 hrs 20 mins</h3>
               <p className="text-xs text-neutral-400">Scheduled: 09:00 AM - 06:30 PM</p>
             </div>
-            <div className="p-5 rounded-2xl bg-[#12161f] border border-white/10 space-y-1">
+            <div className="p-5 rounded-2xl bg-[#141416] border border-white/10 space-y-1">
               <span className="text-xs font-tech uppercase text-neutral-400">Quality Pass Rate</span>
               <h3 className="text-2xl font-bold text-cyan-400 font-tech">99.2%</h3>
               <p className="text-xs text-neutral-400">Zero customer returns (Last 90 days)</p>
@@ -899,7 +899,7 @@ export const TechnicianDashboard: React.FC = () => {
       {/* MODAL: REQUEST EXTRA WORK APPROVAL */}
       {showAddWorkModal && selectedJob && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#141416] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-amber-400" />

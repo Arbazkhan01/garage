@@ -24,24 +24,23 @@ export const TestimonialsSection: React.FC = () => {
   const current = TESTIMONIALS_DATA[currentIndex];
 
   return (
-    <section id="reviews" className="relative py-24 bg-[#0c0f16] overflow-hidden">
+    <section id="reviews" className="relative py-24 lg:py-36 bg-[#0e0e0e] overflow-hidden">
       {/* Glow orb */}
-      <div className="absolute -top-20 left-1/4 w-80 h-80 bg-[#ff5500]/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#171c26] border border-white/10 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />
-              <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-                AUTHENTIC OWNER TESTIMONIALS
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+                Authentic owner testimonials
               </span>
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-              TRUSTED BY DRIVERS.
+              Trusted by drivers.
             </h2>
 
             <p className="text-sm sm:text-base text-neutral-400 mt-3 max-w-xl">
@@ -56,7 +55,7 @@ export const TestimonialsSection: React.FC = () => {
                 setIsAutoPlaying(false);
                 prevSlide();
               }}
-              className="w-11 h-11 rounded-xl bg-[#141923] border border-white/10 hover:border-[#ff5500] text-white flex items-center justify-center transition-colors"
+              className="w-11 h-11 rounded-xl bg-[#171719] border border-white/10 hover:border-[#ff5500] text-white flex items-center justify-center transition-colors"
               aria-label="Previous testimonial"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -66,7 +65,7 @@ export const TestimonialsSection: React.FC = () => {
                 setIsAutoPlaying(false);
                 nextSlide();
               }}
-              className="w-11 h-11 rounded-xl bg-[#141923] border border-white/10 hover:border-[#ff5500] text-white flex items-center justify-center transition-colors"
+              className="w-11 h-11 rounded-xl bg-[#171719] border border-white/10 hover:border-[#ff5500] text-white flex items-center justify-center transition-colors"
               aria-label="Next testimonial"
             >
               <ChevronRight className="w-5 h-5" />
@@ -87,7 +86,7 @@ export const TestimonialsSection: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -40 }}
               transition={{ duration: 0.4 }}
-              className="rounded-3xl bg-gradient-to-b from-[#131722] to-[#0e1118] border border-white/12 p-8 sm:p-12 shadow-2xl relative overflow-hidden"
+              className="rounded-3xl bg-gradient-to-b from-[#171719] to-[#0e0e10] border border-white/12 p-8 sm:p-12 shadow-2xl relative overflow-hidden"
             >
               <Quote className="absolute top-8 right-8 w-20 h-20 text-white/4 pointer-events-none" />
 

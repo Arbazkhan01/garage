@@ -74,11 +74,11 @@ export const RegisterPage: React.FC = () => {
       <div className="w-full max-w-md space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-tech uppercase tracking-widest text-[#ff5500]">
+          <div className="inline-flex items-center gap-2 text-[13px] font-medium text-[#ff6a1a]">
             <Shield className="w-3.5 h-3.5" />
             <span>Customer Membership</span>
           </div>
-          <h1 className="text-3xl font-display font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl text-white">
             Create Your Garage Account
           </h1>
           <p className="text-xs text-neutral-400">
@@ -87,7 +87,7 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         {/* Card */}
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-7 sm:p-10 space-y-5">
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -105,7 +105,7 @@ export const RegisterPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {/* Name */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Full Legal Name
               </label>
               <div className="relative">
@@ -122,7 +122,7 @@ export const RegisterPage: React.FC = () => {
 
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Email Address
               </label>
               <div className="relative">
@@ -139,7 +139,7 @@ export const RegisterPage: React.FC = () => {
 
             {/* Phone */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Mobile Number (SMS & WhatsApp updates)
               </label>
               <div className="relative">
@@ -156,7 +156,7 @@ export const RegisterPage: React.FC = () => {
 
             {/* Password */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Create Password
               </label>
               <div className="relative">
@@ -180,7 +180,7 @@ export const RegisterPage: React.FC = () => {
 
             {/* Confirm Password */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Confirm Password
               </label>
               <div className="relative">
@@ -196,7 +196,7 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             {/* Terms */}
-            <label className="flex items-start gap-2.5 pt-1 cursor-pointer text-neutral-400 text-[11px]">
+            <label className="flex items-start gap-2.5 pt-1 cursor-pointer text-neutral-400 text-xs">
               <input
                 type="checkbox"
                 checked={formData.acceptTerms}
@@ -212,7 +212,7 @@ export const RegisterPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5500] to-[#ff7700] hover:from-[#ff6611] text-white font-tech font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#ff5500]/20 transition-all disabled:opacity-50"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5500] to-[#ff7700] hover:from-[#ff6611] text-white font-tech font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {isLoading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

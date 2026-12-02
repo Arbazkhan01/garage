@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Shield, Wrench, Cpu, CheckCircle2, ChevronDown, Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
+import { Shield, Wrench, Cpu, CheckCircle2, Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 
 interface HeroProps {
@@ -12,27 +12,26 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden carbon-pattern"
+      className="relative min-h-[92vh] flex items-center justify-center pt-28 pb-20 overflow-hidden bg-[#0b0b0c]"
     >
       {/* Cinematic Background Image with dark vignette and gradient overlays */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         <motion.div
           initial={{ scale: 1.08, opacity: 0.4 }}
-          animate={{ scale: 1, opacity: 0.55 }}
+          animate={{ scale: 1, opacity: 0.5 }}
           transition={{ duration: 1.8, ease: 'easeOut' }}
           className="w-full h-full"
         >
           <img
             src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=2000&q=85"
             alt="TORQX High Performance Automotive Workshop"
-            className="w-full h-full object-cover object-center filter brightness-[0.7] contrast-[1.15]"
+            className="w-full h-full object-cover object-center filter brightness-[0.75] saturate-[0.85]"
           />
         </motion.div>
 
         {/* Multi-stage dark gradient overlays for maximum contrast and luxury atmosphere */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0c10] via-[#0a0c10]/75 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c10] via-[#0a0c10]/80 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#ff5500]/12 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/75 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0c] via-[#0b0b0c]/80 to-transparent" />
       </div>
 
       {/* Hero Content Container */}
@@ -42,40 +41,28 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
           {/* Left Column: Headlines, Trust, and CTAs */}
           <div className="lg:col-span-7 flex flex-col items-start text-left">
             
-            {/* Small Badge */}
+            {/* Eyebrow */}
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#161b24]/90 border border-white/12 backdrop-blur-md shadow-sm mb-6"
+              className="flex items-center gap-3 mb-7 text-[13px] text-neutral-300"
             >
-              <span className="w-2 h-2 rounded-full bg-[#ff5500] animate-pulse" />
-              <span className="text-xs font-tech font-bold uppercase tracking-widest text-neutral-200">
-                PREMIUM AUTOMOTIVE SERVICE CENTER
-              </span>
-              <span className="text-[11px] font-tech text-neutral-400 pl-2 border-l border-white/10 hidden sm:inline">
-                PUNE, MH
-              </span>
+              <span className="w-8 h-px bg-[#ff5500]" />
+              <span className="font-medium tracking-wide">Premium automotive service centre</span>
+              <span className="text-neutral-500 hidden sm:inline">Pune, MH</span>
             </motion.div>
 
             {/* Large Headline */}
             <motion.h1
-              initial={{ opacity: 0, y: 25 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="text-4xl sm:text-6xl xl:text-7xl font-display font-extrabold text-white tracking-tight leading-[1.08] mb-6"
+              className="text-[2.6rem] sm:text-6xl xl:text-7xl text-white leading-[1.04] mb-7"
             >
-              KEEP YOUR CAR <br />
-              RUNNING AT ITS{' '}
-              <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-[#ff5500] via-[#ff7728] to-[#ff9955]">
-                BEST.
-                <motion.span
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.8, delay: 0.8 }}
-                  className="absolute left-0 -bottom-1.5 w-full h-[3px] bg-[#ff5500] origin-left rounded-full"
-                />
-              </span>
+              Keep your car <br />
+              running at its{' '}
+              <em className="not-italic text-[#ff6a1a]">best.</em>
             </motion.h1>
 
             {/* Supporting text */}
@@ -83,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.35 }}
-              className="text-base sm:text-lg text-neutral-300 max-w-xl font-normal leading-relaxed mb-8"
+              className="text-base sm:text-lg text-neutral-300/90 max-w-lg font-normal leading-relaxed mb-10"
             >
               Expert diagnostics, maintenance and repairs performed by skilled technicians using modern tools and genuine-quality parts.
             </motion.p>
@@ -96,56 +83,40 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto mb-10"
             >
               <motion.button
-                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onBookClick}
                 id="hero-book-service-cta"
-                className="px-8 py-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-sm uppercase tracking-wider shadow-xl shadow-[#ff5500]/30 hover:shadow-[#ff5500]/50 transition-all flex items-center justify-center gap-2 group"
+                className="px-7 py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 group"
               >
                 <span>Book a Service</span>
                 <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
               </motion.button>
 
               <motion.button
-                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onExploreServices}
                 id="hero-explore-services-cta"
-                className="px-8 py-4 rounded-xl bg-[#141923]/90 hover:bg-[#1a2130] text-neutral-200 hover:text-white font-tech font-semibold text-sm uppercase tracking-wider border border-white/12 hover:border-white/25 transition-all flex items-center justify-center gap-2 backdrop-blur-md"
+                className="px-7 py-3.5 rounded-full text-neutral-100 hover:text-white font-semibold text-sm border border-white/25 hover:border-white/60 transition-colors flex items-center justify-center gap-2"
               >
                 <span>Explore Services</span>
-                <ChevronDown className="w-4 h-4 text-neutral-400 group-hover:text-white" />
+                
               </motion.button>
             </motion.div>
 
-            {/* Small Trust Indicators */}
-            <motion.div
+            {/* Trust */}
+            <motion.ul
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.6 }}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-6 border-t border-white/10 w-full"
+              className="flex flex-wrap gap-x-8 gap-y-3 pt-7 border-t border-white/10 w-full text-sm text-neutral-300"
             >
-              <div className="flex items-center gap-2.5 text-xs font-tech text-neutral-300">
-                <div className="w-5 h-5 rounded-full bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-                <span>Certified Technicians</span>
-              </div>
-
-              <div className="flex items-center gap-2.5 text-xs font-tech text-neutral-300">
-                <div className="w-5 h-5 rounded-full bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-                <span>Advanced Diagnostics</span>
-              </div>
-
-              <div className="flex items-center gap-2.5 text-xs font-tech text-neutral-300">
-                <div className="w-5 h-5 rounded-full bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-                <span>Genuine OEM Parts</span>
-              </div>
-            </motion.div>
+              {['Certified Technicians', 'Advanced Diagnostics', 'Genuine OEM Parts'].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#ff6a1a]" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </motion.ul>
           </div>
 
           {/* Right Column: Animated Floating Service-Booking Quick Card */}
@@ -156,19 +127,13 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
               transition={{ duration: 0.8, delay: 0.4 }}
               className="w-full max-w-md relative"
             >
-              {/* Subtle ambient backglow */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-[#ff5500]/30 to-amber-500/10 rounded-2xl blur-xl opacity-60 pointer-events-none" />
 
               {/* Floating Card Content */}
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative rounded-2xl bg-[#11151c]/90 border border-white/12 p-6 backdrop-blur-xl shadow-2xl shadow-black/80"
-              >
+              <div className="relative rounded-2xl bg-[#141416]/85 border border-white/10 p-6 backdrop-blur-xl">
                 {/* Header of floating card */}
                 <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/8">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 border border-[#ff5500]/30 flex items-center justify-center text-[#ff5500]">
+                    <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#ff5500]">
                       <Sparkles className="w-4 h-4" />
                     </div>
                     <div>
@@ -179,7 +144,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-tech font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 " />
                     Bays Open Today
                   </span>
                 </div>
@@ -213,7 +178,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                   
                   <button
                     onClick={onBookClick}
-                    className="w-full flex items-center justify-between p-2.5 rounded-lg bg-[#181e28] hover:bg-[#1f2734] border border-white/6 hover:border-[#ff5500]/40 transition-all text-left group"
+                    className="w-full flex items-center justify-between p-2.5 rounded-lg bg-[#1c1c1f] hover:bg-[#232323] border border-white/6 hover:border-[#ff5500]/40 transition-all text-left group"
                   >
                     <div className="flex items-center gap-2.5">
                       <Wrench className="w-4 h-4 text-[#ff5500]" />
@@ -229,7 +194,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
 
                   <button
                     onClick={onBookClick}
-                    className="w-full flex items-center justify-between p-2.5 rounded-lg bg-[#181e28] hover:bg-[#1f2734] border border-white/6 hover:border-[#ff5500]/40 transition-all text-left group"
+                    className="w-full flex items-center justify-between p-2.5 rounded-lg bg-[#1c1c1f] hover:bg-[#232323] border border-white/6 hover:border-[#ff5500]/40 transition-all text-left group"
                   >
                     <div className="flex items-center gap-2.5">
                       <Cpu className="w-4 h-4 text-[#ff5500]" />
@@ -249,7 +214,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={onBookClick}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#ff5500] to-[#ff7728] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#ff5500]/25"
+                  className="w-full py-3 px-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] transition-colors text-white font-semibold text-sm flex items-center justify-center gap-2"
                 >
                   <Shield className="w-4 h-4" />
                   <span>Schedule Service with Warranty</span>
@@ -258,25 +223,13 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                 <p className="text-[10px] text-center text-neutral-400 mt-2.5">
                   No advance payment needed • Pay after satisfaction
                 </p>
-              </motion.div>
+              </div>
             </motion.div>
           </div>
 
         </div>
       </div>
 
-      {/* Scroll Down Indicator */}
-      <motion.div
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
-        onClick={onExploreServices}
-      >
-        <span className="text-[10px] font-tech uppercase tracking-widest text-neutral-400">
-          Scroll to explore
-        </span>
-        <ChevronDown className="w-4 h-4 text-[#ff5500]" />
-      </motion.div>
     </section>
   );
 };

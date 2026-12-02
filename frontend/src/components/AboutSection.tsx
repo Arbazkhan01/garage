@@ -4,7 +4,7 @@ import { ShieldCheck, Cpu, Wrench, Sparkles, CheckCircle2 } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
   return (
-    <section id="about" className="relative py-24 bg-[#0c0f15] border-t border-white/5 overflow-hidden">
+    <section id="about" className="relative py-24 lg:py-36 bg-[#0e0e0e] border-t border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
@@ -17,7 +17,6 @@ export const AboutSection: React.FC = () => {
             className="lg:col-span-6 relative"
           >
             {/* Ambient backglow */}
-            <div className="absolute -inset-2 bg-gradient-to-r from-[#ff5500]/20 to-blue-500/10 rounded-2xl blur-xl opacity-50" />
 
             <div className="relative rounded-2xl overflow-hidden border border-white/12 shadow-2xl bg-neutral-900 group">
               <img
@@ -26,7 +25,7 @@ export const AboutSection: React.FC = () => {
                 className="w-full h-[460px] object-cover object-center filter brightness-[0.8] contrast-[1.1] transform group-hover:scale-103 transition-transform duration-700"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090b0f] via-transparent to-transparent opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09090a] via-transparent to-transparent opacity-80" />
 
               {/* Floating diagnostic tech badge */}
               <motion.div
@@ -34,7 +33,7 @@ export const AboutSection: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.3 }}
-                className="absolute top-5 left-5 p-3 rounded-xl bg-[#0d1017]/85 backdrop-blur-md border border-white/12 flex items-center gap-3 shadow-xl"
+                className="absolute top-5 left-5 p-3 rounded-xl bg-[#0e0e10]/85 backdrop-blur-md border border-white/12 flex items-center gap-3 shadow-xl"
               >
                 <div className="w-9 h-9 rounded-lg bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center">
                   <Cpu className="w-5 h-5" />
@@ -48,7 +47,7 @@ export const AboutSection: React.FC = () => {
               </motion.div>
 
               {/* Bottom statistics card overlay */}
-              <div className="absolute bottom-5 inset-x-5 p-4 rounded-xl bg-[#090c12]/90 backdrop-blur-md border border-white/10 flex items-center justify-between">
+              <div className="absolute bottom-5 inset-x-5 p-4 rounded-xl bg-[#09090a]/90 backdrop-blur-md border border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
                     <ShieldCheck className="w-5 h-5" />
@@ -78,17 +77,17 @@ export const AboutSection: React.FC = () => {
             transition={{ duration: 0.8 }}
             className="lg:col-span-6 flex flex-col items-start"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#171c26] border border-white/10 mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-[#ff5500]" />
-              <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-                THE TORQX DIFFERENCE
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+                The TORQX difference
               </span>
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight leading-[1.1] mb-6">
-              BUILT AROUND <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff5500] via-[#ff7c30] to-[#ff9b57]">
-                YOUR DRIVE.
+              Built around <br />
+              <span className="text-[#ff6a1a]">
+                your drive.
               </span>
             </h2>
 
@@ -122,7 +121,7 @@ export const AboutSection: React.FC = () => {
             </div>
 
             {/* Small Signature-Style Element */}
-            <div className="p-4 rounded-xl bg-gradient-to-r from-[#141822] to-transparent border-l-2 border-[#ff5500] w-full">
+            <div className="p-4 rounded-xl bg-gradient-to-r from-[#171719] to-transparent border-l-2 border-[#ff5500] w-full">
               <div className="font-display font-black text-lg tracking-wider text-white">
                 TORQX AUTOCARE
               </div>

@@ -61,7 +61,7 @@ export const DevelopmentRoleSwitcher: React.FC = () => {
   }
 
   return (
-    <aside aria-label="Dev tools console" className="fixed bottom-24 lg:bottom-3 right-3 z-50 bg-[#0e121a] border border-amber-500/30 rounded-xl p-3 shadow-2xl backdrop-blur-xl text-xs max-w-xs animate-in fade-in slide-in-from-bottom-2">
+    <aside aria-label="Dev tools console" className="fixed bottom-24 lg:bottom-3 right-3 z-50 bg-[#141416] border border-amber-500/30 rounded-xl p-3 shadow-2xl backdrop-blur-xl text-xs max-w-xs animate-in fade-in slide-in-from-bottom-2">
       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/10">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-amber-400" />

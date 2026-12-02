@@ -42,7 +42,7 @@ export const StatsStrip: React.FC = () => {
   return (
     <section
       ref={containerRef}
-      className="relative z-20 border-y border-white/10 bg-gradient-to-b from-[#0e121a] to-[#0a0c10]"
+      className="relative z-20 border-y border-white/10 bg-gradient-to-b from-[#141416] to-[#0b0b0c]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
@@ -58,7 +58,7 @@ export const StatsStrip: React.FC = () => {
                   index !== 0 ? 'pt-6 lg:pt-0 lg:pl-6' : ''
                 }`}
               >
-                <div className="w-10 h-10 rounded-xl bg-[#171d28] border border-white/10 flex items-center justify-center text-[#ff5500] mb-3 shadow-inner">
+                <div className="w-10 h-10 rounded-xl bg-[#1c1c1f] border border-white/10 flex items-center justify-center text-[#ff5500] mb-3 shadow-inner">
                   <IconComponent className="w-5 h-5" />
                 </div>
 

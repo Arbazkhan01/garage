@@ -15,7 +15,7 @@ export const Toast: React.FC<ToastProps> = ({ message, onClose }) => {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-[#141924]/95 border border-[#ff5500]/50 text-white shadow-2xl backdrop-blur-xl max-w-md w-[90%]"
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-[#171719]/95 border border-[#ff5500]/50 text-white shadow-2xl backdrop-blur-xl max-w-md w-[90%]"
         >
           <div className="w-8 h-8 rounded-lg bg-[#ff5500]/20 text-[#ff5500] flex items-center justify-center flex-shrink-0">
             <CheckCircle2 className="w-5 h-5" />

@@ -22,7 +22,7 @@ const STEP_ICONS: Record<string, React.FC<{ className?: string }>> = {
 
 export const ProcessTimeline: React.FC = () => {
   return (
-    <section id="process" className="relative py-24 bg-[#0a0c10] border-t border-white/5 overflow-hidden">
+    <section id="process" className="relative py-24 lg:py-36 bg-[#0b0b0c] border-t border-white/5 overflow-hidden">
       {/* Background grid accent */}
       <div className="absolute inset-0 carbon-pattern opacity-40 pointer-events-none" />
 
@@ -30,10 +30,10 @@ export const ProcessTimeline: React.FC = () => {
         
         {/* Section Title */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161b24] border border-white/10 mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />
-            <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              PRECISION WORKFLOW PROTOCOL
+          <div className="flex items-center justify-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+              Precision workflow protocol
             </span>
           </div>
 
@@ -63,10 +63,10 @@ export const ProcessTimeline: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-30px' }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="group relative flex flex-col items-center text-center p-5 rounded-2xl bg-[#11151d] border border-white/8 hover:border-[#ff5500]/40 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-black/50"
+                  className="group relative flex flex-col items-center text-center p-5 rounded-2xl bg-[#131313] border border-white/8 hover:border-[#ff5500]/40 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-black/50"
                 >
                   {/* Step Number Top Badge */}
-                  <div className="w-12 h-12 rounded-2xl bg-[#181f2b] border border-white/10 flex items-center justify-center text-white mb-4 relative group-hover:border-[#ff5500] transition-colors shadow-inner">
+                  <div className="w-12 h-12 rounded-2xl bg-[#1c1c1c] border border-white/10 flex items-center justify-center text-white mb-4 relative group-hover:border-[#ff5500] transition-colors shadow-inner">
                     <IconComp className="w-5 h-5 text-[#ff5500] group-hover:scale-110 transition-transform" />
                     <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded bg-[#ff5500] text-black font-tech font-black text-[10px] tracking-tight">
                       {step.number}

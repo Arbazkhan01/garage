@@ -71,7 +71,7 @@ export const ForgotPasswordPage: React.FC = () => {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-display font-extrabold text-white tracking-tight">
+          <h1 className="text-3xl text-white">
             Account Recovery
           </h1>
           <p className="text-xs text-neutral-400">
@@ -79,7 +79,7 @@ export const ForgotPasswordPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5 text-xs">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-7 sm:p-10 space-y-5 text-xs">
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -97,7 +97,7 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 1 && (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Registered Email or Phone
                 </label>
                 <div className="relative">
@@ -126,7 +126,7 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 2 && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Enter 6-Digit OTP Code
                 </label>
                 <div className="relative">
@@ -158,7 +158,7 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 3 && (
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   New Security Password
                 </label>
                 <div className="relative">
@@ -174,7 +174,7 @@ export const ForgotPasswordPage: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-[11px]">
+                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -203,7 +203,7 @@ export const ForgotPasswordPage: React.FC = () => {
           <div className="pt-2 text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white text-[11px]"
+              className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white text-xs"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Sign In</span>

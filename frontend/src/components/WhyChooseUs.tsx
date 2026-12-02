@@ -21,23 +21,22 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 
 export const WhyChooseUs: React.FC = () => {
   return (
-    <section id="why-us" className="relative py-24 bg-[#090b0f] overflow-hidden">
+    <section id="why-us" className="relative py-24 lg:py-36 bg-[#09090a] overflow-hidden">
       {/* Radial lighting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#ff5500]/5 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161a24] border border-white/10 mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />
-            <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              UNCOMPROMISING SERVICE STANDARDS
+          <div className="flex items-center justify-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+              Uncompromising service standards
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-            WHY DRIVERS CHOOSE TORQX
+            Why drivers choose TORQX
           </h2>
 
           <p className="text-sm sm:text-base text-neutral-400 mt-4 leading-relaxed">
@@ -58,14 +57,14 @@ export const WhyChooseUs: React.FC = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.5, delay: index * 0.08 }}
                 whileHover={{ y: -6 }}
-                className="group relative rounded-2xl bg-gradient-to-b from-[#131720] to-[#0d1016] border border-white/8 hover:border-[#ff5500]/40 p-7 transition-all duration-300 shadow-xl shadow-black/40 flex flex-col justify-between"
+                className="group relative rounded-2xl bg-gradient-to-b from-[#151515] to-[#0e0e0e] border border-white/8 hover:border-[#ff5500]/40 p-7 transition-all duration-300 shadow-xl shadow-black/40 flex flex-col justify-between"
               >
                 {/* Glow accent */}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-[#ff5500]/5 rounded-bl-full group-hover:bg-[#ff5500]/10 transition-colors pointer-events-none" />
 
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-xl bg-[#1a202c] border border-white/10 flex items-center justify-center text-[#ff5500] group-hover:bg-[#ff5500] group-hover:text-white transition-all duration-300 shadow-md">
+                    <div className="w-12 h-12 rounded-xl bg-[#1c1c1f] border border-white/10 flex items-center justify-center text-[#ff5500] group-hover:bg-[#ff5500] group-hover:text-white transition-all duration-300 shadow-md">
                       <IconComp className="w-6 h-6" />
                     </div>
 

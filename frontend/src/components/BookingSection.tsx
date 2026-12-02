@@ -118,19 +118,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   ];
 
   return (
-    <section id="booking" className="relative py-24 bg-[#0a0c10] border-t border-white/5 overflow-hidden">
+    <section id="booking" className="relative py-24 lg:py-36 bg-[#0b0b0c] border-t border-white/5 overflow-hidden">
       {/* Background ambient lighting */}
-      <div className="absolute top-1/2 left-0 w-96 h-96 bg-[#ff5500]/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161a24] border border-white/10 mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff5500]" />
-            <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              PRIORITY BAY ALLOCATION
+          <div className="flex items-center justify-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+              Priority bay allocation
             </span>
           </div>
 
@@ -148,7 +146,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           
           {/* Main Booking Form Column */}
           <div className="lg:col-span-8">
-            <div className="rounded-3xl bg-[#11151e] border border-white/10 p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+            <div className="rounded-3xl bg-[#141416] border border-white/10 p-6 sm:p-10 shadow-2xl relative overflow-hidden">
               
               <AnimatePresence mode="wait">
                 {confirmedBooking ? (
@@ -205,7 +203,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                       <button
                         onClick={() => navigate(`/service/${confirmedBooking.id}`)}
-                        className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#ff5500]/30 transition-all"
+                        className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
                       >
                         <Car className="w-4 h-4" />
                         <span>Track Live Service Status</span>
@@ -295,7 +293,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                             if (errors.fullName) setErrors({ ...errors, fullName: undefined });
                           }}
                           placeholder="e.g. Vikram Malhotra"
-                          className={`w-full px-4 py-3 rounded-xl bg-[#171d28] border ${
+                          className={`w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border ${
                             errors.fullName ? 'border-red-500/80 focus:ring-red-500' : 'border-white/10 focus:border-[#ff5500]'
                           } text-white text-sm placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-[#ff5500] transition-colors`}
                         />
@@ -319,7 +317,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                             if (errors.phone) setErrors({ ...errors, phone: undefined });
                           }}
                           placeholder="+91 98765 43210"
-                          className={`w-full px-4 py-3 rounded-xl bg-[#171d28] border ${
+                          className={`w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border ${
                             errors.phone ? 'border-red-500/80 focus:ring-red-500' : 'border-white/10 focus:border-[#ff5500]'
                           } text-white text-sm placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-[#ff5500] transition-colors`}
                         />
@@ -341,10 +339,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <select
                           value={formData.vehicleBrand}
                           onChange={(e) => setFormData({ ...formData, vehicleBrand: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#171d28] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
+                          className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
                         >
                           {POPULAR_VEHICLE_BRANDS.map(brand => (
-                            <option key={brand} value={brand} className="bg-[#171d28] text-white">
+                            <option key={brand} value={brand} className="bg-[#1c1c1f] text-white">
                               {brand}
                             </option>
                           ))}
@@ -364,7 +362,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                             if (errors.vehicleModel) setErrors({ ...errors, vehicleModel: undefined });
                           }}
                           placeholder="e.g. 530d M Sport (2021)"
-                          className={`w-full px-4 py-3 rounded-xl bg-[#171d28] border ${
+                          className={`w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border ${
                             errors.vehicleModel ? 'border-red-500/80 focus:ring-red-500' : 'border-white/10 focus:border-[#ff5500]'
                           } text-white text-sm placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-[#ff5500] transition-colors`}
                         />
@@ -385,17 +383,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       <select
                         value={formData.serviceRequired}
                         onChange={(e) => setFormData({ ...formData, serviceRequired: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-[#171d28] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
+                        className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
                       >
                         {SERVICES_DATA.map(s => (
-                          <option key={s.id} value={s.title} className="bg-[#171d28] text-white">
+                          <option key={s.id} value={s.title} className="bg-[#1c1c1f] text-white">
                             {s.title} ({s.priceEstimate})
                           </option>
                         ))}
-                        <option value="General Inspection & Consultation" className="bg-[#171d28] text-white">
+                        <option value="General Inspection & Consultation" className="bg-[#1c1c1f] text-white">
                           General Inspection & Consultation
                         </option>
-                        <option value="Running Noise / Suspension Diagnosis" className="bg-[#171d28] text-white">
+                        <option value="Running Noise / Suspension Diagnosis" className="bg-[#1c1c1f] text-white">
                           Running Noise / Suspension Diagnosis
                         </option>
                       </select>
@@ -416,7 +414,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                             setFormData({ ...formData, preferredDate: e.target.value });
                             if (errors.preferredDate) setErrors({ ...errors, preferredDate: undefined });
                           }}
-                          className={`w-full px-4 py-3 rounded-xl bg-[#171d28] border ${
+                          className={`w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border ${
                             errors.preferredDate ? 'border-red-500/80 focus:ring-red-500' : 'border-white/10 focus:border-[#ff5500]'
                           } text-white text-sm focus:outline-none focus:ring-1 focus:ring-[#ff5500] transition-colors`}
                         />
@@ -435,10 +433,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <select
                           value={formData.preferredTime}
                           onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#171d28] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
+                          className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
                         >
                           {timeSlots.map(slot => (
-                            <option key={slot} value={slot} className="bg-[#171d28] text-white">
+                            <option key={slot} value={slot} className="bg-[#1c1c1f] text-white">
                               {slot}
                             </option>
                           ))}
@@ -457,7 +455,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         value={formData.additionalNotes}
                         onChange={(e) => setFormData({ ...formData, additionalNotes: e.target.value })}
                         placeholder="Mention any warning lights, rattling sounds, specific oil brand preferences, or pick-up address..."
-                        className="w-full px-4 py-3 rounded-xl bg-[#171d28] border border-white/10 text-white text-sm placeholder-neutral-500 focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors resize-none"
+                        className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm placeholder-neutral-500 focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors resize-none"
                       />
                     </div>
 
@@ -468,7 +466,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       disabled={isSubmitting}
                       type="submit"
                       id="submit-booking-btn"
-                      className="w-full py-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-sm uppercase tracking-wider shadow-xl shadow-[#ff5500]/30 hover:shadow-[#ff5500]/40 transition-all flex items-center justify-center gap-2"
+                      className="w-full py-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-sm uppercase tracking-wider hover:shadow-[#ff5500]/40 transition-all flex items-center justify-center gap-2"
                     >
                       {isSubmitting ? (
                         <div className="flex items-center gap-2">
@@ -497,7 +495,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
           {/* Side Panel: Why book with us? */}
           <div className="lg:col-span-4">
-            <div className="rounded-3xl bg-[#131722] border border-white/10 p-6 sm:p-8 shadow-xl relative">
+            <div className="rounded-3xl bg-[#171719] border border-white/10 p-6 sm:p-8 shadow-xl relative">
               
               <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-white/8">
                 <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center">

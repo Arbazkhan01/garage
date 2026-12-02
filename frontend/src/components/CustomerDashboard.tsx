@@ -240,7 +240,7 @@ export const CustomerDashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Dashboard Header Banner */}
-      <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <img
             src={currentUser.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'}
@@ -320,7 +320,7 @@ export const CustomerDashboard: React.FC = () => {
         <div className="space-y-6">
           {/* Active Car In Workshop Callout */}
           {activeBooking && (
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-[#1b2330] to-[#12161f] border border-[#ff5500]/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="p-6 rounded-2xl bg-gradient-to-r from-[#1f1f1f] to-[#141416] border border-[#ff5500]/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#ff5500] animate-ping" />
@@ -354,7 +354,7 @@ export const CustomerDashboard: React.FC = () => {
               { label: 'Completed Services', val: bookings.filter((b) => ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED').length, desc: 'Certified maintenance' },
               { label: 'Total Invoices', val: invoices.length, desc: 'GST compliant bills' }
             ].map((m, i) => (
-              <div key={i} className="bg-[#12161f] border border-white/10 rounded-xl p-5">
+              <div key={i} className="bg-[#141416] border border-white/10 rounded-xl p-5">
                 <span className="text-xs font-tech uppercase tracking-wider text-neutral-400 block">
                   {m.label}
                 </span>
@@ -369,7 +369,7 @@ export const CustomerDashboard: React.FC = () => {
           {/* Vehicles Preview & Recent Bookings */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* My Cars Box */}
-            <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-4">
+            <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
               <div className="flex justify-between items-center">
                 <h3 className="font-bold text-white text-base flex items-center gap-2">
                   <Car className="w-4 h-4 text-[#ff5500]" />
@@ -407,7 +407,7 @@ export const CustomerDashboard: React.FC = () => {
             </div>
 
             {/* Recent Bookings Box */}
-            <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-4">
+            <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
               <div className="flex justify-between items-center">
                 <h3 className="font-bold text-white text-base flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#ff5500]" />
@@ -474,7 +474,7 @@ export const CustomerDashboard: React.FC = () => {
             {vehicles.map((v) => (
               <div
                 key={v.id}
-                className="bg-[#12161f] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-white/20 transition-all"
+                className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-white/20 transition-all"
               >
                 <div>
                   <div className="flex justify-between items-start mb-2">
@@ -550,7 +550,7 @@ export const CustomerDashboard: React.FC = () => {
             {bookings.map((b) => (
               <div
                 key={b.id}
-                className="bg-[#12161f] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -593,7 +593,7 @@ export const CustomerDashboard: React.FC = () => {
 
       {/* TAB: SERVICE HISTORY */}
       {activeTab === 'history' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">Documented Maintenance History</h3>
@@ -716,7 +716,7 @@ export const CustomerDashboard: React.FC = () => {
             {invoices.map((inv) => (
               <div
                 key={inv.id}
-                className="bg-[#12161f] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4"
+                className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4"
               >
                 <div>
                   <div className="flex justify-between items-start mb-2">
@@ -781,7 +781,7 @@ export const CustomerDashboard: React.FC = () => {
 
       {/* TAB: NOTIFICATIONS */}
       {activeTab === 'notifications' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-4">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
               <h3 className="text-xl font-bold text-white">Notifications & Alerts</h3>
@@ -836,7 +836,7 @@ export const CustomerDashboard: React.FC = () => {
 
       {/* TAB: PROFILE */}
       {activeTab === 'profile' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-2xl space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-2xl space-y-6">
           <div>
             <h3 className="text-xl font-bold text-white">Owner Profile Details</h3>
             <p className="text-xs text-neutral-400">
@@ -890,7 +890,7 @@ export const CustomerDashboard: React.FC = () => {
       {/* TAB: INSPECTIONS & DVI */}
       {activeTab === 'inspections' && (
         <div className="space-y-6">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
               <div>
                 <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
@@ -948,7 +948,7 @@ export const CustomerDashboard: React.FC = () => {
       {/* TAB: QUOTATIONS & APPROVALS */}
       {activeTab === 'quotations' && (
         <div className="space-y-6">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
               <div>
                 <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
@@ -1052,7 +1052,7 @@ export const CustomerDashboard: React.FC = () => {
       {/* TAB: SERVICE REMINDERS */}
       {activeTab === 'reminders' && (
         <div className="space-y-6">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="border-b border-white/10 pb-5">
               <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
                 Automated Preventive Maintenance
@@ -1120,7 +1120,7 @@ export const CustomerDashboard: React.FC = () => {
       {/* TAB: OFFERS & COUPONS */}
       {activeTab === 'offers' && (
         <div className="space-y-6">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="border-b border-white/10 pb-5">
               <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
                 Exclusive Member Benefits
@@ -1191,7 +1191,7 @@ export const CustomerDashboard: React.FC = () => {
       {/* ADD VEHICLE MODAL */}
       {showAddVehicleModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <h3 className="font-bold text-lg text-white">Add Vehicle to Garage</h3>
               <button
@@ -1307,7 +1307,7 @@ export const CustomerDashboard: React.FC = () => {
       {/* PAY INVOICE MODAL */}
       {payingInvoice && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <h3 className="font-bold text-lg text-white">Instant Payment Checkout</h3>
               <button

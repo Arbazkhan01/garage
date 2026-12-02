@@ -9,7 +9,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) => {
   return (
-    <footer className="relative bg-[#07080b] border-t border-white/10 text-neutral-400 pt-16 pb-28 lg:pb-12 overflow-hidden">
+    <footer className="relative bg-[#080808] border-t border-white/10 text-neutral-400 pt-16 pb-28 lg:pb-12 overflow-hidden">
       {/* Top ambient highlight */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-[#ff5500]/50 to-transparent" />
 
@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
           {/* Brand Column */}
           <div className="lg:col-span-4">
             <a href="#hero" className="flex items-center gap-3 mb-4 group">
-              <div className="w-10 h-10 rounded-lg bg-[#141822] border border-white/10 flex items-center justify-center text-[#ff5500] group-hover:border-[#ff5500]/60 transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-[#171719] border border-white/10 flex items-center justify-center text-[#ff5500] group-hover:border-[#ff5500]/60 transition-colors">
                 <Gauge className="w-5 h-5" />
               </div>
               <div>

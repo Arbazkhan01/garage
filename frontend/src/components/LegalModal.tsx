@@ -24,7 +24,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.93, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#11151e] border border-white/12 p-6 sm:p-8 shadow-2xl"
+          className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#141416] border border-white/12 p-6 sm:p-8 shadow-2xl"
         >
           <button
             onClick={onClose}

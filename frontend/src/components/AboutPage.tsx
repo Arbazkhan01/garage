@@ -1,27 +1,28 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Wrench, Award, Users, CheckCircle2, ChevronRight, Activity, Zap } from 'lucide-react';
+import { ShieldCheck, Wrench, Award, CheckCircle2, Activity } from 'lucide-react';
 
 export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-      {/* Hero Section */}
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500] px-3 py-1 rounded bg-[#ff5500]/10 border border-[#ff5500]/25">
-          Engineering Heritage & Standards
-        </span>
-        <h1 className="text-2xl min-[400px]:text-3xl sm:text-5xl font-display font-extrabold text-white tracking-wide break-words">
-          Precision Automotive Care. Zero Compromises.
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-28">
+      {/* Header */}
+      <header className="max-w-3xl mb-20">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="w-7 h-px bg-[#ff5500]" />
+          <span className="eyebrow">Engineering heritage & standards</span>
+        </div>
+        <h1 className="text-[2rem] min-[400px]:text-4xl sm:text-6xl text-white leading-[1.05] mb-6 break-words">
+          Precision automotive care. Zero compromises.
         </h1>
-        <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
+        <p className="text-base sm:text-lg text-neutral-400 leading-relaxed">
           Founded by motorsport mechanics and aerospace diagnostic technicians, TORQX AUTOCARE was established to bridge the gap between expensive dealership bureaucracy and inconsistent local workshops.
         </p>
-      </div>
+      </header>
 
       {/* 4 Pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12 border-t border-white/10 pt-12 mb-28">
         {[
           {
             icon: ShieldCheck,
@@ -44,71 +45,63 @@ export const AboutPage: React.FC = () => {
             desc: 'Every car receives a digital telemetry audit with HD inspection photos and bore-scope videos before a single bolt is turned.'
           }
         ].map((pillar, i) => {
-          const Icon = pillar.icon;
           return (
-            <div key={i} className="bg-[#12161f] border border-white/10 rounded-2xl p-6 space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center">
-                <Icon className="w-6 h-6" />
+            <div key={i} className="flex gap-6">
+              <span className="font-display text-3xl text-[#ff6a1a] leading-none pt-1">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 className="font-semibold text-xl text-white mb-2">{pillar.title}</h3>
+                <p className="text-sm text-neutral-400 leading-relaxed">{pillar.desc}</p>
               </div>
-              <h3 className="font-bold text-lg text-white">{pillar.title}</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">{pillar.desc}</p>
             </div>
           );
         })}
       </div>
 
       {/* Baner Facility Specs */}
-      <div className="bg-[#12161f] border border-white/10 rounded-2xl p-8 sm:p-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4">
-            <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              Facility Blueprint
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-white">
-              State-of-the-Art Baner Technology Center
-            </h2>
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              Our 18,000 sq. ft. purpose-built facility in Baner, Pune features 6 hydraulic lift bays, a climate-controlled dust-free paint booth, cleanroom diagnostics hub, and a premium customer lounge with high-speed Wi-Fi and live workshop bay monitors.
-            </p>
-
-            <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-              {[
-                '6 Hydraulic Service Lifts',
-                'Hunter 3D Wheel Aligner',
-                'Dual-Climate Detailing Bay',
-                'OBD-II Cloud Telemetry',
-                'Chauffeur Valet Fleet',
-                '24/7 Roadside Assistance'
-              ].map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2 text-neutral-300">
-                  <CheckCircle2 className="w-4 h-4 text-[#ff5500] shrink-0" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-4">
-              <button
-                onClick={() => navigate('/book-service')}
-                className="px-6 py-3 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/25 transition-all"
-              >
-                Schedule Facility Visit
-              </button>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="lg:col-span-7 relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#141416]">
+          <img
+            src="https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1400&q=80"
+            alt="TORQX Facility Workshop"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <div className="absolute bottom-5 left-5 right-5 text-sm">
+            <span className="font-semibold text-white block">Bay 01 - Diagnostic Bay & Cleanroom</span>
+            <span className="text-neutral-300 text-xs">Equipped with high-voltage hybrid isolators and digital telemetry analyzers.</span>
           </div>
+        </div>
 
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 aspect-video shadow-2xl">
-            <img
-              src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=1200&q=80"
-              alt="TORQX Facility Workshop"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#090b0f] via-transparent to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-md p-3 rounded-xl border border-white/10 text-xs">
-              <span className="font-bold text-white block">Bay 01 - Diagnostic Bay & Cleanroom</span>
-              <span className="text-neutral-400 text-[11px]">Equipped with high-voltage hybrid isolators and digital telemetry analyzers.</span>
-            </div>
+        <div className="lg:col-span-5">
+          <div className="flex items-center gap-3 mb-5">
+            <span className="w-7 h-px bg-[#ff5500]" />
+            <span className="eyebrow">Facility blueprint</span>
           </div>
+          <h2 className="text-3xl sm:text-4xl text-white leading-tight mb-5">State-of-the-art Baner technology center</h2>
+          <p className="text-base text-neutral-400 leading-relaxed mb-8">
+            Our 18,000 sq. ft. purpose-built facility in Baner, Pune features 6 hydraulic lift bays, a climate-controlled dust-free paint booth, cleanroom diagnostics hub, and a premium customer lounge with high-speed Wi-Fi and live workshop bay monitors.
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm mb-10">
+            {[
+              '6 Hydraulic Service Lifts',
+              'Hunter 3D Wheel Aligner',
+              'Dual-Climate Detailing Bay',
+              'OBD-II Cloud Telemetry',
+              'Chauffeur Valet Fleet',
+              '24/7 Roadside Assistance'
+            ].map((item, idx) => (
+              <li key={idx} className="flex items-center gap-2.5 text-neutral-300">
+                <CheckCircle2 className="w-4 h-4 text-[#ff6a1a] shrink-0" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <button
+            onClick={() => navigate('/book-service')}
+            className="px-7 py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors"
+          >
+            Schedule facility visit
+          </button>
         </div>
       </div>
     </div>

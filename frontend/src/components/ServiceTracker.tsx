@@ -240,7 +240,7 @@ export const ServiceTracker: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       {/* Top Banner Card: Vehicle & Bay Info */}
-      <div className="bg-gradient-to-r from-[#141922] via-[#10141c] to-[#0c0e14] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#171719] via-[#141416] to-[#0d0d0d] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#ff5500]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -385,7 +385,7 @@ export const ServiceTracker: React.FC = () => {
 
       {/* TAB CONTENT 1: TIMELINE */}
       {activeTab === 'timeline' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8">
           <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -419,7 +419,7 @@ export const ServiceTracker: React.FC = () => {
                         ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/20'
                         : isCurrent
                         ? 'bg-[#ff5500] text-white ring-4 ring-[#ff5500]/30 shadow-lg shadow-[#ff5500]/40 animate-pulse'
-                        : 'bg-[#1a212c] text-neutral-500 border border-white/10'
+                        : 'bg-[#1e1e1e] text-neutral-500 border border-white/10'
                     }`}
                   >
                     {isPast ? (
@@ -473,7 +473,7 @@ export const ServiceTracker: React.FC = () => {
       {activeTab === 'inspection' && inspection && (
         <div className="space-y-6">
           {/* Health Score Overview */}
-          <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
               <span className="text-xs font-tech uppercase tracking-widest text-[#ff5500]">
                 TORQX Precision Health Audit
@@ -526,7 +526,7 @@ export const ServiceTracker: React.FC = () => {
                 : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
 
               return (
-                <div key={idx} className="bg-[#12161f] border border-white/10 rounded-2xl p-5 space-y-3">
+                <div key={idx} className="bg-[#141416] border border-white/10 rounded-2xl p-5 space-y-3">
                   <div className="flex justify-between items-center border-b border-white/5 pb-2">
                     <h4 className="font-bold text-sm text-white">{cat.title}</h4>
                     <span
@@ -552,7 +552,7 @@ export const ServiceTracker: React.FC = () => {
 
       {/* TAB CONTENT 3: QUOTATION & APPROVAL */}
       {activeTab === 'quotation' && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <span className="text-xs font-tech uppercase tracking-widest text-[#ff5500]">
@@ -682,7 +682,7 @@ export const ServiceTracker: React.FC = () => {
 
       {/* TAB CONTENT 4: INVOICE & PAYMENT */}
       {activeTab === 'invoice' && invoice && (
-        <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -849,7 +849,7 @@ export const ServiceTracker: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#12161f] border border-white/15 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative"
+              className="bg-[#141416] border border-white/15 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative"
             >
               {/* Modal Header */}
               <div className="flex justify-between items-start border-b border-white/10 pb-4">
@@ -1078,7 +1078,7 @@ export const ServiceTracker: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#12161f] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+              className="bg-[#141416] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
             >
               <div className="flex justify-between items-start">
                 <div>

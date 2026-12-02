@@ -42,20 +42,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
   });
 
   return (
-    <section id="services" className="relative py-24 bg-[#0a0c10] overflow-hidden">
+    <section id="services" className="relative py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
       {/* Background glow accents */}
-      <div className="absolute top-1/3 left-0 w-96 h-96 bg-[#ff5500]/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#171c26] border border-white/10 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />
-              <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-                MASTER WORKSHOP CAPABILITIES
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+                Master workshop capabilities
               </span>
             </div>
             
@@ -69,7 +67,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2 mt-6 md:mt-0 bg-[#12161f] p-1.5 rounded-xl border border-white/8">
+          <div className="flex flex-wrap items-center gap-2 mt-6 md:mt-0 bg-[#141416] p-1.5 rounded-xl border border-white/8">
             {(
               [
                 { id: 'all', label: 'All Services' },
@@ -107,7 +105,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.5, delay: index * 0.07 }}
                 whileHover={{ y: -8 }}
-                className="group relative rounded-2xl bg-gradient-to-b from-[#141820] to-[#0e1117] border border-white/8 hover:border-[#ff5500]/50 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-xl shadow-black/40 hover:shadow-[#ff5500]/10"
+                className="group relative rounded-2xl bg-gradient-to-b from-[#171719] to-[#141416] border border-white/8 hover:border-[#ff5500]/50 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-xl shadow-black/40 hover:shadow-[#ff5500]/10"
               >
                 {/* Image header with dark overlay */}
                 <div className="relative h-44 w-full overflow-hidden bg-neutral-900">
@@ -117,10 +115,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                     className="w-full h-full object-cover object-center filter brightness-[0.75] contrast-[1.1] transform group-hover:scale-108 transition-transform duration-500"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141820] via-[#141820]/50 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#171719] via-[#171719]/50 to-transparent" />
 
                   {/* Icon badge floating over image */}
-                  <div className="absolute top-4 left-4 w-11 h-11 rounded-xl bg-[#0e1117]/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-[#ff5500] group-hover:bg-[#ff5500] group-hover:text-white group-hover:rotate-6 transition-all duration-300 shadow-lg">
+                  <div className="absolute top-4 left-4 w-11 h-11 rounded-xl bg-[#141416]/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-[#ff5500] group-hover:bg-[#ff5500] group-hover:text-white group-hover:rotate-6 transition-all duration-300 shadow-lg">
                     <IconComp className="w-5 h-5 transition-transform duration-300" />
                   </div>
 
@@ -164,7 +162,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
 
                     <button
                       onClick={() => onSelectService(service.title)}
-                      className="px-3 py-1.5 rounded-lg bg-[#1e2430] group-hover:bg-[#ff5500] text-neutral-200 group-hover:text-white text-xs font-tech font-bold tracking-wider uppercase transition-colors flex items-center gap-1 shadow-sm"
+                      className="px-3 py-1.5 rounded-lg bg-[#212121] group-hover:bg-[#ff5500] text-neutral-200 group-hover:text-white text-xs font-tech font-bold tracking-wider uppercase transition-colors flex items-center gap-1 shadow-sm"
                     >
                       <span>Book</span>
                     </button>
@@ -190,7 +188,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.92, y: 20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-2xl bg-[#12161f] border border-white/15 rounded-2xl overflow-hidden shadow-2xl relative"
+                className="w-full max-w-2xl bg-[#141416] border border-white/15 rounded-2xl overflow-hidden shadow-2xl relative"
               >
                 <div className="relative h-48 w-full">
                   <img
@@ -198,7 +196,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                     alt={selectedServiceDetail.title}
                     className="w-full h-full object-cover filter brightness-[0.7]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#12161f] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-transparent to-transparent" />
                   <button
                     onClick={() => setSelectedServiceDetail(null)}
                     className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 border border-white/20"
@@ -259,7 +257,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                         setSelectedServiceDetail(null);
                         onSelectService(name);
                       }}
-                      className="px-6 py-2.5 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white text-xs font-tech font-bold uppercase tracking-wider shadow-lg shadow-[#ff5500]/30"
+                      className="px-6 py-2.5 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white text-xs font-tech font-bold uppercase tracking-wider"
                     >
                       Schedule This Service
                     </button>

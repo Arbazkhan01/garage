@@ -34,7 +34,7 @@ export const TrackBookingPage: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
       <div className="text-center space-y-2">
-        <span className="inline-block text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500] px-3 py-1 rounded bg-[#ff5500]/10 border border-[#ff5500]/25">
+        <span className="inline-block text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500] px-3 py-1 rounded bg-[#ff5500]/10 border border-[#ff5500]/25">
           Live Service Tracker
         </span>
         <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-white">Track Your Car</h1>
@@ -43,7 +43,7 @@ export const TrackBookingPage: React.FC = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-[#12161f] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3">
+      <form onSubmit={handleSubmit} className="bg-[#141416] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3">
         <label htmlFor="track-id" className="block text-xs font-tech uppercase tracking-wider text-neutral-300">
           Booking ID
         </label>
@@ -56,7 +56,7 @@ export const TrackBookingPage: React.FC = () => {
               onChange={(e) => setBookingId(e.target.value)}
               placeholder="TORQX-2026-00482"
               autoComplete="off"
-              className="w-full bg-[#0d1017] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white font-mono focus:border-[#ff5500] focus:outline-none"
+              className="w-full bg-[#0e0e10] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white font-mono focus:border-[#ff5500] focus:outline-none"
             />
           </div>
           <button
@@ -76,7 +76,7 @@ export const TrackBookingPage: React.FC = () => {
             {user.role === 'customer' ? 'Your bookings' : 'Recent bookings'}
           </h2>
           {bookings.length === 0 ? (
-            <div className="bg-[#12161f] border border-white/10 rounded-2xl p-6 text-center space-y-3">
+            <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 text-center space-y-3">
               <Car className="w-8 h-8 text-neutral-600 mx-auto" />
               <p className="text-sm text-neutral-400">You have no bookings yet.</p>
               <Link to="/book-service" className="inline-block text-xs font-tech font-bold uppercase text-[#ff5500] hover:underline">
@@ -89,18 +89,18 @@ export const TrackBookingPage: React.FC = () => {
                 <li key={b.id}>
                   <Link
                     to={`/service/${b.id}`}
-                    className="flex items-center justify-between gap-3 bg-[#12161f] hover:bg-[#161b26] border border-white/10 rounded-xl p-4 transition-colors"
+                    className="flex items-center justify-between gap-3 bg-[#141416] hover:bg-[#181818] border border-white/10 rounded-xl p-4 transition-colors"
                   >
                     <div className="min-w-0">
                       <span className="block text-xs font-mono text-[#ff5500]">{b.id}</span>
                       <span className="block text-sm font-bold text-white truncate">
                         {b.vehicleBrand} {b.vehicleModel} · {b.serviceName}
                       </span>
-                      <span className="flex items-center gap-1 text-[11px] text-neutral-400 mt-0.5">
+                      <span className="flex items-center gap-1 text-xs text-neutral-400 mt-0.5">
                         <Clock className="w-3 h-3" /> {b.serviceDate}
                       </span>
                     </div>
-                    <span className="shrink-0 text-[11px] font-tech uppercase px-2.5 py-1 rounded-full bg-white/10 text-neutral-200">
+                    <span className="shrink-0 text-xs font-tech uppercase px-2.5 py-1 rounded-full bg-white/10 text-neutral-200">
                       {ServiceStateMachine.getStatusLabel(b.status)}
                     </span>
                   </Link>

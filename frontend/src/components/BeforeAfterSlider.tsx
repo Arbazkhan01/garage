@@ -38,15 +38,15 @@ export const BeforeAfterSlider: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative py-24 bg-[#0a0d13] border-t border-white/5 overflow-hidden">
+    <section className="relative py-24 lg:py-36 bg-[#0c0c0c] border-t border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161a24] border border-white/10 mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff5500]" />
-            <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              TRANSFORMATION SHOWCASE
+          <div className="flex items-center justify-center gap-3 mb-5">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">
+              Transformation showcase
             </span>
           </div>
 
@@ -69,8 +69,8 @@ export const BeforeAfterSlider: React.FC = () => {
                 }}
                 className={`px-4 py-2 rounded-xl text-xs font-tech font-bold uppercase tracking-wider transition-all ${
                   activeItemIndex === idx
-                    ? 'bg-[#ff5500] text-white shadow-lg shadow-[#ff5500]/25'
-                    : 'bg-[#141822] text-neutral-400 hover:text-white border border-white/8 hover:border-white/20'
+                    ? 'bg-[#ff5500] text-white'
+                    : 'bg-[#171719] text-neutral-400 hover:text-white border border-white/8 hover:border-white/20'
                 }`}
               >
                 {item.title}
@@ -127,11 +127,11 @@ export const BeforeAfterSlider: React.FC = () => {
 
             {/* Slider Dividing Line */}
             <div
-              className="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_12px_rgba(255,85,0,0.8)] pointer-events-none"
+              className="absolute top-0 bottom-0 w-1 bg-white pointer-events-none"
               style={{ left: `${sliderPosition}%` }}
             >
               {/* Drag Handle Knob */}
-              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#0d1017] border-2 border-[#ff5500] flex items-center justify-center text-white shadow-2xl">
+              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#0e0e10] border-2 border-[#ff5500] flex items-center justify-center text-white shadow-2xl">
                 <MoveHorizontal className="w-4 h-4 text-[#ff5500] animate-pulse" />
               </div>
             </div>
@@ -151,7 +151,7 @@ export const BeforeAfterSlider: React.FC = () => {
           </div>
 
           {/* Context footnote */}
-          <div className="mt-4 p-4 rounded-xl bg-[#11151e] border border-white/6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="mt-4 p-4 rounded-xl bg-[#141416] border border-white/6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-[#ff5500] flex-shrink-0" />
               <span className="text-xs text-neutral-300">
