@@ -64,6 +64,7 @@ import { AuthService } from '../services/authService';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../services/serviceStateMachine';
 import { InvoiceService } from '../services/invoiceService';
 import { ServiceHistoryService } from '../services/serviceHistoryService';
+import { BRAND_INFO } from '../data/automotiveData';
 
 type HistoryRow = ServiceHistoryRecord & {
   vehicleRegNumber: string;
@@ -394,7 +395,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="flex items-center gap-2 mb-1">
             <Shield className="w-4 h-4 text-amber-400" />
             <span className="text-xs font-tech font-bold uppercase tracking-widest text-amber-400">
-              TORQX Master Workshop Command Center
+              {BRAND_INFO.shortName} Master Workshop Command Center
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">
@@ -998,7 +999,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex justify-between items-center border-b border-white/10 pb-4">
             <div>
-              <h3 className="text-xl font-bold text-white">Workshop Bays Floorplan (Baner Facility)</h3>
+              <h3 className="text-xl font-bold text-white">Workshop Bays Floorplan ({BRAND_INFO.area} Facility)</h3>
               <p className="text-xs text-neutral-400">
                 Live status of all 6 dedicated hydraulic lift & diagnostic bays.
               </p>

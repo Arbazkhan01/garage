@@ -37,6 +37,7 @@ import { NotificationService } from '../services/notificationService';
 import { JobCardService } from '../services/jobCardService';
 import { ServiceHistoryService } from '../services/serviceHistoryService';
 import { VEHICLE_DATABASE } from '../data/vehicleData';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const CustomerDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -898,7 +899,7 @@ export const CustomerDashboard: React.FC = () => {
                 </span>
                 <h3 className="text-xl font-bold text-white mt-1">Multi-Point Diagnostic Health Report</h3>
                 <p className="text-xs text-neutral-400">
-                  Certified garage inspection by TORQX Master Technicians using OEM OBD-II diagnostic tools.
+                  Certified garage inspection by {BRAND_INFO.shortName} Master Technicians using OEM OBD-II diagnostic tools.
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -1377,7 +1378,7 @@ export const CustomerDashboard: React.FC = () => {
                     <div className="w-24 h-24 bg-white p-2 rounded-lg mx-auto flex items-center justify-center">
                       <QrCode className="w-20 h-20 text-black" />
                     </div>
-                    <span className="text-neutral-300 font-mono block">VPA: torqx.autocare@icici</span>
+                    <span className="text-neutral-300 font-mono block">VPA: {BRAND_INFO.upiId}</span>
                     <p className="text-[11px] text-neutral-400">Scan using Google Pay, PhonePe, or Paytm</p>
                   </div>
                 )}

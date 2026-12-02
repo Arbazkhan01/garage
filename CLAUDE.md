@@ -51,7 +51,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 
 | Need to change... | Go to |
 |---|---|
-| Garage name, phone, WhatsApp, email, address, hours, map link | `BRAND_INFO` in `frontend/src/data/automotiveData.ts` |
+| **Garage name, logo text, phone, WhatsApp, email, address, hours, map link/embed, UPI, website URL** | **`frontend/site.config.ts` (single source)**. Code reads it via `BRAND_INFO` (`frontend/src/config/brand.ts` derives phone digits, hours text, etc.). Never hardcode these in components. |
 | Home page section order | `HomePage` in `frontend/src/App.tsx` |
 | Routes | `frontend/src/App.tsx` |
 | Nav links | `navLinks` in `frontend/src/components/Navbar.tsx` |
@@ -61,7 +61,9 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | Stats, gallery, before/after, testimonials, process steps | `frontend/src/data/automotiveData.ts` |
 | Service status flow | `frontend/src/services/serviceStateMachine.ts` |
 | Colors / fonts / global CSS utilities | `frontend/src/index.css`, fonts in `index.html` |
-| SEO title/meta | `index.html` |
+| SEO: default meta, LocalBusiness JSON-LD, robots.txt, sitemap.xml | Generated from `site.config.ts` by `frontend/vite.site-config-plugin.ts` (`%SITE_*%` placeholders in `index.html`) |
+| Favicon, app icon, social share image | `frontend/public/`; regenerate with `python scripts/make_brand_images.py` (in `frontend/`) after changing the name |
+| Per-page title/description/noindex | `PAGE_META` in `frontend/src/components/RouteMeta.tsx` |
 
 ## Conventions
 
@@ -69,8 +71,9 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 - Services: static classes (`BookingService.getAllBookings()`), one per domain in `frontend/src/services/`. Components call services directly; there is no global state library.
 - Data comes from the API: services read synchronously from `DataStore` (filled by `DataStore.refresh()` after login) and mutations are `async` calls that refresh it. Show failures with `reportError(err)`. There is no `localStorage` data layer any more (only the JWT in `torqx_token`).
 - Types live in the single file `frontend/src/types.ts`.
-- Styling is Tailwind utility classes inline, with hard-coded hex colors (accent `#ff5500`, background `#0a0c10`). Fonts: `font-display` (Syne), `font-tech` (Chakra Petch), body Plus Jakarta Sans.
+- Styling is Tailwind utility classes inline, with hard-coded hex colors (accent `#ff5500`, background `#0a0c10`). Fonts: `font-display` and h1/h2 use Fraunces; `font-tech` and body use Plus Jakarta Sans (mapped in `index.css`).
 - Icons come from `lucide-react`; animations from `motion` (`motion/react`).
+- Routes other than the home page are `React.lazy` loaded in `App.tsx`; add new pages the same way to keep the home bundle small.
 - Path alias `@/` points to the project root (not `frontend/src/`).
 
 ## Gotchas
@@ -81,4 +84,6 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 - `DevelopmentRoleSwitcher` renders only in dev (`import.meta.env.DEV`), so it doesn't appear in production builds.
 - Unused leftovers: `RegisterPage`, `ForgotPasswordPage`, and `RoleSwitcherBar` components aren't routed or imported. `@google/genai`, `express`, and `dotenv` are installed but unused (AI Studio template defaults).
 - `frontend/vite.config.ts` has an AI Studio media plugin and an HMR toggle (`DISABLE_HMR`). Leave them unless the project moves off AI Studio.
+- After changing `site.config.ts`, re-run the seed export (it stores `brand_info` in the backend `settings` table, used for customer notifications).
+- Internal identifiers still use the old TORQX prefix on purpose: booking/job-card IDs (`TORQX-2026-...`), coupon `TORQX10`, demo logins `*@torqx.com`, storage keys `torqx_*`. Changing them needs backend + seed changes.
 - `TORQX_PROJECT_GUIDE.html` (root + `public/`) is an AI-generated blueprint document, not part of the app.

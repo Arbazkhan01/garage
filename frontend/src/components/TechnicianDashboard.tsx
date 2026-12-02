@@ -26,6 +26,7 @@ import { BookingService } from '../services/bookingService';
 import { DataStore } from '../services/dataStore';
 import { reportError } from '../services/apiClient';
 import { AuthService } from '../services/authService';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const TechnicianDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -576,7 +577,7 @@ export const TechnicianDashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <h3 className="font-bold text-white text-base">Allocated Spare Parts</h3>
-                <p className="text-xs text-neutral-400">Directly synchronized with TORQX Warehouse inventory</p>
+                <p className="text-xs text-neutral-400">Directly synchronized with {BRAND_INFO.shortName} warehouse inventory</p>
               </div>
               <span className="text-xs font-mono text-cyan-400">
                 {selectedJob.partsRequired?.length || 0} Parts Attached

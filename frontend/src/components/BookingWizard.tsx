@@ -28,6 +28,7 @@ import { PricingService } from '../services/pricingService';
 import { BookingService } from '../services/bookingService';
 import { AuthService } from '../services/authService';
 import { BRAND_INFO } from '../data/automotiveData';
+import { whatsappLinkFor } from '../config/brand';
 
 interface BookingWizardProps {
   initialServiceId?: string;
@@ -258,11 +259,11 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId, 
   const handleDownloadICS = () => {
     const icsContent = `BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//TORQX AutoCare//Service Booking//EN
+PRODID:-//${BRAND_INFO.name}//Service Booking//EN
 BEGIN:VEVENT
-SUMMARY:Car Service: ${selectedBrand} ${selectedModel} at TORQX AutoCare
-DESCRIPTION:Service: ${selectedServiceId}. Booking ID: ${createdBookingId}. Workshop: 123 Automotive Avenue, Baner, Pune.
-LOCATION:123 Automotive Avenue, Baner, Pune, MH 411045
+SUMMARY:Car Service: ${selectedBrand} ${selectedModel} at ${BRAND_INFO.name}
+DESCRIPTION:Service: ${selectedServiceId}. Booking ID: ${createdBookingId}. Workshop: ${BRAND_INFO.addressShort}.
+LOCATION:${BRAND_INFO.addressShort}
 STATUS:CONFIRMED
 END:VEVENT
 END:VCALENDAR`;
@@ -271,7 +272,7 @@ END:VCALENDAR`;
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `${createdBookingId}-TORQX-Booking.ics`);
+    link.setAttribute('download', `${createdBookingId}-Booking.ics`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -290,7 +291,7 @@ END:VCALENDAR`;
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2 h-2 rounded-full bg-[#ff5500]"></span>
             <span className="text-[11px] font-tech font-bold uppercase tracking-widest text-[#ff5500]">
-              TORQX Precision Booking System
+              {BRAND_INFO.shortName} Precision Booking System
             </span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-wide">
@@ -763,7 +764,7 @@ END:VCALENDAR`;
                       id: 'garage_drop',
                       title: 'Self Drop & Pickup',
                       price: 'FREE',
-                      desc: 'Bring vehicle to our Baner Workshop facility.'
+                      desc: `Bring vehicle to our ${BRAND_INFO.area} workshop.`
                     },
                     {
                       id: 'pickup_only',
@@ -1195,7 +1196,7 @@ END:VCALENDAR`;
                 </button>
 
                 <a
-                  href={`https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hello%20TORQX%20AutoCare%2C%20I%20have%20booked%20service%20${createdBookingId}%20for%20my%20${selectedBrand}%20${selectedModel}.`}
+                  href={whatsappLinkFor(`Hello ${BRAND_INFO.name}, I have booked service ${createdBookingId} for my ${selectedBrand} ${selectedModel}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2"

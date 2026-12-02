@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { User, Mail, Phone, Lock, Eye, EyeOff, CheckCircle, AlertCircle, ArrowRight, Shield } from 'lucide-react';
 import { AuthService } from '../services/authService';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -43,7 +44,7 @@ export const RegisterPage: React.FC = () => {
       return;
     }
     if (!formData.acceptTerms) {
-      setErrorMessage('Please accept the TORQX Terms of Service and Privacy Policy.');
+      setErrorMessage(`Please accept the ${BRAND_INFO.name} Terms of Service and Privacy Policy.`);
       return;
     }
 
@@ -62,7 +63,7 @@ export const RegisterPage: React.FC = () => {
         return;
       }
 
-      setSuccessMessage('Account created successfully! Welcome to TORQX AUTOCARE.');
+      setSuccessMessage(`Account created successfully! Welcome to ${BRAND_INFO.name}.`);
       setTimeout(() => {
         navigate('/dashboard', { replace: true });
       }, 800);
@@ -204,7 +205,7 @@ export const RegisterPage: React.FC = () => {
                 className="mt-0.5 rounded bg-black/40 border-white/20 text-[#ff5500] focus:ring-[#ff5500]"
               />
               <span className="leading-snug">
-                I agree to TORQX AUTOCARE's Terms of Service, workshop liability protocols, and digital service communications.
+                I agree to {BRAND_INFO.name}'s Terms of Service, workshop liability protocols, and digital service communications.
               </span>
             </label>
 

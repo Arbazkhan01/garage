@@ -93,14 +93,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
                 <span className="font-display font-extrabold text-xl tracking-wider text-white">
-                  TORQX
+                  {BRAND_INFO.logoMain}
                 </span>
                 <span className="text-[10px] font-tech font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30">
-                  AUTO
+                  {BRAND_INFO.logoBadge}
                 </span>
               </div>
               <span className="text-[10px] uppercase font-tech tracking-[0.2em] text-neutral-400 -mt-1 group-hover:text-neutral-200 transition-colors">
-                AUTOCARE • PUNE
+                {BRAND_INFO.city}
               </span>
             </div>
           </button>

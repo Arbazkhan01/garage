@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ShieldCheck, Cpu, Wrench, Sparkles, CheckCircle2 } from 'lucide-react';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const AboutSection: React.FC = () => {
   return (
@@ -21,7 +22,7 @@ export const AboutSection: React.FC = () => {
             <div className="relative rounded-2xl overflow-hidden border border-white/12 shadow-2xl bg-neutral-900 group">
               <img
                 src="https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=1200&q=85"
-                alt="TORQX Precision Workshop Facility Pune"
+                alt={`${BRAND_INFO.name} workshop, ${BRAND_INFO.city}`}
                 className="w-full h-[460px] object-cover object-center filter brightness-[0.8] contrast-[1.1] transform group-hover:scale-103 transition-transform duration-700"
                 loading="lazy"
               />
@@ -63,7 +64,7 @@ export const AboutSection: React.FC = () => {
                 </div>
                 <div className="hidden sm:block text-right">
                   <span className="text-xs font-display font-bold text-[#ff5500]">PUNE HUBS</span>
-                  <span className="block text-[10px] text-neutral-400">Baner-Balewadi</span>
+                  <span className="block text-[10px] text-neutral-400">{BRAND_INFO.area}</span>
                 </div>
               </div>
             </div>
@@ -80,7 +81,7 @@ export const AboutSection: React.FC = () => {
             <div className="flex items-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-                The TORQX difference
+                The {BRAND_INFO.shortName} difference
               </span>
             </div>
 
@@ -93,7 +94,7 @@ export const AboutSection: React.FC = () => {
 
             <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-5">
               Founded on the belief that automobile maintenance should match the engineering caliber of modern vehicles, 
-              <strong className="text-white font-semibold"> TORQX AUTOCARE</strong> bridges the gap between impersonal, overpriced authorized dealerships and unpredictable local garages.
+              <strong className="text-white font-semibold"> {BRAND_INFO.name}</strong> bridges the gap between impersonal, overpriced authorized dealerships and unpredictable local garages.
             </p>
 
             <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-6">
@@ -123,7 +124,7 @@ export const AboutSection: React.FC = () => {
             {/* Small Signature-Style Element */}
             <div className="p-4 rounded-xl bg-gradient-to-r from-[#171719] to-transparent border-l-2 border-[#ff5500] w-full">
               <div className="font-display font-black text-lg tracking-wider text-white">
-                TORQX AUTOCARE
+                {BRAND_INFO.name}
               </div>
               <p className="text-xs font-tech italic text-[#ff5500] mt-0.5 tracking-wide">
                 "Driven by precision."

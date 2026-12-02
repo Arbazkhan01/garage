@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, KeyRound, Lock, CheckCircle, AlertCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { AuthService } from '../services/authService';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -75,7 +76,7 @@ export const ForgotPasswordPage: React.FC = () => {
             Account Recovery
           </h1>
           <p className="text-xs text-neutral-400">
-            Regain access to your TORQX vehicle garage & service records.
+            Regain access to your {BRAND_INFO.shortName} vehicle garage & service records.
           </p>
         </div>
 

@@ -203,7 +203,7 @@ export const ServiceTracker: React.FC = () => {
   };
 
   const copyUpiId = () => {
-    navigator.clipboard?.writeText('torqx.autocare@icici');
+    navigator.clipboard?.writeText(BRAND_INFO.upiId);
     setUpiCopied(true);
     setTimeout(() => setUpiCopied(false), 2000);
   };
@@ -476,7 +476,7 @@ export const ServiceTracker: React.FC = () => {
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
               <span className="text-xs font-tech uppercase tracking-widest text-[#ff5500]">
-                TORQX Precision Health Audit
+                {BRAND_INFO.shortName} Precision Health Audit
               </span>
               <h3 className="text-2xl font-bold text-white">60-Point Diagnostic Inspection Report</h3>
               <p className="text-xs text-neutral-400 max-w-xl">
@@ -728,7 +728,7 @@ export const ServiceTracker: React.FC = () => {
               <strong className="text-white text-sm block">{invoice.customerName}</strong>
               <p>{invoice.customerPhone}</p>
               <p>{invoice.customerEmail}</p>
-              <p className="text-neutral-400 mt-1">{invoice.customerAddress || 'Pune, Maharashtra'}</p>
+              <p className="text-neutral-400 mt-1">{invoice.customerAddress || `${BRAND_INFO.city}, ${BRAND_INFO.state}`}</p>
             </div>
             <div className="sm:text-right">
               <span className="text-neutral-500 uppercase font-tech block text-[10px]">Invoice Summary</span>
@@ -855,7 +855,7 @@ export const ServiceTracker: React.FC = () => {
               <div className="flex justify-between items-start border-b border-white/10 pb-4">
                 <div>
                   <span className="text-xs font-tech font-bold uppercase tracking-wider text-[#ff5500]">
-                    TORQX Secure Payment Gateway
+                    {BRAND_INFO.shortName} Secure Payment Gateway
                   </span>
                   <h3 className="text-xl font-bold text-white mt-1">Settle Invoice {invoice.invoiceNumber}</h3>
                   <p className="text-xs text-neutral-400">Official GST Invoice for {booking.vehicleBrand} {booking.vehicleModel}</p>
@@ -952,7 +952,7 @@ export const ServiceTracker: React.FC = () => {
                     <div className="p-4 rounded-xl bg-black/40 border border-white/10 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
                       <div className="w-28 h-28 bg-white p-2 rounded-xl shrink-0 flex items-center justify-center">
                         <img
-                          src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=torqx.autocare@icici%26pn=TORQX%20AUTOCARE%26am=${paymentMode === 'full' ? remainingBalance : customPayAmount}`}
+                          src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(`upi://pay?pa=${BRAND_INFO.upiId}&pn=${BRAND_INFO.name}&am=${paymentMode === 'full' ? remainingBalance : customPayAmount}`)}`}
                           alt="UPI QR Code"
                           className="w-full h-full object-contain"
                         />
@@ -960,7 +960,7 @@ export const ServiceTracker: React.FC = () => {
                       <div className="space-y-1.5 text-xs">
                         <span className="text-[10px] font-tech uppercase text-neutral-400 block">Scan with GPay, PhonePe, Paytm</span>
                         <div className="flex items-center gap-2 justify-center sm:justify-start">
-                          <code className="text-white font-mono bg-white/10 px-2 py-0.5 rounded text-xs">torqx.autocare@icici</code>
+                          <code className="text-white font-mono bg-white/10 px-2 py-0.5 rounded text-xs">{BRAND_INFO.upiId}</code>
                           <button
                             type="button"
                             onClick={copyUpiId}
@@ -1030,7 +1030,7 @@ export const ServiceTracker: React.FC = () => {
                   {paymentMethod === 'Cash at Counter' && (
                     <div className="p-4 rounded-xl bg-black/40 border border-white/10 text-xs text-neutral-300 space-y-1">
                       <strong className="text-white block">Pay at Workshop Cash Counter</strong>
-                      <p>You can pay via cash, POS card swipe, or UPI at TORQX Reception Desk when collecting your vehicle.</p>
+                      <p>You can pay via cash, POS card swipe, or UPI at the {BRAND_INFO.shortName} reception desk when collecting your vehicle.</p>
                     </div>
                   )}
 

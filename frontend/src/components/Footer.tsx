@@ -26,10 +26,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
               </div>
               <div>
                 <span className="font-display font-extrabold text-xl tracking-wider text-white">
-                  TORQX
+                  {BRAND_INFO.logoMain}
                 </span>
                 <span className="text-[10px] font-tech font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 ml-2">
-                  AUTOCARE
+                  {BRAND_INFO.logoBadge}
                 </span>
               </div>
             </a>
@@ -64,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
                 <a href="#about" className="hover:text-white transition-colors inline-block py-1.5">About Facility</a>
               </li>
               <li>
-                <a href="#why-us" className="hover:text-white transition-colors inline-block py-1.5">Why TORQX</a>
+                <a href="#why-us" className="hover:text-white transition-colors inline-block py-1.5">Why {BRAND_INFO.shortName}</a>
               </li>
               <li>
                 <a href="#process" className="hover:text-white transition-colors inline-block py-1.5">Service Workflow</a>
@@ -104,14 +104,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
           {/* Contact Details Column */}
           <div className="lg:col-span-3">
             <h4 className="text-xs font-tech font-bold uppercase tracking-widest text-white mb-4">
-              Pune Workshop Desk
+              {BRAND_INFO.city} Workshop Desk
             </h4>
             
             <div className="space-y-3 text-xs font-tech">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#ff5500] flex-shrink-0 mt-0.5" />
                 <span className="text-neutral-300">
-                  123 Automotive Avenue, Baner-Balewadi, Pune, MH 411045
+                  {BRAND_INFO.addressShort}
                 </span>
               </div>
 
@@ -130,8 +130,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
               </div>
 
               <div className="pt-2 text-[11px] text-neutral-400">
-                <p>Mon - Sat: 9:00 AM – 8:00 PM</p>
-                <p>Sunday: 10:00 AM – 4:00 PM</p>
+                {BRAND_INFO.hours.map((h) => (
+                  <p key={h.label}>{h.shortLabel}: {h.time}</p>
+                ))}
               </div>
             </div>
           </div>
@@ -161,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
         {/* Bottom copyright and legal */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-tech">
           <div>
-            © 2026 TORQX AUTOCARE. All rights reserved.
+            © {new Date().getFullYear()} {BRAND_INFO.name}. All rights reserved.
           </div>
 
           <div className="flex items-center gap-6">

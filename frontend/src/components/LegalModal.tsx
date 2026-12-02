@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck, FileText } from 'lucide-react';
+import { BRAND_INFO } from '../data/automotiveData';
 
 interface LegalModalProps {
   type: 'privacy' | 'terms' | null;
@@ -42,7 +43,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
               <h3 className="text-xl font-display font-bold text-white">
                 {type === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
               </h3>
-              <p className="text-xs font-tech text-neutral-400">TORQX AUTOCARE • Effective 2026</p>
+              <p className="text-xs font-tech text-neutral-400">{BRAND_INFO.name} • Effective 2026</p>
             </div>
           </div>
 
@@ -50,7 +51,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
             {type === 'privacy' ? (
               <>
                 <p>
-                  At <strong>TORQX AUTOCARE</strong>, we respect your privacy regarding any vehicle telematics, contact details, or service history collected during appointment scheduling and vehicle intake.
+                  At <strong>{BRAND_INFO.name}</strong>, we respect your privacy regarding any vehicle telematics, contact details, or service history collected during appointment scheduling and vehicle intake.
                 </p>
                 <h4 className="text-white font-tech font-bold uppercase text-xs pt-2">1. Information We Collect</h4>
                 <p>
@@ -68,7 +69,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
             ) : (
               <>
                 <p>
-                  These Terms and Conditions govern automobile service reservations, diagnostic procedures, parts replacements, and warranty coverage at <strong>TORQX AUTOCARE</strong>.
+                  These Terms and Conditions govern automobile service reservations, diagnostic procedures, parts replacements, and warranty coverage at <strong>{BRAND_INFO.name}</strong>.
                 </p>
                 <h4 className="text-white font-tech font-bold uppercase text-xs pt-2">1. Estimates & Approvals</h4>
                 <p>

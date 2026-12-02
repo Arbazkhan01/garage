@@ -49,7 +49,7 @@ async function request<T>(method: string, path: string, body?: Json, query?: Rec
   try {
     res = await fetch(url.toString(), { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
-    throw new ApiError(`Cannot reach the TORQX server at ${API_URL}. Is the backend running?`, 0);
+    throw new ApiError(`Cannot reach the server at ${API_URL}. Is the backend running?`, 0);
   }
 
   if (res.status === 204) return undefined as T;

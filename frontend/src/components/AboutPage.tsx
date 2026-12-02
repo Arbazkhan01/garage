@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Wrench, Award, CheckCircle2, Activity } from 'lucide-react';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export const AboutPage: React.FC = () => {
           Precision automotive care. Zero compromises.
         </h1>
         <p className="text-base sm:text-lg text-neutral-400 leading-relaxed">
-          Founded by motorsport mechanics and aerospace diagnostic technicians, TORQX AUTOCARE was established to bridge the gap between expensive dealership bureaucracy and inconsistent local workshops.
+          Founded by motorsport mechanics and aerospace diagnostic technicians, {BRAND_INFO.name} was established to bridge the gap between expensive dealership bureaucracy and inconsistent local workshops.
         </p>
       </header>
 
@@ -62,7 +63,7 @@ export const AboutPage: React.FC = () => {
         <div className="lg:col-span-7 relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#141416]">
           <img
             src="https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1400&q=80"
-            alt="TORQX Facility Workshop"
+            alt={`${BRAND_INFO.name} workshop`}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

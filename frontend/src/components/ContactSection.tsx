@@ -23,16 +23,16 @@ export const ContactSection: React.FC = () => {
           <div className="flex items-center justify-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-              Visit our Pune workshop
+              Visit our {BRAND_INFO.city} workshop
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-            Connect With TORQX.
+            Connect With {BRAND_INFO.shortName}.
           </h2>
 
           <p className="text-sm sm:text-base text-neutral-400 mt-3">
-            Located conveniently along the Baner-Balewadi automotive hub in Pune. Drive in or contact our service desk for immediate technical assistance.
+            Located in {BRAND_INFO.locality}. Drive in or contact our service desk for immediate technical assistance.
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-display font-bold text-white tracking-wide">
-                    TORQX AUTOCARE
+                    {BRAND_INFO.name}
                   </h3>
                   <span className="text-[11px] font-tech text-[#ff5500] uppercase tracking-wider">
                     Flagship Service Bay
@@ -65,7 +65,7 @@ export const ContactSection: React.FC = () => {
                   <div>
                     <span className="text-neutral-400 block text-[11px] uppercase tracking-wider">Address</span>
                     <p className="text-white mt-0.5 leading-relaxed font-sans text-xs sm:text-sm">
-                      123 Automotive Avenue, Baner-Balewadi Tech Corridor, Pune, Maharashtra 411045, India
+                      {BRAND_INFO.address}
                     </p>
                   </div>
                 </div>
@@ -103,12 +103,11 @@ export const ContactSection: React.FC = () => {
                   <Clock className="w-4 h-4 text-[#ff5500] flex-shrink-0 mt-1" />
                   <div>
                     <span className="text-neutral-400 block text-[11px] uppercase tracking-wider">Operating Hours</span>
-                    <p className="text-white mt-0.5">
-                      Monday – Saturday: <strong className="text-[#ff5500]">9:00 AM – 8:00 PM</strong>
-                    </p>
-                    <p className="text-neutral-300">
-                      Sunday: <strong>10:00 AM – 4:00 PM</strong>
-                    </p>
+                    {BRAND_INFO.hours.map((h, i) => (
+                      <p key={h.label} className={i === 0 ? 'text-white mt-0.5' : 'text-neutral-300'}>
+                        {h.label}: <strong className={i === 0 ? 'text-[#ff5500]' : undefined}>{h.time}</strong>
+                      </p>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -143,7 +142,7 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-xs font-tech font-bold text-white uppercase block">
-                    Pune Breakdown Support
+                    {BRAND_INFO.city} Breakdown Support
                   </span>
                   <span className="text-[11px] text-neutral-400">Flatbed towing & on-site battery jumpstart</span>
                 </div>
@@ -162,6 +161,20 @@ export const ContactSection: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="h-full min-h-[440px] rounded-3xl overflow-hidden border border-white/12 bg-[#171719] relative flex flex-col justify-between shadow-2xl">
               
+              {BRAND_INFO.mapEmbedUrl ? (
+                /* Real Google Map (set map.embedUrl in site.config.ts) */
+                <div className="absolute inset-0 z-0">
+                  <iframe
+                    src={BRAND_INFO.mapEmbedUrl}
+                    title={`${BRAND_INFO.name} location map`}
+                    className="w-full h-full border-0 grayscale-[0.3] invert-[0.9] hue-rotate-180"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+              <>
               {/* Simulated stylized dark automotive map background */}
               <div className="absolute inset-0 z-0">
                 <img
@@ -189,12 +202,15 @@ export const ContactSection: React.FC = () => {
                 {/* Pin Head */}
                 <div className="relative px-3.5 py-1.5 rounded-xl bg-[#ff5500] text-white font-tech font-black text-xs uppercase tracking-wider shadow-2xl flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>TORQX CENTER</span>
+                  <span>{BRAND_INFO.shortName.toUpperCase()}</span>
                 </div>
                 {/* Pin Stem */}
                 <div className="w-0.5 h-6 bg-[#ff5500]" />
                 <div className="w-3 h-1.5 rounded-full bg-black/80 blur-xs" />
               </div>
+
+              </>
+              )}
 
               {/* Map Top Status Bar */}
               <div className="relative z-10 p-5 flex items-center justify-between">
@@ -204,7 +220,7 @@ export const ContactSection: React.FC = () => {
                 </div>
 
                 <a
-                  href="https://maps.google.com/?q=Pune+Automotive+Avenue"
+                  href={BRAND_INFO.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-xl bg-black/80 backdrop-blur-md border border-white/10 text-xs font-tech text-white hover:text-[#ff5500] flex items-center gap-1.5 transition-colors"
@@ -219,15 +235,15 @@ export const ContactSection: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#171719]/90 border border-white/10 backdrop-blur-md">
                   <div>
                     <h4 className="text-sm font-display font-bold text-white">
-                      123 Automotive Avenue, Pune
+                      {BRAND_INFO.addressLine1}, {BRAND_INFO.city}
                     </h4>
                     <p className="text-xs text-neutral-400 font-tech mt-0.5">
-                      1.5 km from Mumbai-Pune Expressway exit • Dedicated customer parking
+                      {BRAND_INFO.directionsHint}
                     </p>
                   </div>
 
                   <a
-                    href="https://maps.google.com/?q=Pune+Automotive+Avenue"
+                    href={BRAND_INFO.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-5 py-3 rounded-xl bg-white text-black hover:bg-neutral-200 font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 flex-shrink-0 shadow-lg transition-all"

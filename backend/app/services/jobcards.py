@@ -17,6 +17,7 @@ from ..models import (
     QualityCheck,
     ServiceBay,
     ServiceHistory,
+    Setting,
     Technician,
     utcnow,
 )
@@ -378,9 +379,12 @@ def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: s
 
     sync_booking(db, jc.booking_id, "COMPLETED", delivery_type=delivery_type, driver_name=driver_name,
                  delivery_timestamp=utcnow().isoformat(timespec="seconds") + "Z")
+    # Garage name comes from the seeded brand_info setting (frontend/site.config.ts).
+    brand = db.get(Setting, "brand_info")
+    garage_name = (brand.value or {}).get("name") if brand else None
     notify_user(
         db, jc.customer_email, "Service Completed & Delivered",
-        f"Thank you for choosing TORQX AUTOCARE! Your {jc.vehicle_brand} {jc.vehicle_model} service is complete with 6-month workshop warranty.",
+        f"Thank you for choosing {garage_name or 'us'}! Your {jc.vehicle_brand} {jc.vehicle_model} service is complete with 6-month workshop warranty.",
         "success", f"/service/{jc.booking_id}",
     )
     tech = db.get(Technician, jc.assigned_technician_id)

@@ -24,7 +24,9 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
         >
           <img
             src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=2000&q=85"
-            alt="TORQX High Performance Automotive Workshop"
+            alt={`${BRAND_INFO.name} workshop`}
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover object-center filter brightness-[0.75] saturate-[0.85]"
           />
         </motion.div>

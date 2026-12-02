@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { DevelopmentRoleSwitcher } from './components/DevelopmentRoleSwitcher';
 import { ProtectedRoute, RoleProtectedRoute } from './components/ProtectedRoute';
@@ -20,20 +20,30 @@ import { FloatingCTAs } from './components/FloatingCTAs';
 import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
 import { AuthService } from './services/authService';
+import { RouteMeta } from './components/RouteMeta';
+import { BRAND_INFO } from './data/automotiveData';
 
-// Full platform components
-import { BookingWizard } from './components/BookingWizard';
-import { ServiceTracker } from './components/ServiceTracker';
-import { CustomerDashboard } from './components/CustomerDashboard';
-import { AdminDashboard } from './components/AdminDashboard';
-import { TechnicianDashboard } from './components/TechnicianDashboard';
-import { ServicesPage } from './components/ServicesPage';
-import { AboutPage } from './components/AboutPage';
-import { ContactPage } from './components/ContactPage';
-import { LoginPage } from './components/LoginPage';
-import { RegisterPage } from './components/RegisterPage';
-import { ForgotPasswordPage } from './components/ForgotPasswordPage';
-import { TrackBookingPage } from './components/TrackBookingPage';
+// Full platform components: loaded on demand so the home page bundle stays small
+const BookingWizard = lazy(() => import('./components/BookingWizard').then(m => ({ default: m.BookingWizard })));
+const ServiceTracker = lazy(() => import('./components/ServiceTracker').then(m => ({ default: m.ServiceTracker })));
+const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const TechnicianDashboard = lazy(() => import('./components/TechnicianDashboard').then(m => ({ default: m.TechnicianDashboard })));
+const ServicesPage = lazy(() => import('./components/ServicesPage').then(m => ({ default: m.ServicesPage })));
+const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
+const LoginPage = lazy(() => import('./components/LoginPage').then(m => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./components/RegisterPage').then(m => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('./components/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const TrackBookingPage = lazy(() => import('./components/TrackBookingPage').then(m => ({ default: m.TrackBookingPage })));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center text-neutral-500 text-xs font-tech uppercase tracking-widest">
+      Loading...
+    </div>
+  );
+}
 
 // Home Page Component preserving exact marketing layout
 function HomePage({
@@ -101,7 +111,7 @@ function StandaloneBookingPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-10">
         <div className="flex items-center gap-3 mb-5">
           <span className="w-7 h-px bg-[#ff5500]" />
-          <span className="eyebrow">TORQX precision booking engine</span>
+          <span className="eyebrow">{BRAND_INFO.shortName} precision booking engine</span>
         </div>
         <h1 className="text-4xl sm:text-5xl text-white leading-[1.05] mb-4">Configure your automotive service</h1>
         <p className="text-base text-neutral-400 max-w-2xl">
@@ -171,7 +181,7 @@ export default function App() {
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center text-neutral-500 text-xs font-tech uppercase tracking-widest">
-        Loading TORQX AUTOCARE...
+        Loading {BRAND_INFO.name}...
       </div>
     );
   }
@@ -185,7 +195,10 @@ export default function App() {
         {/* Top Sticky Transparent/Blurred Navbar */}
         <Navbar onBookClick={() => scrollToSection('booking')} />
 
+        <RouteMeta />
+
         <div className="flex-1 pt-14">
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route
               path="/"
@@ -236,6 +249,7 @@ export default function App() {
             <Route path="/track" element={<TrackBookingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </div>
 
         {/* Premium Dark Footer */}

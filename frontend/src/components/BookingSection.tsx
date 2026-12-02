@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -18,10 +18,12 @@ import {
   Layers
 } from 'lucide-react';
 import { POPULAR_VEHICLE_BRANDS, SERVICES_DATA, BRAND_INFO } from '../data/automotiveData';
+import { whatsappLinkFor } from '../config/brand';
 import { BookingFormData } from '../types';
 import { BookingService } from '../services/bookingService';
 import { reportError } from '../services/apiClient';
-import { BookingWizard } from './BookingWizard';
+// The full wizard is heavy and only shown on demand, so load it lazily.
+const BookingWizard = lazy(() => import('./BookingWizard').then(m => ({ default: m.BookingWizard })));
 
 interface BookingSectionProps {
   preselectedService?: string;
@@ -185,7 +187,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       </div>
                       <div className="flex justify-between py-1 border-b border-white/5">
                         <span className="text-neutral-400">Service Center:</span>
-                        <span className="text-white font-semibold">TORQX AutoCare Baner-Balewadi, Pune</span>
+                        <span className="text-white font-semibold">{BRAND_INFO.name}, {BRAND_INFO.locality}</span>
                       </div>
                       <div className="flex justify-between py-1 border-b border-white/5">
                         <span className="text-neutral-400">Complimentary Add-on:</span>
@@ -210,7 +212,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       </button>
 
                       <a
-                        href={`https://wa.me/${BRAND_INFO.whatsappNumber}?text=Hello%20TORQX%2C%20I%20just%20booked%20service%20token%20${confirmedBooking.id}%20for%20my%20${encodeURIComponent(confirmedBooking.data.vehicleBrand + ' ' + confirmedBooking.data.vehicleModel)}.`}
+                        href={whatsappLinkFor(`Hello ${BRAND_INFO.name}, I just booked service token ${confirmedBooking.id} for my ${confirmedBooking.data.vehicleBrand} ${confirmedBooking.data.vehicleModel}.`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all"
@@ -274,7 +276,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     </div>
 
                     {bookingMode === 'wizard' ? (
-                      <BookingWizard />
+                      <Suspense fallback={<div className="py-16 text-center text-neutral-500 text-xs uppercase tracking-widest">Loading booking wizard...</div>}><BookingWizard /></Suspense>
                     ) : (
                       <form onSubmit={handleSubmit} className="space-y-6">
                     

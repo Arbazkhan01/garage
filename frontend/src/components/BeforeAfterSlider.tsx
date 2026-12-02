@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, MoveHorizontal, CheckCircle2 } from 'lucide-react';
-import { BEFORE_AFTER_ITEMS } from '../data/automotiveData';
+import { BEFORE_AFTER_ITEMS, BRAND_INFO } from '../data/automotiveData';
 
 export const BeforeAfterSlider: React.FC = () => {
   const [activeItemIndex, setActiveItemIndex] = useState(0);
@@ -145,7 +145,7 @@ export const BeforeAfterSlider: React.FC = () => {
 
             <div className="absolute bottom-5 right-5 pointer-events-none">
               <span className="px-3 py-1 rounded-md bg-[#ff5500]/90 backdrop-blur-md text-[10px] font-tech font-bold uppercase tracking-widest text-white shadow-lg">
-                TORQX FINISHED
+                {BRAND_INFO.shortName.toUpperCase()} FINISHED
               </span>
             </div>
           </div>

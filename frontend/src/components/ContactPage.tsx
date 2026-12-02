@@ -26,7 +26,7 @@ export const ContactPage: React.FC = () => {
           <span className="w-7 h-px bg-[#ff5500]" />
           <span className="eyebrow">Reach our service engineers</span>
         </div>
-        <h1 className="text-4xl sm:text-6xl text-white leading-[1.05] mb-5">Contact TORQX AUTOCARE</h1>
+        <h1 className="text-4xl sm:text-6xl text-white leading-[1.05] mb-5">Contact {BRAND_INFO.name}</h1>
         <p className="text-base sm:text-lg text-neutral-400 leading-relaxed">
           Have an inquiry, custom modification request, or need emergency roadside support in Pune?
         </p>
@@ -36,9 +36,9 @@ export const ContactPage: React.FC = () => {
         {/* Contact Info Card */}
         <div className="lg:col-span-5 space-y-8">
           <div>
-            <h3 className="text-2xl font-semibold text-white mb-2">Baner Workshop Hub</h3>
+            <h3 className="text-2xl font-semibold text-white mb-2">{BRAND_INFO.area} Workshop</h3>
             <p className="text-sm text-neutral-400">
-              Direct access from Bangalore-Pune Highway (NH 48).
+              {BRAND_INFO.addressShort}
             </p>
           </div>
 
@@ -67,12 +67,12 @@ export const ContactPage: React.FC = () => {
               <div>
                 <strong className="text-white block font-medium">WhatsApp Service Advisor</strong>
                 <a
-                  href={`https://wa.me/${BRAND_INFO.whatsappNumber}`}
+                  href={BRAND_INFO.whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-emerald-400 hover:underline font-mono"
                 >
-                  +{BRAND_INFO.whatsappNumber}
+                  {BRAND_INFO.phoneDisplay && BRAND_INFO.whatsappNumber === BRAND_INFO.phoneRaw.slice(1) ? BRAND_INFO.phoneDisplay : `+${BRAND_INFO.whatsappNumber}`}
                 </a>
               </div>
             </div>
@@ -91,8 +91,9 @@ export const ContactPage: React.FC = () => {
               <Clock className="w-5 h-5 text-[#ff5500] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-white block font-medium">Operating Hours</strong>
-                <p>Monday – Saturday: 8:00 AM – 8:00 PM</p>
-                <p>Sunday: 9:00 AM – 4:00 PM (Emergency Diagnostics only)</p>
+                {BRAND_INFO.hours.map((h) => (
+                  <p key={h.label}>{h.label}: {h.time}</p>
+                ))}
               </div>
             </div>
           </div>

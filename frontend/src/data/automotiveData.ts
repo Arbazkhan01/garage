@@ -1,19 +1,8 @@
+import { BRAND } from '../config/brand';
 import { ServiceItem, StatItem, GalleryProject, BeforeAfterItem, TestimonialItem, ProcessStep } from '../types';
 
-export const BRAND_INFO = {
-  name: 'TORQX AUTOCARE',
-  tagline: 'Precision Service. Peak Performance.',
-  phoneDisplay: '+91 98765 43210',
-  phoneRaw: '+919876543210',
-  whatsappNumber: '919876543210',
-  whatsappLink: 'https://wa.me/919876543210?text=Hello%20TORQX%20AutoCare%2C%20I%20would%20like%20to%20inquire%20about%20a%20service%20booking%20for%20my%20vehicle.',
-  email: 'service@torqxautocare.com',
-  address: '123 Automotive Avenue, Baner-Balewadi Tech Corridor, Pune, Maharashtra 411045, India',
-  city: 'Pune, Maharashtra',
-  hoursWeekday: 'Monday – Saturday: 9:00 AM – 8:00 PM',
-  hoursWeekend: 'Sunday: 10:00 AM – 4:00 PM',
-  googleMapsUrl: 'https://maps.google.com/?q=Pune+Automotive+Avenue',
-};
+// Garage details come from site.config.ts (edit them there).
+export const BRAND_INFO = BRAND;
 
 export const STATS_DATA: StatItem[] = [
   {
@@ -324,7 +313,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     id: 'gal-6',
-    title: 'Clean Room Workshop Bays — TORQX Pune Facility',
+    title: `Clean Room Workshop Bays — ${BRAND.shortName} ${BRAND.city} Facility`,
     carModel: 'Workshop Interior & Lift Bays',
     category: 'Workshop Facility',
     image: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=1200&q=80',
@@ -343,7 +332,7 @@ export const BEFORE_AFTER_ITEMS: BeforeAfterItem[] = [
     beforeImg: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80',
     afterImg: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80',
     beforeLabel: 'Before: Stained & Oxidized',
-    afterLabel: 'After: TORQX Precision Detailed'
+    afterLabel: `After: ${BRAND.shortName} Precision Detailed`
   },
   {
     id: 'ba-headlights',
@@ -384,7 +373,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     location: 'Baner, Pune',
     carModel: 'Mercedes-AMG C43',
     rating: 5,
-    quote: 'Finding trusted technicians in Pune who understand AMG dynamics is tough. TORQX provided video updates of the brake caliper overhaul and rotor micrometer measurements. Unmatched professionalism and genuine parts.',
+    quote: 'Finding trusted technicians in Pune who understand AMG dynamics is tough. ' + BRAND.shortName + ' provided video updates of the brake caliper overhaul and rotor micrometer measurements. Unmatched professionalism and genuine parts.',
     serviceType: 'Brake Overhaul & Fluid Flush',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80'
   },
@@ -394,7 +383,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     location: 'Aundh, Pune',
     carModel: 'Audi Q7 45 TFSI',
     rating: 5,
-    quote: 'Authorized dealerships gave an estimate that was exorbitant with a 3-week waiting time. TORQX pinpointed the AC compressor solenoid issue via OBD diagnostics in 30 minutes, fixed it on the same day for half the cost.',
+    quote: 'Authorized dealerships gave an estimate that was exorbitant with a 3-week waiting time. ' + BRAND.shortName + ' pinpointed the AC compressor solenoid issue via OBD diagnostics in 30 minutes, fixed it on the same day for half the cost.',
     serviceType: 'AC Diagnostics & Compressor',
     avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80'
   },

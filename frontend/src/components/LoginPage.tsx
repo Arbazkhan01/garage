@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, CheckCircle, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { AuthService } from '../services/authService';
+import { BRAND_INFO } from '../data/automotiveData';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +74,7 @@ export const LoginPage: React.FC = () => {
             <span>Secure Automotive Gateway</span>
           </div>
           <h1 className="text-3xl text-white">
-            Sign In to TORQX
+            Sign In to {BRAND_INFO.shortName}
           </h1>
           <p className="text-xs text-neutral-400">
             Access your garage fleet, real-time telemetry, and service command center.
@@ -202,7 +203,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Footer Link to Register */}
         <div className="text-center text-xs text-neutral-400">
-          <span>Don't have a TORQX Garage account yet? </span>
+          <span>Don't have a {BRAND_INFO.shortName} account yet? </span>
           <Link to="/register" className="text-[#ff5500] hover:underline font-bold">
             Create Customer Account
           </Link>

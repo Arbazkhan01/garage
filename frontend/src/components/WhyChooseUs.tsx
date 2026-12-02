@@ -8,7 +8,7 @@ import {
   Smartphone, 
   CheckCircle2 
 } from 'lucide-react';
-import { WHY_CHOOSE_US_ITEMS } from '../data/automotiveData';
+import { WHY_CHOOSE_US_ITEMS, BRAND_INFO } from '../data/automotiveData';
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   FileText,
@@ -36,7 +36,7 @@ export const WhyChooseUs: React.FC = () => {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-            Why drivers choose TORQX
+            Why drivers choose {BRAND_INFO.shortName}
           </h2>
 
           <p className="text-sm sm:text-base text-neutral-400 mt-4 leading-relaxed">

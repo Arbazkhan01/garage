@@ -2702,7 +2702,7 @@
       "duration": "45 - 60 Mins",
       "priceEstimate": "From ₹499",
       "iconName": "Compass",
-      "image": "https://images.unsplash.com/photo-1574769002242-990e6dc23974?auto=format&fit=crop&w=800&q=80",
+      "image": "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=800&q=80",
       "basePriceEconomy": 499,
       "basePricePremium": 999,
       "basePriceLuxury": 2199,
@@ -6425,7 +6425,7 @@
       "location": "Baner, Pune",
       "carModel": "Mercedes-AMG C43",
       "rating": 5,
-      "quote": "Finding trusted technicians in Pune who understand AMG dynamics is tough. TORQX provided video updates of the brake caliper overhaul and rotor micrometer measurements. Unmatched professionalism and genuine parts.",
+      "quote": "Finding trusted technicians in Pune who understand AMG dynamics is tough. Car On provided video updates of the brake caliper overhaul and rotor micrometer measurements. Unmatched professionalism and genuine parts.",
       "serviceType": "Brake Overhaul & Fluid Flush",
       "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
     },
@@ -6435,7 +6435,7 @@
       "location": "Aundh, Pune",
       "carModel": "Audi Q7 45 TFSI",
       "rating": 5,
-      "quote": "Authorized dealerships gave an estimate that was exorbitant with a 3-week waiting time. TORQX pinpointed the AC compressor solenoid issue via OBD diagnostics in 30 minutes, fixed it on the same day for half the cost.",
+      "quote": "Authorized dealerships gave an estimate that was exorbitant with a 3-week waiting time. Car On pinpointed the AC compressor solenoid issue via OBD diagnostics in 30 minutes, fixed it on the same day for half the cost.",
       "serviceType": "AC Diagnostics & Compressor",
       "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80"
     },
@@ -6461,17 +6461,73 @@
     }
   ],
   "brandInfo": {
-    "name": "TORQX AUTOCARE",
+    "name": "Car On Mechanic",
+    "shortName": "Car On",
+    "logoMain": "CAR ON",
+    "logoBadge": "MECHANIC",
     "tagline": "Precision Service. Peak Performance.",
+    "seoDescription": "Car servicing, diagnostics, AC repair, denting-painting and detailing in Baner-Balewadi, Pune. Transparent pricing, genuine parts, pickup & drop.",
+    "siteUrl": "https://caronmechanic.com",
     "phoneDisplay": "+91 98765 43210",
     "phoneRaw": "+919876543210",
     "whatsappNumber": "919876543210",
-    "whatsappLink": "https://wa.me/919876543210?text=Hello%20TORQX%20AutoCare%2C%20I%20would%20like%20to%20inquire%20about%20a%20service%20booking%20for%20my%20vehicle.",
-    "email": "service@torqxautocare.com",
-    "address": "123 Automotive Avenue, Baner-Balewadi Tech Corridor, Pune, Maharashtra 411045, India",
-    "city": "Pune, Maharashtra",
+    "whatsappLink": "https://wa.me/919876543210?text=Hello%2C%20I%20would%20like%20to%20inquire%20about%20a%20service%20booking%20for%20my%20vehicle.",
+    "email": "service@caronmechanic.com",
+    "address": "123 Automotive Avenue, Baner-Balewadi, Pune, Maharashtra 411045, India",
+    "addressShort": "123 Automotive Avenue, Baner-Balewadi, Pune, MH 411045",
+    "addressLine1": "123 Automotive Avenue",
+    "area": "Baner-Balewadi",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "pincode": "411045",
+    "countryCode": "IN",
+    "locality": "Baner-Balewadi, Pune",
+    "directionsHint": "Dedicated customer parking available",
+    "googleMapsUrl": "https://maps.google.com/?q=Baner+Pune",
+    "mapEmbedUrl": "",
+    "hours": [
+      {
+        "label": "Monday – Saturday",
+        "shortLabel": "Mon – Sat",
+        "days": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "open": "09:00",
+        "close": "20:00",
+        "time": "9:00 AM – 8:00 PM"
+      },
+      {
+        "label": "Sunday",
+        "shortLabel": "Sunday",
+        "days": [
+          "Sunday"
+        ],
+        "open": "10:00",
+        "close": "16:00",
+        "time": "10:00 AM – 4:00 PM"
+      }
+    ],
     "hoursWeekday": "Monday – Saturday: 9:00 AM – 8:00 PM",
     "hoursWeekend": "Sunday: 10:00 AM – 4:00 PM",
-    "googleMapsUrl": "https://maps.google.com/?q=Pune+Automotive+Avenue"
+    "upiId": "caronmechanic@upi",
+    "serviceAreas": [
+      "Baner",
+      "Balewadi",
+      "Aundh",
+      "Pashan",
+      "Wakad",
+      "Pune"
+    ],
+    "social": {
+      "googleBusiness": "",
+      "instagram": "",
+      "facebook": "",
+      "youtube": ""
+    }
   }
 }

@@ -24,9 +24,9 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="TORQX AUTOCARE API",
+    title="Garage Platform API",
     version="1.0.0",
-    description="Backend for the TORQX AUTOCARE garage platform (FastAPI + MySQL).",
+    description="Backend for the garage website and workshop platform (FastAPI + MySQL).",
     lifespan=lifespan,
 )
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Star, ChevronLeft, ChevronRight, Quote, ShieldCheck } from 'lucide-react';
-import { TESTIMONIALS_DATA } from '../data/automotiveData';
+import { TESTIMONIALS_DATA, BRAND_INFO } from '../data/automotiveData';
 
 export const TestimonialsSection: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -44,7 +44,7 @@ export const TestimonialsSection: React.FC = () => {
             </h2>
 
             <p className="text-sm sm:text-base text-neutral-400 mt-3 max-w-xl">
-              From daily commuters to track-day enthusiasts across Pune, discover why vehicle owners rely on TORQX for precision engineering.
+              From daily commuters to track-day enthusiasts across Pune, discover why vehicle owners rely on {BRAND_INFO.shortName} for precision engineering.
             </p>
           </div>
 
