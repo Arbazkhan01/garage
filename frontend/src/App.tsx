@@ -31,6 +31,9 @@ import { ServicesPage } from './components/ServicesPage';
 import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
 import { LoginPage } from './components/LoginPage';
+import { RegisterPage } from './components/RegisterPage';
+import { ForgotPasswordPage } from './components/ForgotPasswordPage';
+import { TrackBookingPage } from './components/TrackBookingPage';
 
 // Home Page Component preserving exact marketing layout
 function HomePage({
@@ -229,6 +232,9 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/track" element={<TrackBookingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

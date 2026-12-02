@@ -53,7 +53,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId, 
   const [selectedModel, setSelectedModel] = useState<string>('3 Series');
   const [selectedVariant, setSelectedVariant] = useState<string>('330i Gran Limousine M Sport (258hp)');
   const [fuelType, setFuelType] = useState<FuelType>('Petrol');
-  const [regNumber, setRegNumber] = useState<string>('MH 12 TC 8899');
+  const [regNumber, setRegNumber] = useState<string>('');
 
   const [selectedServiceId, setSelectedServiceId] = useState<string>(initialServiceId || 'periodic-service');
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<'all' | 'mechanical' | 'diagnostics' | 'detailing'>('all');
@@ -80,13 +80,34 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId, 
   const [selectedDate, setSelectedDate] = useState<string>(availableDates[0]?.iso || '');
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(TIME_SLOTS[0]);
   const [pickupDrop, setPickupDrop] = useState<'garage_drop' | 'pickup_only' | 'pickup_and_drop'>('garage_drop');
-  const [pickupAddress, setPickupAddress] = useState<string>(currentUser?.address || 'Kalyani Nagar, Pune, MH');
+  const [pickupAddress, setPickupAddress] = useState<string>(currentUser?.address || '');
 
   // Customer Details
-  const [customerName, setCustomerName] = useState<string>(currentUser?.name || 'Vikram Malhotra');
-  const [customerPhone, setCustomerPhone] = useState<string>(currentUser?.phone || '+91 98221 44556');
-  const [customerEmail, setCustomerEmail] = useState<string>(currentUser?.email || 'vikram.malhotra@gmail.com');
-  const [additionalNotes, setAdditionalNotes] = useState<string>('Please inspect brake pads and steering alignment.');
+  const [customerName, setCustomerName] = useState<string>(currentUser?.name || '');
+  const [customerPhone, setCustomerPhone] = useState<string>(currentUser?.phone || '');
+  const [customerEmail, setCustomerEmail] = useState<string>(currentUser?.email || '');
+  const [additionalNotes, setAdditionalNotes] = useState<string>('');
+
+  // Inline validation message for the current step
+  const [stepError, setStepError] = useState<string | null>(null);
+
+  const validateStep = (current: number): string | null => {
+    if (current === 4) {
+      if (!selectedDate || !selectedTimeSlot) return 'Please choose a date and a time slot.';
+      if (slotAvailability[selectedTimeSlot]?.isFull) return 'That time slot is full. Please pick another one.';
+      if (pickupDrop !== 'garage_drop' && pickupAddress.trim().length < 10) {
+        return 'Please enter your full pickup address (flat/house, society, street and landmark).';
+      }
+    }
+    if (current === 5) {
+      if (customerName.trim().length < 2) return 'Please enter your full name.';
+      if (customerPhone.replace(/\D/g, '').length < 10) return 'Please enter a valid 10-digit phone number.';
+      if (customerEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customerEmail.trim())) {
+        return 'That email address does not look right.';
+      }
+    }
+    return null;
+  };
 
   // Coupon state
   const [couponInput, setCouponInput] = useState<string>('TORQX10');
@@ -825,6 +846,8 @@ END:VCALENDAR`;
                     type="text"
                     required
                     value={customerName}
+                    placeholder="e.g. Rahul Sharma"
+                    autoComplete="name"
                     onChange={(e) => setCustomerName(e.target.value)}
                     className="w-full bg-[#141922] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
                   />
@@ -838,6 +861,8 @@ END:VCALENDAR`;
                     type="tel"
                     required
                     value={customerPhone}
+                    placeholder="+91 98XXX XXXXX"
+                    autoComplete="tel"
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     className="w-full bg-[#141922] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-[#ff5500] focus:outline-none font-mono"
                   />
@@ -851,6 +876,8 @@ END:VCALENDAR`;
                     type="email"
                     required
                     value={customerEmail}
+                    placeholder="you@example.com"
+                    autoComplete="email"
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     className="w-full bg-[#141922] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
                   />
@@ -1200,11 +1227,20 @@ END:VCALENDAR`;
 
       {/* Wizard Footer Navigation */}
       {step < 7 && (
-        <div className="bg-[#141922] border-t border-white/10 p-5 sm:px-8 flex items-center justify-between">
+        <>
+        {stepError && (
+          <div role="alert" className="mx-5 sm:mx-8 mb-3 px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+            {stepError}
+          </div>
+        )}
+        <div className="bg-[#141922] border-t border-white/10 p-5 sm:px-8 flex items-center justify-between gap-3">
           <button
             type="button"
             disabled={step === 1}
-            onClick={() => setStep((s) => Math.max(1, s - 1))}
+            onClick={() => {
+              setStepError(null);
+              setStep((s) => Math.max(1, s - 1));
+            }}
             className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-tech uppercase tracking-wider transition-colors ${
               step === 1
                 ? 'text-neutral-600 cursor-not-allowed'
@@ -1216,9 +1252,10 @@ END:VCALENDAR`;
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
+            <div className="text-right">
               <span className="text-[10px] text-neutral-500 font-tech uppercase block">
-                Estimated Total (Incl. GST)
+                <span className="hidden sm:inline">Estimated Total (Incl. GST)</span>
+                <span className="sm:hidden">Total</span>
               </span>
               <span className="text-base font-extrabold text-white font-tech">
                 ₹{priceBreakdown.grandTotal.toLocaleString('en-IN')}
@@ -1228,6 +1265,12 @@ END:VCALENDAR`;
             <button
               type="button"
               onClick={() => {
+                const problem = validateStep(step);
+                if (problem) {
+                  setStepError(problem);
+                  return;
+                }
+                setStepError(null);
                 if (step < 6) {
                   setStep((s) => s + 1);
                 } else {
@@ -1241,6 +1284,7 @@ END:VCALENDAR`;
             </button>
           </div>
         </div>
+        </>
       )}
     </div>
   );

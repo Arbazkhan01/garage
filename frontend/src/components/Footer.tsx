@@ -9,7 +9,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) => {
   return (
-    <footer className="relative bg-[#07080b] border-t border-white/10 text-neutral-400 pt-16 pb-12 overflow-hidden">
+    <footer className="relative bg-[#07080b] border-t border-white/10 text-neutral-400 pt-16 pb-28 lg:pb-12 overflow-hidden">
       {/* Top ambient highlight */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-[#ff5500]/50 to-transparent" />
 
@@ -53,30 +53,30 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
             <h4 className="text-xs font-tech font-bold uppercase tracking-widest text-white mb-4">
               Navigation
             </h4>
-            <ul className="space-y-2.5 text-xs font-tech">
+            <ul className="space-y-0.5 text-xs font-tech">
               <li>
-                <a href="#hero" className="hover:text-white transition-colors">Home</a>
+                <a href="#hero" className="hover:text-white transition-colors inline-block py-1.5">Home</a>
               </li>
               <li>
-                <a href="#services" className="hover:text-white transition-colors">Services</a>
+                <a href="#services" className="hover:text-white transition-colors inline-block py-1.5">Services</a>
               </li>
               <li>
-                <a href="#about" className="hover:text-white transition-colors">About Facility</a>
+                <a href="#about" className="hover:text-white transition-colors inline-block py-1.5">About Facility</a>
               </li>
               <li>
-                <a href="#why-us" className="hover:text-white transition-colors">Why TORQX</a>
+                <a href="#why-us" className="hover:text-white transition-colors inline-block py-1.5">Why TORQX</a>
               </li>
               <li>
-                <a href="#process" className="hover:text-white transition-colors">Service Workflow</a>
+                <a href="#process" className="hover:text-white transition-colors inline-block py-1.5">Service Workflow</a>
               </li>
               <li>
-                <a href="#our-work" className="hover:text-white transition-colors">Project Gallery</a>
+                <a href="#our-work" className="hover:text-white transition-colors inline-block py-1.5">Project Gallery</a>
               </li>
               <li>
-                <a href="#reviews" className="hover:text-white transition-colors">Client Reviews</a>
+                <a href="#reviews" className="hover:text-white transition-colors inline-block py-1.5">Client Reviews</a>
               </li>
               <li>
-                <a href="#contact" className="hover:text-white transition-colors">Contact & Location</a>
+                <a href="#contact" className="hover:text-white transition-colors inline-block py-1.5">Contact & Location</a>
               </li>
             </ul>
           </div>
@@ -86,12 +86,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
             <h4 className="text-xs font-tech font-bold uppercase tracking-widest text-white mb-4">
               Specialized Services
             </h4>
-            <ul className="space-y-2.5 text-xs font-tech">
+            <ul className="space-y-0.5 text-xs font-tech">
               {SERVICES_DATA.slice(0, 6).map((s) => (
                 <li key={s.id}>
                   <button
                     onClick={() => onSelectService(s.title)}
-                    className="hover:text-[#ff5500] text-left transition-colors flex items-center justify-between w-full"
+                    className="hover:text-[#ff5500] text-left transition-colors flex items-center justify-between w-full py-1.5"
                   >
                     <span>{s.title}</span>
                     <ArrowUpRight className="w-3 h-3 text-neutral-600" />

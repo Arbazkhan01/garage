@@ -64,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
   const navLinks = [
     { label: 'Home', target: '#hero' },
     { label: 'Services', target: '/services' },
-    { label: 'Live Tracker', target: '/service/TORQX-2026-00482' },
+    { label: 'Live Tracker', target: '/track' },
     { label: 'About', target: '/about' },
     { label: 'Reviews', target: '#reviews' },
     { label: 'Contact', target: '/contact' },
@@ -191,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
                 id="nav-logout-btn"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Logout</span>
+                <span className="hidden xl:inline">Logout</span>
               </button>
             ) : (
               <button

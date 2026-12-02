@@ -79,3 +79,44 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #ff5500;
 }
+
+/* ---------- Mobile usability (phones / coarse pointers) ---------- */
+@media (max-width: 767px) {
+  /* 9-10px text is unreadable on phones: lift to 11px */
+  .text-\[9px\],
+  .text-\[10px\] {
+    font-size: 11px;
+  }
+
+  /* wide data tables scroll sideways: tell the user and keep the hint pinned in view */
+  .overflow-x-auto:has(> table)::before {
+    content: '\2190  swipe sideways to see all columns  \2192';
+    display: block;
+    position: sticky;
+    left: 8px;
+    width: fit-content;
+    padding: 6px 0 8px;
+    font-size: 11px;
+    color: #9aa3b5;
+  }
+}
+
+@media (pointer: coarse) {
+  /* comfortable touch targets for form controls */
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']) {
+    min-height: 40px;
+  }
+}
+
+/* respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

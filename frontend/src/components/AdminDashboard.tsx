@@ -61,6 +61,7 @@ import { InventoryService } from '../services/inventoryService';
 import { PickupDropService } from '../services/pickupDropService';
 import { AuditService } from '../services/auditService';
 import { AuthService } from '../services/authService';
+import { ServiceStateMachine, LIFECYCLE_STAGES } from '../services/serviceStateMachine';
 import { InvoiceService } from '../services/invoiceService';
 import { ServiceHistoryService } from '../services/serviceHistoryService';
 
@@ -588,26 +589,28 @@ export const AdminDashboard: React.FC = () => {
                     {/* Status Select */}
                     <td className="py-3.5 px-3">
                       <select
-                        value={b.status}
+                        value={ServiceStateMachine.normalizeStatus(b.status)}
                         onChange={(e) => handleStatusChange(b.id, e.target.value as ServiceStatus)}
                         className={`border rounded px-2.5 py-1 text-[11px] font-tech font-bold uppercase ${
-                          b.status === 'completed'
+                          ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED'
                             ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                            : b.status === 'work_in_progress'
+                            : ServiceStateMachine.normalizeStatus(b.status) === 'WORK_IN_PROGRESS'
                             ? 'bg-[#ff5500]/20 text-[#ff5500] border-[#ff5500]/40'
                             : 'bg-black/60 text-white border-white/15'
                         }`}
                       >
-                        <option value="booking_confirmed">01. Booking Confirmed</option>
-                        <option value="vehicle_received">02. Vehicle Received</option>
-                        <option value="inspection">03. Inspection</option>
-                        <option value="diagnosis">04. Diagnosis</option>
-                        <option value="quote_sent">05. Quote Sent</option>
-                        <option value="quote_approved">06. Quote Approved</option>
-                        <option value="work_in_progress">07. Work In Progress</option>
-                        <option value="quality_check">08. Quality Check</option>
-                        <option value="ready_for_pickup">09. Ready For Pickup</option>
-                        <option value="completed">10. Completed</option>
+                        {LIFECYCLE_STAGES.map((stage) => {
+                          const current = ServiceStateMachine.normalizeStatus(b.status);
+                          return (
+                            <option
+                              key={stage.status}
+                              value={stage.status}
+                              disabled={!ServiceStateMachine.canTransition(current, stage.status)}
+                            >
+                              {String(stage.step).padStart(2, '0')}. {stage.label}
+                            </option>
+                          );
+                        })}
                       </select>
                     </td>
 

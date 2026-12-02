@@ -70,37 +70,7 @@ export const CustomerDashboard: React.FC = () => {
 
   // Computed dynamic vehicle reminders
   const computedReminders = useMemo(() => {
-    if (vehicles.length === 0) {
-      return [
-        {
-          vehicle: 'BMW 330i (MH 12 AB 9981)',
-          title: 'Periodic Scheduled Service',
-          due: 'Due in 24 Days or 1,250 km',
-          badge: 'Upcoming',
-          badgeColor: 'amber',
-          desc: 'Engine oil change, oil filter, air filter cleaning, 40-point safety check.',
-          action: 'Book Service Bay'
-        },
-        {
-          vehicle: 'BMW 330i (MH 12 AB 9981)',
-          title: 'Comprehensive Insurance Expiry',
-          due: 'Expires: 18 April 2026',
-          badge: 'Active',
-          badgeColor: 'emerald',
-          desc: 'Zero depreciation + engine protect policy. 0% No-claim bonus lock.',
-          action: 'Assistance via WhatsApp'
-        },
-        {
-          vehicle: 'BMW 330i (MH 12 AB 9981)',
-          title: 'Pollution Under Control (PUC)',
-          due: 'Expires in 14 Days (Mandatory)',
-          badge: 'Action Required',
-          badgeColor: 'red',
-          desc: 'Government mandated emissions certificate required for road legality.',
-          action: 'Renew with Service'
-        }
-      ];
-    }
+    if (vehicles.length === 0) return [];
 
     return vehicles.flatMap((v) => {
       const rem = ServiceHistoryService.getVehicleReminders(v.regNumber);
@@ -380,8 +350,8 @@ export const CustomerDashboard: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
               { label: 'Registered Vehicles', val: vehicles.length, desc: 'In digital garage' },
-              { label: 'Active Bookings', val: bookings.filter((b) => b.status !== 'completed').length, desc: 'Currently in progress' },
-              { label: 'Completed Services', val: bookings.filter((b) => b.status === 'completed').length + 2, desc: 'Certified maintenance' },
+              { label: 'Active Bookings', val: bookings.filter((b) => !['COMPLETED', 'CANCELLED'].includes(ServiceStateMachine.normalizeStatus(b.status))).length, desc: 'Currently in progress' },
+              { label: 'Completed Services', val: bookings.filter((b) => ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED').length, desc: 'Certified maintenance' },
               { label: 'Total Invoices', val: invoices.length, desc: 'GST compliant bills' }
             ].map((m, i) => (
               <div key={i} className="bg-[#12161f] border border-white/10 rounded-xl p-5">
@@ -587,7 +557,7 @@ export const CustomerDashboard: React.FC = () => {
                     <span className="font-mono text-sm font-bold text-[#ff5500]">{b.id}</span>
                     <span
                       className={`text-[10px] font-tech font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                        b.status === 'completed'
+                        ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED'
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : 'bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30'
                       }`}
@@ -1092,6 +1062,21 @@ export const CustomerDashboard: React.FC = () => {
                 Track compliance certificates, warranty requirements, and maintenance intervals for your garage fleet.
               </p>
             </div>
+
+            {computedReminders.length === 0 && (
+              <div className="mt-6 bg-black/30 border border-dashed border-white/15 rounded-xl p-8 text-center space-y-3">
+                <p className="text-sm text-neutral-300">No reminders yet.</p>
+                <p className="text-xs text-neutral-400">
+                  Add your car to get service, insurance and PUC reminders before they are due.
+                </p>
+                <button
+                  onClick={() => setShowAddVehicleModal(true)}
+                  className="px-5 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider"
+                >
+                  Add your first vehicle
+                </button>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               {computedReminders.map((rem, idx) => (

@@ -47,7 +47,7 @@ export const DevelopmentRoleSwitcher: React.FC = () => {
 
   if (collapsed) {
     return (
-      <aside aria-label="Dev tools" className="fixed bottom-3 right-3 z-50">
+      <aside aria-label="Dev tools" className="fixed bottom-24 lg:bottom-3 right-3 z-50">
         <button
           onClick={() => setCollapsed(false)}
           className="bg-neutral-900/90 hover:bg-neutral-800 text-neutral-300 hover:text-white px-3 py-1.5 rounded-full border border-amber-500/40 text-[10px] font-mono tracking-wider flex items-center gap-2 shadow-2xl backdrop-blur-md transition-all"
@@ -61,7 +61,7 @@ export const DevelopmentRoleSwitcher: React.FC = () => {
   }
 
   return (
-    <aside aria-label="Dev tools console" className="fixed bottom-3 right-3 z-50 bg-[#0e121a] border border-amber-500/30 rounded-xl p-3 shadow-2xl backdrop-blur-xl text-xs max-w-xs animate-in fade-in slide-in-from-bottom-2">
+    <aside aria-label="Dev tools console" className="fixed bottom-24 lg:bottom-3 right-3 z-50 bg-[#0e121a] border border-amber-500/30 rounded-xl p-3 shadow-2xl backdrop-blur-xl text-xs max-w-xs animate-in fade-in slide-in-from-bottom-2">
       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/10">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-amber-400" />

@@ -147,19 +147,6 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Remember Me */}
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-neutral-400 text-[11px]">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded bg-black/40 border-white/20 text-[#ff5500] focus:ring-[#ff5500]"
-                />
-                <span>Remember session on this device</span>
-              </label>
-            </div>
-
             {/* Submit Button */}
             <button
               type="submit"
@@ -177,7 +164,8 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Quick Demo Credentials Helper */}
+          {/* Quick Demo Credentials Helper (dev builds only) */}
+          {import.meta.env.DEV && (
           <div className="pt-4 border-t border-white/10 space-y-2">
             <span className="text-[10px] font-tech uppercase tracking-wider text-neutral-400 block text-center">
               Quick Test Credentials (Auto-fill email & password)
@@ -209,6 +197,7 @@ export const LoginPage: React.FC = () => {
               Standard demo password: <code className="text-neutral-300 font-mono">password123</code>
             </p>
           </div>
+          )}
         </div>
 
         {/* Footer Link to Register */}

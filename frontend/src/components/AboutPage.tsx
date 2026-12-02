@@ -12,7 +12,7 @@ export const AboutPage: React.FC = () => {
         <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500] px-3 py-1 rounded bg-[#ff5500]/10 border border-[#ff5500]/25">
           Engineering Heritage & Standards
         </span>
-        <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-wide">
+        <h1 className="text-2xl min-[400px]:text-3xl sm:text-5xl font-display font-extrabold text-white tracking-wide break-words">
           Precision Automotive Care. Zero Compromises.
         </h1>
         <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
