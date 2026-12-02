@@ -64,6 +64,23 @@ import { AuthService } from '../services/authService';
 import { InvoiceService } from '../services/invoiceService';
 import { ServiceHistoryService } from '../services/serviceHistoryService';
 
+type HistoryRow = ServiceHistoryRecord & {
+  vehicleRegNumber: string;
+  vehicleDetails: string;
+  customerPhone: string;
+  partsReplaced: string[];
+  warrantyPeriod?: string;
+};
+
+const toHistoryRow = (r: ServiceHistoryRecord): HistoryRow => ({
+  ...r,
+  vehicleRegNumber: r.vehicleReg || '',
+  vehicleDetails: r.vehicleName || '',
+  customerPhone: r.customerEmail || '',
+  partsReplaced: r.partsUsed || [],
+  warrantyPeriod: '6 Months / 10,000 km'
+});
+
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
 
@@ -78,9 +95,9 @@ export const AdminDashboard: React.FC = () => {
   const [inventoryParts, setInventoryParts] = useState<InventoryPart[]>([]);
   const [pickupRequests, setPickupRequests] = useState<PickupDropRequest[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
-  const [serviceHistory, setServiceHistory] = useState<ServiceHistoryRecord[]>([]);
+  const [serviceHistory, setServiceHistory] = useState<HistoryRow[]>([]);
   const [selectedJobCard, setSelectedJobCard] = useState<JobCard | null>(null);
-  const [selectedHistoryRecord, setSelectedHistoryRecord] = useState<ServiceHistoryRecord | null>(null);
+  const [selectedHistoryRecord, setSelectedHistoryRecord] = useState<HistoryRow | null>(null);
 
   // Search & Filter
   const [searchQuery, setSearchQuery] = useState('');
@@ -128,7 +145,7 @@ export const AdminDashboard: React.FC = () => {
     setInventoryParts(InventoryService.getAllParts());
     setPickupRequests(PickupDropService.getAllRequests());
     setAuditLogs(AuditService.getAllLogs());
-    setServiceHistory(ServiceHistoryService.getAllHistory());
+    setServiceHistory(ServiceHistoryService.getAllHistory().map(toHistoryRow));
   };
 
   useEffect(() => {
@@ -320,14 +337,14 @@ export const AdminDashboard: React.FC = () => {
   const filteredServiceHistory = useMemo(() => {
     return serviceHistory.filter((rec) => {
       const matchSearch =
-        rec.vehicleRegNumber.toLowerCase().includes(historySearch.toLowerCase()) ||
-        rec.vehicleDetails.toLowerCase().includes(historySearch.toLowerCase()) ||
-        rec.customerName.toLowerCase().includes(historySearch.toLowerCase()) ||
-        rec.customerPhone.includes(historySearch) ||
-        rec.technicianName.toLowerCase().includes(historySearch.toLowerCase()) ||
-        rec.serviceType.toLowerCase().includes(historySearch.toLowerCase());
+        (rec.vehicleRegNumber || '').toLowerCase().includes(historySearch.toLowerCase()) ||
+        (rec.vehicleDetails || '').toLowerCase().includes(historySearch.toLowerCase()) ||
+        (rec.customerName || '').toLowerCase().includes(historySearch.toLowerCase()) ||
+        (rec.customerPhone || '').toLowerCase().includes(historySearch.toLowerCase()) ||
+        (rec.technicianName || '').toLowerCase().includes(historySearch.toLowerCase()) ||
+        (rec.serviceType || '').toLowerCase().includes(historySearch.toLowerCase());
 
-      const matchBrand = historyBrandFilter === 'all' || rec.vehicleDetails.toLowerCase().startsWith(historyBrandFilter.toLowerCase());
+      const matchBrand = historyBrandFilter === 'all' || (rec.vehicleDetails || '').toLowerCase().startsWith(historyBrandFilter.toLowerCase());
       return matchSearch && matchBrand;
     });
   }, [serviceHistory, historySearch, historyBrandFilter]);
@@ -412,7 +429,7 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
           { label: 'Total Bookings', val: bookings.length, sub: 'All client requests' },
-          { label: 'Active Job Cards', val: jobCards.filter((j) => j.status !== 'delivered' && j.status !== 'cancelled').length, sub: 'In workshop pipeline' },
+          { label: 'Active Job Cards', val: jobCards.filter((j) => j.jobStatus !== 'COMPLETED' && j.jobStatus !== 'CANCELLED').length, sub: 'In workshop pipeline' },
           { label: 'Bays Occupied', val: `${bays.filter((b) => b.status === 'occupied').length} / ${bays.length}`, sub: 'Hydraulic lifts active' },
           { label: 'Low Stock Alerts', val: inventoryParts.filter((p) => p.quantity <= p.minThreshold).length, sub: 'Restock required', alert: inventoryParts.some((p) => p.quantity <= p.minThreshold) },
           { label: 'Gross Revenue', val: `₹${invoices.reduce((acc, i) => acc + i.total, 0).toLocaleString('en-IN')}`, sub: 'Billed & GST paid' },
@@ -638,7 +655,7 @@ export const AdminDashboard: React.FC = () => {
               </p>
             </div>
             <span className="text-xs font-mono px-3 py-1 rounded bg-amber-400/10 text-amber-400 border border-amber-400/20 font-bold">
-              Total Active: {jobCards.filter((j) => j.status !== 'delivered').length} Cards
+              Total Active: {jobCards.filter((j) => j.jobStatus !== 'COMPLETED' && j.jobStatus !== 'CANCELLED').length} Cards
             </span>
           </div>
 
