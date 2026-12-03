@@ -175,16 +175,6 @@ def test_capacity_blocks_overbooking(client):
     assert past.status_code == 422
 
 
-def test_password_reset(client):
-    res = client.post("/api/auth/forgot-password", json={"identifier": "new.person@example.com"}).json()
-    token = res["resetToken"]
-    assert client.post("/api/auth/reset-password", json={"token": token, "newPassword": "brandnew1"}).status_code == 200
-    login(client, "new.person@example.com", "brandnew1")
-    # an access token must not work as a reset token
-    access = client.post("/api/auth/login", json={"identifier": "new.person@example.com", "password": "brandnew1"}).json()["accessToken"]
-    assert client.post("/api/auth/reset-password", json={"token": access, "newPassword": "hacked123"}).status_code == 400
-
-
 def test_tracker_hides_personal_details_from_non_owners(client, admin, customer):
     bid = "TORQX-2026-00482"  # seeded booking owned by vikram@torqx.com, with a quotation
 

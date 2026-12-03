@@ -34,6 +34,15 @@ class Settings(BaseSettings):
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""  # Dashboard > Webhooks; needed for payment.captured events
 
+    # Outgoing email (password reset codes). Off until SMTP_HOST and SMTP_FROM are set; port 465 uses SSL,
+    # any other port uses STARTTLS unless SMTP_STARTTLS=false.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""  # e.g. "Car On Mechanic <no-reply@example.com>"
+    smtp_starttls: bool = True
+
     @model_validator(mode="after")
     def _build_database_url(self) -> "Settings":
         if not self.database_url:

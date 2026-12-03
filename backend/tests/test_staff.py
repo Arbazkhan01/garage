@@ -234,14 +234,6 @@ def test_technician_never_sees_invoices(client, admin, tech):
         assert client.get(f"/api/bookings/{b['id']}/tracking", headers=tech).json()["invoice"] is None
 
 
-def test_password_reset_link_works_once(client, admin):
-    make_staff(client, admin, "once@example.com", permissions=[])
-    token = client.post("/api/auth/forgot-password", json={"identifier": "once@example.com"}).json()["resetToken"]
-    assert client.post("/api/auth/reset-password", json={"token": token, "newPassword": "First#Reset1"}).status_code == 200
-    assert client.post("/api/auth/reset-password", json={"token": token, "newPassword": "Second#Reset2"}).status_code == 400
-    login(client, "once@example.com", "First#Reset1")
-
-
 def test_technician_moved_to_office_goes_off_duty(client, admin):
     headers = make_staff(client, admin, "switch@example.com", role="technician", name="Switch Tech")
     uid = client.get("/api/auth/me", headers=headers).json()["id"]

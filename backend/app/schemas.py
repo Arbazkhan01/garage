@@ -91,6 +91,11 @@ class ForgotPasswordIn(CamelModel):
     identifier: str
 
 
+class VerifyResetCodeIn(CamelModel):
+    challenge: str = Field(max_length=2000)
+    code: str = Field(pattern=r"^\s*\d{6}\s*$")
+
+
 class ResetPasswordIn(CamelModel):
     token: str
     new_password: str = Field(min_length=6, max_length=72)

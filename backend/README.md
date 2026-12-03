@@ -95,7 +95,7 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 
 | Area | Endpoints | Access |
 |---|---|---|
-| Auth | `POST /api/auth/login, register, forgot-password, reset-password, change-password` · `GET/PATCH /api/auth/me` | public / user |
+| Auth | `POST /api/auth/login, register, forgot-password, verify-reset-code, reset-password, change-password` · `GET/PATCH /api/auth/me` | public / user |
 | Catalogue | `GET /api/services, addons, vehicle-brands, packages, offers, reviews, settings` | public |
 | Pricing | `POST /api/pricing/quote`, `POST /api/coupons/validate`, `GET /api/coupons` | public |
 | Coupons / reviews / settings admin | `POST/PUT/DELETE /api/coupons`, `PATCH/DELETE /api/reviews/{id}`, `PUT /api/settings` | admin |
@@ -142,8 +142,11 @@ message is accepted but dropped.
     (`/api/webhooks/razorpay`, needs `RAZORPAY_WEBHOOK_SECRET`). Both are idempotent.
   Staff record cash/card/UPI taken at the counter with `POST /api/invoices/{id}/pay`. Delivering a car with a balance
   records it as "Collected at handover".
-- **Password reset**: no email/SMS provider yet. With `DEBUG=true` the reset token is returned in the response;
-  with `DEBUG=false` it is not, so wire up delivery before going live.
+- **Password reset**: `forgot-password` emails a 6-digit code (SMTP, `SMTP_*` in `.env`) to the account's email
+  address and returns only a signed challenge; `verify-reset-code` checks the code (5 wrong tries per code, 15 minutes)
+  and returns a one-time reset token for `reset-password`. The reply never contains the code and is the same for
+  unknown accounts. Without SMTP the code is printed in the backend console when `DEBUG=true`, otherwise nowhere,
+  so set up SMTP before going live (`app/services/password_reset.py`, `app/services/mailer.py`).
 
 ## Safeguards
 
@@ -166,6 +169,7 @@ message is accepted but dropped.
 | `POST /api/auth/login` | 10 / minute and 50 / hour |
 | `POST /api/auth/register` | 5 / hour |
 | `POST /api/auth/forgot-password` | 5 / 15 min |
+| `POST /api/auth/verify-reset-code` | 20 / 15 min (and 5 wrong codes per emailed code) |
 | `POST /api/auth/reset-password`, `POST /api/auth/change-password` | 10 / 15 min |
 | `POST /api/bookings` (guest or customer booking) | 10 / hour |
 | `POST /api/contact` (website contact form) | 5 / hour |
@@ -185,7 +189,7 @@ looks like the proxy's IP and shares one limit. `RATE_LIMIT_ENABLED=false` turns
 
 ## Known gaps
 
-- No email/SMS/WhatsApp. Rate limits are in-memory (per process).
+- Email is used only for password reset codes; no SMS/WhatsApp. Rate limits are in-memory (per process).
 - Razorpay refunds are not automated: a payment that arrives for an already-paid invoice is recorded with a note and
   staff are notified to refund it from the Razorpay dashboard.
 - Not yet run against a live MySQL server in this repo's setup: the schema compiles for MySQL and the suite passes on

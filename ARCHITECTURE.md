@@ -203,7 +203,7 @@ Once the backend is live, **the database is the source of truth** for prices, co
 ## 12. Known limitations / tech debt
 
 1. **The frontend needs the backend running.** Without it, login and the portals fail with a connection error. Marketing pages, the services catalogue and price previews still work (bundled data).
-2. **Auth** is real (bcrypt + JWT, token revoked on password change or deactivation, rate-limited login) but there is no refresh token or email/SMS delivery of password resets yet.
+2. **Auth** is real (bcrypt + JWT, token revoked on password change or deactivation, rate-limited login) and password resets use an emailed 6-digit code checked on the server (SMTP settings in `backend/.env`); there is no refresh token.
 3. **Payments**: UPI is verified by hand from the bank statement; Razorpay works only once its keys are set, and refunds are done from the Razorpay dashboard. **No SMS, email or WhatsApp API**: the WhatsApp button is a `wa.me` link and notifications are in-app only.
 4. **Placeholder contact details.** Phone, address, map, domain and UPI ID in `site.config.ts` are dummies.
 5. **Old internal prefix.** Booking/job-card IDs (`TORQX-2026-...`), coupon `TORQX10` and demo logins `*@torqx.com` still use the previous brand.
@@ -220,4 +220,4 @@ Python 3.11 · FastAPI · SQLAlchemy 2 · MySQL 8 · JWT (PyJWT) + bcrypt. Detai
 - **Security**: bcrypt password hashes, JWT bearer tokens, permission + ownership checks on every route (a test calls every endpoint as a staff account with no permissions and expects a refusal), self-registration is always `customer`, server-side pricing, row-locked stock and bay allocation.
 - **Seed data** is exported from `frontend/src/data/*` by `backend/scripts/export_seed_data.mts` into `backend/seed_data/seed.json`, then loaded by `python -m scripts.seed`.
 - **Config**: `backend/.env` (`MYSQL_HOST/PORT/USER/PASSWORD/DATABASE`, `MYSQL_SSL`, `JWT_SECRET`, optional `RAZORPAY_KEY_ID/KEY_SECRET/WEBHOOK_SECRET`); default database `caronmechanic`.
-- **Not done yet**: email/SMS/WhatsApp delivery, automated Razorpay refunds, shared (multi-process) rate limits.
+- **Not done yet**: SMS/WhatsApp delivery (email is used only for password reset codes), automated Razorpay refunds, shared (multi-process) rate limits.

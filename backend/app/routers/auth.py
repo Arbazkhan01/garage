@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -17,8 +17,10 @@ from ..schemas import (
     ProfileUpdateIn,
     RegisterIn,
     ResetPasswordIn,
+    VerifyResetCodeIn,
 )
 from ..security import create_token, decode_token, hash_password, verify_password
+from ..services import mailer, password_reset
 from ..services.common import log_action, new_id
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -104,14 +106,29 @@ def change_password(body: ChangePasswordIn, user: User = Depends(get_current_use
 
 
 @router.post("/forgot-password", dependencies=[Depends(rate_limit("forgot-password", 5, 900))])
-def forgot_password(body: ForgotPasswordIn, db: Session = Depends(get_db)):
-    """No email/SMS provider is wired up yet. In DEBUG the reset token is returned so the flow can be tested;
-    in production it must be delivered out-of-band instead."""
+def forgot_password(body: ForgotPasswordIn, background: BackgroundTasks, db: Session = Depends(get_db)):
+    """Emails a 6-digit code to the account's email address and returns a challenge to send back with it.
+    The reply is the same whether or not the account exists, and never contains the code."""
     user = _find_by_identifier(db, body.identifier)
-    response: dict = {"message": "If an account exists, a password reset link has been sent."}
-    if user and settings.debug:
-        response["resetToken"] = create_token(user.id, purpose="reset", expires_minutes=30, ver=user.token_version or 0)
-    return response
+    challenge, email = password_reset.request(db, user)
+    if email:
+        background.add_task(mailer.send, *email)
+    return {
+        "message": "If an account exists, a 6-digit code has been sent to its email address.",
+        "challenge": challenge,
+        "expiresInMinutes": password_reset.CODE_MINUTES,
+    }
+
+
+@router.post("/verify-reset-code", dependencies=[Depends(rate_limit("verify-reset-code", 20, 900))])
+def verify_reset_code(body: VerifyResetCodeIn, db: Session = Depends(get_db)):
+    token = password_reset.verify(db, body.challenge, body.code)
+    if token is None:
+        left = password_reset.attempts_left(body.challenge)
+        detail = (f"That code is not right. {left} attempt{'s' if left != 1 else ''} left." if left
+                  else "This code has expired or been used up. Request a new one.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail)
+    return {"resetToken": token}
 
 
 @router.post("/reset-password", dependencies=[Depends(rate_limit("reset-password", 10, 900))])

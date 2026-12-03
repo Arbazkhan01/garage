@@ -107,19 +107,22 @@ export class AuthService {
     return this.signIn('/api/auth/register', params);
   }
 
-  /**
-   * Password reset. There is no email/SMS provider yet, so this only works while the backend runs with DEBUG=true
-   * (it returns the reset token). Returns false when the account doesn't exist or no token was issued.
-   */
-  public static async resetPassword(identifier: string, newPassword: string): Promise<boolean> {
-    try {
-      const res = await Api.post<{ resetToken?: string }>('/api/auth/forgot-password', { identifier });
-      if (!res.resetToken) return false;
-      await Api.post('/api/auth/reset-password', { token: res.resetToken, newPassword });
-      return true;
-    } catch {
-      return false;
-    }
+  // ---- forgot password: emailed 6-digit code -> reset token -> new password. These throw ApiError; show errorMessage(err).
+
+  /** Emails a code to the account's email address. Returns the challenge to send back with the code. */
+  public static async requestPasswordReset(identifier: string): Promise<{ challenge: string; expiresInMinutes: number }> {
+    return Api.post('/api/auth/forgot-password', { identifier });
+  }
+
+  /** Checks the code on the server; returns the short-lived reset token. */
+  public static async verifyResetCode(challenge: string, code: string): Promise<string> {
+    const res = await Api.post<{ resetToken: string }>('/api/auth/verify-reset-code', { challenge, code });
+    return res.resetToken;
+  }
+
+  /** Sets the new password; every existing session of that account is signed out. */
+  public static async resetPassword(resetToken: string, newPassword: string): Promise<void> {
+    await Api.post('/api/auth/reset-password', { token: resetToken, newPassword });
   }
 
   /**
