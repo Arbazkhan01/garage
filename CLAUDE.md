@@ -67,7 +67,8 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 
 ## Conventions
 
-- Components: one per file in `frontend/src/components/`, named exports (`export const Hero = ...`), `.tsx`.
+- Components: one per file in `frontend/src/components/`, named exports (`export const Hero = ...`), `.tsx`. The five platform screens (admin/customer/technician dashboards, booking wizard, service tracker) are split into subfolders (`admin/`, `customer/`, `technician/`, `booking/`, `tracker/`): a `useXxx.tsx` hook with all state + handlers, one file per tab/step/pop-up taking `{ m }`, and a short shell file at the old path. Keep new UI files under ~200 lines.
+- Accessibility helpers live in `frontend/src/components/a11y.ts`: `useDialogA11y` for every pop-up (with `role="dialog"`, `aria-modal`, `aria-labelledby`), `clickableProps` for clickable non-button cards. Every `<label>` needs `htmlFor` + matching `id`.
 - Services: static classes (`BookingService.getAllBookings()`), one per domain in `frontend/src/services/`. Components call services directly; there is no global state library.
 - Data comes from the API: services read synchronously from `DataStore` (filled by `DataStore.refresh()` after login) and mutations are `async` calls that refresh it. Show failures with `reportError(err)`. There is no `localStorage` data layer any more (only the JWT in `torqx_token`).
 - Types live in the single file `frontend/src/types.ts`.

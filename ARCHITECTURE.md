@@ -105,14 +105,20 @@ Clicking a service card pre-selects it in `BookingSection` and smooth-scrolls to
 
 **Pages**: `ServicesPage`, `AboutPage`, `ContactPage`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `TrackBookingPage`. All routes except `/` are lazy-loaded.
 
-**Platform (large files)**:
-| Component | Lines | Purpose |
+**Platform**: each is a short shell file in `components/` plus a subfolder holding its pieces:
+| Component | Subfolder | Purpose |
 |---|---|---|
-| `AdminDashboard` | ~2100 | Bookings, job cards, technicians/bays, inventory, part requests, invoices, pickup/drop, coupons, audit log |
-| `CustomerDashboard` | ~1400 | My vehicles, bookings, quotes approval, invoices/payments, notifications, service history |
-| `BookingWizard` | ~1240 | Multi-step booking: vehicle → service → add-ons → slot → pickup/drop → price breakdown + coupon |
-| `ServiceTracker` | ~1170 | Public live status timeline, inspection report, quote, invoice for one booking |
-| `TechnicianDashboard` | ~960 | Assigned job cards, diagnosis, parts requests, photos, QC checklist |
+| `AdminDashboard` | `admin/` | Bookings, job cards, technicians/bays, inventory, part requests, invoices, pickup/drop, coupons, audit log |
+| `CustomerDashboard` | `customer/` | My vehicles, bookings, quotes approval, invoices/payments, notifications, service history |
+| `BookingWizard` | `booking/` | Multi-step booking: vehicle → service → add-ons → slot → pickup/drop → price breakdown + coupon |
+| `ServiceTracker` | `tracker/` | Public live status timeline, inspection report, quote, invoice for one booking |
+| `TechnicianDashboard` | `technician/` | Assigned job cards, diagnosis, parts requests, photos, QC checklist |
+
+Pattern (same in every subfolder):
+- `useXxx.tsx` holds all state, data loading and handlers, and returns a model object. `XxxModel` is its type.
+- One file per tab, wizard step or pop-up (`AdminBookingsTab`, `WizardSlotStep`, `TrackerPaymentModal`, …). Each takes `{ m }: { m: XxxModel }` and destructures only what it uses.
+- The shell (`AdminDashboard.tsx` etc.) calls the hook once and renders the header, tab bar, and whichever panel is active. To add a tab, add state/handlers to the hook, create a panel file, and render it from the shell.
+- Pop-ups use `useDialogA11y` and selectable cards use `clickableProps`, both from `components/a11y.ts`.
 
 **Shared / infra**: `Navbar`, `Footer`, `FloatingCTAs`, `LegalModal`, `Toast`, `ProtectedRoute`, `DevelopmentRoleSwitcher`, `RouteMeta` (per-page title/description/noindex).
 
@@ -172,7 +178,7 @@ Demo accounts (password `password123`): `vikram@torqx.com` (customer), `admin@to
 3. **No real payments, SMS, email, or WhatsApp API.** These are simulated. The WhatsApp button is just a `wa.me` link.
 4. **Placeholder contact details.** Phone, address, map, domain and UPI ID in `site.config.ts` are dummies.
 5. **Old internal prefix.** Booking/job-card IDs (`TORQX-2026-...`), coupon `TORQX10` and demo logins `*@torqx.com` still use the previous brand.
-6. **Very large components** (Admin/Customer dashboards, BookingWizard, ServiceTracker) mix UI and logic. Split them before making big changes.
+6. **Panel components share one large model object.** The platform screens are split into a hook plus small panel files, but every panel receives the whole hook model. That's fine at this size. If a panel grows its own complex state, give it its own hook.
 7. **No frontend tests, no ESLint, no CI.** Work happens on the `dev` branch (`main` tracks `origin/main`).
 
 ## 13. Backend (`backend/`)
