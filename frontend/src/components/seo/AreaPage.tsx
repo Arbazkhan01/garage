@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowUpRight, Truck } from 'lucide-react';
 import { BRAND_INFO, SERVICES_DATA } from '../../data/automotiveData';
-import { PICKUP_DROP_PRICES } from '../../data/pricingData';
+import { useCatalog } from '../../services/catalogStore';
 import { findArea, servicePath } from '../../config/seoRoutes';
 import { AreaLinks, LocalCta } from './LocalCta';
 
@@ -16,6 +16,7 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 export const AreaPage: React.FC = () => {
   const { areaSlug } = useParams();
   const area = findArea(areaSlug);
+  const { pickupDropPrices } = useCatalog();
   if (!area) return <Navigate to="/services" replace />;
 
   const isCity = area.name.toLowerCase() === BRAND_INFO.city.toLowerCase();
@@ -44,8 +45,8 @@ export const AreaPage: React.FC = () => {
           <Truck className="w-6 h-6 text-[#ff6a1a] shrink-0" />
           <p className="text-sm text-neutral-300 leading-relaxed">
             <strong className="text-white">Coming from {area.name}?</strong> Drive in to our {BRAND_INFO.area} workshop, or
-            add pickup & drop when you book online (pickup only {inr(PICKUP_DROP_PRICES.pickup_only)}, pickup and
-            drop {inr(PICKUP_DROP_PRICES.pickup_and_drop)}).
+            add pickup & drop when you book online (pickup only {inr(pickupDropPrices.pickup_only)}, pickup and
+            drop {inr(pickupDropPrices.pickup_and_drop)}).
           </p>
         </div>
       )}

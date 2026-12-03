@@ -5,7 +5,6 @@ import { BookingService } from '../../services/bookingService';
 import { AdminService } from '../../services/adminService';
 import { DataStore } from '../../services/dataStore';
 import { reportError } from '../../services/apiClient';
-import { PricingService } from '../../services/pricingService';
 import { JobCardService } from '../../services/jobCardService';
 import { InventoryService } from '../../services/inventoryService';
 import { PickupDropService } from '../../services/pickupDropService';
@@ -66,9 +65,6 @@ export function useAdminDashboard() {
   const [historyBrandFilter, setHistoryBrandFilter] = useState('all');
 
   // Pricing Matrix test calculator state
-  const [calcBrand, setCalcBrand] = useState('BMW');
-  const [calcModel, setCalcModel] = useState('3 Series');
-  const [calcService, setCalcService] = useState('periodic-service');
 
   // Create Coupon Modal
   const [showCouponModal, setShowCouponModal] = useState(false);
@@ -361,15 +357,6 @@ export function useAdminDashboard() {
     document.body.removeChild(link);
   };
 
-  // Pricing matrix test result
-  const calculatedTestPrice = useMemo(() => {
-    return PricingService.calculatePricing({
-      brandName: calcBrand,
-      modelName: calcModel,
-      serviceId: calcService,
-      pickupDrop: 'garage_drop'
-    });
-  }, [calcBrand, calcModel, calcService]);
 
 
   // What the signed-in owner/staff member may change (tabs hide or disable the other controls).
@@ -424,12 +411,6 @@ export function useAdminDashboard() {
     setHistorySearch,
     historyBrandFilter,
     setHistoryBrandFilter,
-    calcBrand,
-    setCalcBrand,
-    calcModel,
-    setCalcModel,
-    calcService,
-    setCalcService,
     showCouponModal,
     setShowCouponModal,
     couponDialogRef,
@@ -489,7 +470,6 @@ export function useAdminDashboard() {
     filteredBookings,
     filteredServiceHistory,
     handleExportHistoryCSV,
-    calculatedTestPrice,
   };
 }
 

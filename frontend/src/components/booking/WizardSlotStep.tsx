@@ -111,13 +111,13 @@ export const WizardSlotStep = ({ m }: { m: BookingWizardModel }) => {
             {
               id: 'pickup_only',
               title: 'Doorstep Pickup Only',
-              price: '+₹299',
+              price: `+₹${m.catalog.pickupDropPrices.pickup_only.toLocaleString('en-IN')}`,
               desc: 'Chauffeur picks up your car from home or office.'
             },
             {
               id: 'pickup_and_drop',
               title: 'Round-Trip Pickup & Drop',
-              price: '+₹499',
+              price: `+₹${m.catalog.pickupDropPrices.pickup_and_drop.toLocaleString('en-IN')}`,
               desc: 'Full valet service. We pick up and return your vehicle.'
             }
           ].map((opt) => (

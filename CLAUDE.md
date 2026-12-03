@@ -59,7 +59,8 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | Routes | `frontend/src/App.tsx` |
 | Nav links | `navLinks` in `frontend/src/components/Navbar.tsx` |
 | Services shown on the marketing site | `SERVICES_DATA` in `frontend/src/data/automotiveData.ts` |
-| Booking prices, add-ons, coupons, pickup/drop prices | `frontend/src/data/pricingData.ts`, `frontend/src/services/pricingService.ts` |
+| Booking prices, add-ons, pickup/drop prices | **The DB** (admin Pricing tab, `PUT /api/catalog/...` with `pricing.manage`). The frontend reads them through `CatalogStore`/`useCatalog()` (`frontend/src/services/catalogStore.ts`); `frontend/src/data/pricingData.ts` is only the seed and the offline fallback. Formula: `pricingService.ts` + `backend/app/services/pricing.py` (keep them in step) |
+| Coupons | Admin Coupons tab (DB); `INITIAL_COUPONS` in `pricingData.ts` is the seed |
 | Car brands/models/variants | `frontend/src/data/vehicleData.ts` |
 | Stats, gallery, before/after, testimonials, process steps | `frontend/src/data/automotiveData.ts` |
 | Service status flow | `frontend/src/services/serviceStateMachine.ts` |

@@ -1,4 +1,5 @@
 """Public catalogue + pricing + reviews + settings + coupons."""
+import re
 from datetime import date
 from typing import Any
 
@@ -10,9 +11,9 @@ from ..database import get_db
 from ..deps import get_optional_user, require_admin, require_permission
 from ..permissions import has_permission
 from ..models import ActiveOffer, Addon, CatalogService, Coupon, Review, ServicePackage, Setting, User, VehicleBrand
-from ..schemas import CouponIn, CouponValidateIn, PricingQuoteIn, ReviewIn
+from ..schemas import CouponIn, CouponValidateIn, PickupDropPricesIn, PricingQuoteIn, ReviewIn, SegmentPricesIn
 from ..services import pricing
-from ..services.common import log_action, new_id
+from ..services.common import inr, log_action, new_id
 from ..utils import apply_updates, serialize, serialize_many
 
 router = APIRouter(prefix="/api", tags=["catalog"])
@@ -64,6 +65,61 @@ def price_quote(body: PricingQuoteIn, db: Session = Depends(get_db)):
         pickup_drop=body.pickup_drop,
         coupon_code=body.coupon_code,
     )
+
+
+# ------------------------------------------------------------------ price editing (pricing.manage)
+_pricer = require_permission("pricing.manage")
+
+
+def _price_text(old: str, economy: int) -> str:
+    """Keep the marketing wording ("From", "Starting from") and swap in the new economy price."""
+    new = f"₹{inr(economy)}"
+    return re.sub(r"₹\s?[\d,]+", new, old, count=1) if "₹" in (old or "") else f"From {new}"
+
+
+@router.put("/catalog/services/{service_id}/prices")
+def set_service_prices(service_id: str, body: SegmentPricesIn, user: User = Depends(_pricer), db: Session = Depends(get_db)):
+    service = db.get(CatalogService, service_id)
+    if service is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Service not found")
+    old = (service.base_price_economy, service.base_price_premium, service.base_price_luxury)
+    service.base_price_economy, service.base_price_premium, service.base_price_luxury = body.economy, body.premium, body.luxury
+    service.price_estimate = _price_text(service.price_estimate, body.economy)
+    log_action(db, user.role, user.name, "UPDATE_PRICES",
+               f"{service.title}: economy/premium/luxury {old[0]}/{old[1]}/{old[2]} -> {body.economy}/{body.premium}/{body.luxury}",
+               user_id=user.id, entity="CatalogService", entity_id=service.id)
+    db.commit()
+    return serialize(service)
+
+
+@router.put("/catalog/addons/{addon_id}/prices")
+def set_addon_prices(addon_id: str, body: SegmentPricesIn, user: User = Depends(_pricer), db: Session = Depends(get_db)):
+    addon = db.get(Addon, addon_id)
+    if addon is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Add-on not found")
+    old = (addon.price_economy, addon.price_premium, addon.price_luxury)
+    addon.price_economy, addon.price_premium, addon.price_luxury = body.economy, body.premium, body.luxury
+    log_action(db, user.role, user.name, "UPDATE_PRICES",
+               f"Add-on {addon.title}: economy/premium/luxury {old[0]}/{old[1]}/{old[2]} -> {body.economy}/{body.premium}/{body.luxury}",
+               user_id=user.id, entity="Addon", entity_id=addon.id)
+    db.commit()
+    return serialize(addon)
+
+
+@router.put("/catalog/pickup-drop-prices")
+def set_pickup_drop_prices(body: PickupDropPricesIn, user: User = Depends(_pricer), db: Session = Depends(get_db)):
+    prices = {"garage_drop": 0, "pickup_only": body.pickup_only, "pickup_and_drop": body.pickup_and_drop}
+    row = db.get(Setting, "pickup_drop_prices")
+    old = dict(row.value) if row and row.value else dict(pricing.DEFAULT_PICKUP_DROP_PRICES)
+    if row is None:
+        db.add(Setting(key="pickup_drop_prices", value=prices))
+    else:
+        row.value = prices
+    log_action(db, user.role, user.name, "UPDATE_PRICES",
+               f"Pickup & drop: pickup only {old.get('pickup_only')} -> {body.pickup_only}, pickup and drop {old.get('pickup_and_drop')} -> {body.pickup_and_drop}",
+               user_id=user.id, entity="Setting", entity_id="pickup_drop_prices")
+    db.commit()
+    return prices
 
 
 @router.post("/coupons/validate")

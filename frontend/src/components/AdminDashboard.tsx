@@ -58,7 +58,7 @@ export const AdminDashboard: React.FC = () => {
       items: [
         allow(...VIEW_PARTS) && { id: 'inventory', label: 'Parts & stock', icon: Package, count: lowStock || inventoryParts.length, alert: lowStock > 0, description: 'Parts catalogue, stock levels and restock alerts.' },
         allow('invoices.view') && { id: 'invoices', label: 'Invoices', icon: FileCheck, count: invoices.length, description: 'GST invoices and payment status.' },
-        allow('pricing.manage') && { id: 'pricing', label: 'Pricing', icon: IndianRupee, description: 'Service package prices by car segment.' },
+        allow('pricing.manage') && { id: 'pricing', label: 'Pricing', icon: IndianRupee, description: 'Live service, add-on and pickup & drop prices.' },
         allow('coupons.manage') && { id: 'coupons', label: 'Coupons', icon: Tag, count: coupons.length, description: 'Discount codes and their usage.' },
       ],
     },
@@ -124,7 +124,7 @@ export const AdminDashboard: React.FC = () => {
         {activeTab === 'inventory' && <AdminInventoryTab m={m} />}
         {activeTab === 'pickup-drop' && <AdminPickupDropTab m={m} />}
         {activeTab === 'bays' && <AdminBaysTab m={m} />}
-        {activeTab === 'pricing' && <AdminPricingTab m={m} />}
+        {activeTab === 'pricing' && <AdminPricingTab />}
         {activeTab === 'technicians' && <AdminTechniciansTab m={m} />}
         {activeTab === 'invoices' && <AdminInvoicesTab m={m} />}
         {activeTab === 'coupons' && <AdminCouponsTab m={m} />}

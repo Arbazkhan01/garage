@@ -106,6 +106,22 @@ class PricingQuoteIn(CamelModel):
     coupon_code: Optional[str] = None
 
 
+MAX_PRICE = 10_000_000  # ₹1 crore: anything above is a typo
+
+
+class SegmentPricesIn(CamelModel):
+    """Prices for the three car segments, whole rupees."""
+    economy: int = Field(ge=0, le=MAX_PRICE)
+    premium: int = Field(ge=0, le=MAX_PRICE)
+    luxury: int = Field(ge=0, le=MAX_PRICE)
+
+
+class PickupDropPricesIn(CamelModel):
+    """Garage drop-off is always free; only the two pickup options have a price."""
+    pickup_only: int = Field(ge=0, le=100_000)
+    pickup_and_drop: int = Field(ge=0, le=100_000)
+
+
 class CouponValidateIn(CamelModel):
     code: str
     subtotal: float

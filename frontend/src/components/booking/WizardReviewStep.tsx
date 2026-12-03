@@ -1,6 +1,5 @@
 import { motion } from 'motion/react';
 import { CheckCircle2, Tag, FileText, AlertCircle } from 'lucide-react';
-import { COMPREHENSIVE_SERVICES, ADDON_OPTIONS } from '../../data/pricingData';
 import { type BookingWizardModel } from './useBookingWizard';
 import { WizardPriceSummary } from './WizardPriceSummary';
 
@@ -55,7 +54,7 @@ export const WizardReviewStep = ({ m }: { m: BookingWizardModel }) => {
                 Service Package & Slot
               </span>
               <h4 className="font-extrabold text-white text-base">
-                {COMPREHENSIVE_SERVICES.find((s) => s.id === selectedServiceId)?.title}
+                {m.catalog.services.find((s) => s.id === selectedServiceId)?.title}
               </h4>
               <p className="text-xs text-neutral-400">
                 Date: {selectedDate} • Time: {selectedTimeSlot} • {pickupDrop === 'garage_drop' ? 'Workshop Drop' : 'Doorstep Valet'}
@@ -85,7 +84,7 @@ export const WizardReviewStep = ({ m }: { m: BookingWizardModel }) => {
               </div>
               <div className="space-y-1.5">
                 {selectedAddonIds.map((id) => {
-                  const addon = ADDON_OPTIONS.find((a) => a.id === id);
+                  const addon = m.catalog.addons.find((a) => a.id === id);
                   return (
                     <div key={id} className="flex justify-between text-xs text-neutral-300">
                       <span>• {addon?.title}</span>

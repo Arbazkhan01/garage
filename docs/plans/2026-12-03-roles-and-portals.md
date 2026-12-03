@@ -1,6 +1,6 @@
 # Plan: staff accounts, permissions and portal gaps
 
-Date: 2026-12-03 · Status: phases 0–3 done (Alembic, staff & permissions, driver portal, technician bay & performance); 4–6 to do
+Date: 2026-12-03 · Status: phases 0–4 done (Alembic, staff & permissions, driver portal, technician bay & performance, editable pricing); 5–6 to do
 
 This plan closes the 7 gaps found in the roles review:
 
@@ -120,6 +120,8 @@ The backend already prices bookings from the DB (`catalog_services`, `addons`, s
 - The prerendered marketing pages keep the bundled "starting from" prices in the HTML. After hydration they update to live prices in `useEffect`, which stays safe for prerendering.
 - `AdminPricingTab`: a price grid (service × car segment), add-on prices and pickup/drop prices. The existing sandbox stays at the bottom for checking a quote.
 - Note for `CLAUDE.md`: once live, the DB is the source of truth for prices. `pricingData.ts` is only the seed and offline fallback.
+
+Built as: the three `PUT` endpoints above (no migration needed; saving a service's economy price also rewrites its "From ₹…" text). Frontend `CatalogStore` + `useCatalog()` in `services/catalogStore.ts`; the booking wizard, `/services`, area pages and the admin tab use it. Change from the plan: the wizard keeps computing the total locally (same formula as the server, now with live prices) instead of calling `POST /pricing/quote` on every click; the booking itself is still priced by the server. The category pages (`SERVICES_DATA`, e.g. "Engine & Transmission") are marketing ranges, not catalogue items, so they stay static.
 
 ### Payments: UPI verification plus Razorpay (gap 4)
 

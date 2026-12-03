@@ -1,5 +1,5 @@
 import { PriceBreakdown, VehicleCategory, Coupon } from '../types';
-import { COMPREHENSIVE_SERVICES, ADDON_OPTIONS, PICKUP_DROP_PRICES } from '../data/pricingData';
+import { CatalogStore } from './catalogStore';
 import { VEHICLE_DATABASE } from '../data/vehicleData';
 import { DataStore } from './dataStore';
 import { INITIAL_COUPONS } from '../data/pricingData';
@@ -70,14 +70,15 @@ export class PricingService {
     const { category, multiplier } = this.getVehicleSpecs(brandName, modelName, variantName);
 
     // Find service
-    const service = COMPREHENSIVE_SERVICES.find((s) => s.id === serviceId) || COMPREHENSIVE_SERVICES[0];
+    // Live prices when loaded (CatalogStore), bundled ones otherwise; the server prices the booking itself.
+    const service = CatalogStore.service(serviceId) || CatalogStore.services[0];
 
     // Get category base rate
-    let baseRaw = service.basePriceEconomy;
+    let baseRaw = service.basePriceEconomy ?? 0;
     if (category === 'premium') {
-      baseRaw = service.basePricePremium;
+      baseRaw = service.basePricePremium ?? 0;
     } else if (category === 'luxury') {
-      baseRaw = service.basePriceLuxury;
+      baseRaw = service.basePriceLuxury ?? 0;
     }
 
     // Apply trim multiplier and round to clean 50s
@@ -92,7 +93,7 @@ export class PricingService {
     let addonsTotal = 0;
     if (addonIds.length > 0) {
       addonIds.forEach((id) => {
-        const addon = ADDON_OPTIONS.find((a) => a.id === id);
+        const addon = CatalogStore.addon(id);
         if (addon) {
           if (category === 'luxury') {
             addonsTotal += addon.priceLuxury;
@@ -106,7 +107,7 @@ export class PricingService {
     }
 
     // Pickup & drop fee
-    const pickupDropFee = PICKUP_DROP_PRICES[pickupDrop] || 0;
+    const pickupDropFee = CatalogStore.pickupDropPrices[pickupDrop] || 0;
 
     // Subtotal
     const subtotal = serviceBasePrice + partsEstimate + labourCharges + addonsTotal + pickupDropFee;
@@ -164,13 +165,13 @@ export class PricingService {
     isEstimate: boolean;
     note?: string;
   } {
-    const service = COMPREHENSIVE_SERVICES.find((s) => s.id === serviceId);
+    const service = CatalogStore.service(serviceId);
     if (!service) return { display: 'Contact for Quote', isEstimate: true };
 
     const { category } = this.getVehicleSpecs(brandName, modelName);
-    let price = service.basePriceEconomy;
-    if (category === 'premium') price = service.basePricePremium;
-    if (category === 'luxury') price = service.basePriceLuxury;
+    let price = service.basePriceEconomy ?? 0;
+    if (category === 'premium') price = service.basePricePremium ?? 0;
+    if (category === 'luxury') price = service.basePriceLuxury ?? 0;
 
     if (service.isInspectionDependent) {
       return {

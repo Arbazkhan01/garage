@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Clock, CheckCircle2, ChevronRight, Search, Car } from 'lucide-react';
-import { COMPREHENSIVE_SERVICES } from '../data/pricingData';
+import { useCatalog } from '../services/catalogStore';
 import { VEHICLE_DATABASE } from '../data/vehicleData';
 import { PricingService } from '../services/pricingService';
 import { SERVICES_DATA } from '../data/automotiveData';
@@ -17,15 +17,18 @@ export const ServicesPage: React.FC = () => {
   const [selectedBrand, setSelectedBrand] = useState('BMW');
   const [selectedModel, setSelectedModel] = useState('3 Series');
 
+  // Bundled prices in the prerendered HTML, live ones after hydration.
+  const catalog = useCatalog();
+
   const filteredServices = useMemo(() => {
-    return COMPREHENSIVE_SERVICES.filter((s) => {
+    return catalog.services.filter((s) => {
       const matchesCategory = selectedCategory === 'all' || s.category === selectedCategory;
       const matchesSearch =
         s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         s.shortDesc.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, catalog]);
 
   const selectCls =
     'bg-transparent border border-white/15 rounded-full px-4 py-2 text-sm text-white focus:outline-none focus:border-white/40';

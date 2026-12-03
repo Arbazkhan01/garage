@@ -1,6 +1,5 @@
 import { motion } from 'motion/react';
 import { PlusCircle } from 'lucide-react';
-import { ADDON_OPTIONS } from '../../data/pricingData';
 import { clickableProps } from '../a11y';
 import { type BookingWizardModel } from './useBookingWizard';
 
@@ -25,7 +24,7 @@ export const WizardAddonsStep = ({ m }: { m: BookingWizardModel }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-h-[450px] overflow-y-auto pr-1">
-        {ADDON_OPTIONS.map((addon) => {
+        {m.catalog.addons.map((addon) => {
           const isChecked = selectedAddonIds.includes(addon.id);
           const price =
             currentModelObj.category === 'luxury'

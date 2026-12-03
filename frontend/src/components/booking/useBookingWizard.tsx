@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { VehicleBrand, FuelType } from '../../types';
 import { VEHICLE_DATABASE } from '../../data/vehicleData';
-import { COMPREHENSIVE_SERVICES } from '../../data/pricingData';
+import { useCatalog } from '../../services/catalogStore';
 import { PricingService } from '../../services/pricingService';
 import { BookingService } from '../../services/bookingService';
 import { AuthService } from '../../services/authService';
@@ -166,6 +166,9 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
     );
   };
 
+  // Live prices from the backend (bundled ones until they load); recompute when they arrive.
+  const catalog = useCatalog();
+
   // Live Price Calculation
   const priceBreakdown = useMemo(() => {
     return PricingService.calculatePricing({
@@ -177,7 +180,7 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
       pickupDrop,
       couponCode: appliedCoupon
     });
-  }, [selectedBrand, selectedModel, selectedVariant, selectedServiceId, selectedAddonIds, pickupDrop, appliedCoupon]);
+  }, [selectedBrand, selectedModel, selectedVariant, selectedServiceId, selectedAddonIds, pickupDrop, appliedCoupon, catalog]);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -269,12 +272,13 @@ END:VCALENDAR`;
   };
 
   const filteredServices = useMemo(() => {
-    if (serviceCategoryFilter === 'all') return COMPREHENSIVE_SERVICES;
-    return COMPREHENSIVE_SERVICES.filter((s) => s.category === serviceCategoryFilter);
+    if (serviceCategoryFilter === 'all') return catalog.services;
+    return catalog.services.filter((s) => s.category === serviceCategoryFilter);
   }, [serviceCategoryFilter]);
 
 
   return {
+    catalog,
     navigate,
     currentUser,
     step,
