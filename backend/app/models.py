@@ -192,6 +192,8 @@ class Technician(Base):
     phone: Mapped[str] = mapped_column(String(32), default="")
     avatar: Mapped[str] = mapped_column(String(500), default="")
     status: Mapped[str] = mapped_column(String(20), default="available")  # available|busy|off_duty
+    shift_start: Mapped[str] = mapped_column(String(5), default="09:00", server_default="09:00")  # HH:MM, IST
+    shift_end: Mapped[str] = mapped_column(String(5), default="18:30", server_default="18:30")
 
 
 class ServiceBay(Base):
@@ -310,6 +312,8 @@ class JobCard(Base):
     job_status: Mapped[str] = mapped_column(String(32), default="VEHICLE_RECEIVED", index=True)
     notes: Mapped[list] = mapped_column(JSON, default=list)
     photos: Mapped[list] = mapped_column(JSON, default=list)
+    # When the technician's work ended (QC passed / marked complete); drives the performance stats.
+    work_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 

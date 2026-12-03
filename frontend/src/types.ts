@@ -260,6 +260,55 @@ export interface Technician {
   phone: string;
   avatar: string;
   status: 'available' | 'busy' | 'off_duty';
+  /** Shift times, "HH:MM" (garage local time). Always set by the API; the bundled seed data leaves them to the DB defaults. */
+  shiftStart?: string;
+  shiftEnd?: string;
+}
+
+/** Performance numbers computed by the backend from job cards and quality checks. */
+export interface TechnicianPerformance {
+  technicianId?: string;
+  thisWeek: number;
+  thisMonth: number;
+  allTime: number;
+  /** Average hours from check-in to work finished. */
+  avgHours: number | null;
+  qcChecks: number;
+  /** Percent of quality checks passed, null when there are none yet. */
+  qcPassRate: number | null;
+  reworks: number;
+  rating: number;
+}
+
+export interface TechnicianCurrentJob {
+  jobCardId: string;
+  jobCardNumber: string;
+  bookingId: string;
+  vehicle: string;
+  regNumber: string;
+  status: string;
+  bay: string;
+  bayType: string | null;
+  checkedInAt: string | null;
+}
+
+export interface TechnicianRecentJob {
+  jobCardId: string;
+  jobCardNumber: string;
+  vehicle: string;
+  service: string;
+  finishedAt: string | null;
+  hours: number | null;
+  qc: 'PASS' | 'FAIL' | null;
+  reworks: number;
+}
+
+export interface TechnicianSummary {
+  technician: Pick<Technician, 'id' | 'name' | 'role' | 'specialization' | 'status' | 'rating'>;
+  shift: { start: string; end: string };
+  current: TechnicianCurrentJob[];
+  performance: TechnicianPerformance;
+  recent: TechnicianRecentJob[];
 }
 
 export interface ServiceBay {

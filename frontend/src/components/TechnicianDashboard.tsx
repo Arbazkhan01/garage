@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wrench, Package, ClipboardCheck, Gauge, Activity } from 'lucide-react';
+import { Wrench, Package, ClipboardCheck, Gauge, Activity, TrendingUp } from 'lucide-react';
 import { AuthService } from '../services/authService';
 import { PortalShell } from './portal/PortalShell';
 import type { PortalNavGroup } from './portal/PortalShell';
@@ -9,14 +9,21 @@ import { TechnicianJobDetailTab } from './technician/TechnicianJobDetailTab';
 import { TechnicianInspectionTab } from './technician/TechnicianInspectionTab';
 import { TechnicianPartsTab } from './technician/TechnicianPartsTab';
 import { TechnicianBayTab } from './technician/TechnicianBayTab';
+import { TechnicianPerformanceTab } from './technician/TechnicianPerformanceTab';
+import { useTechnicianSummary } from './technician/useTechnicianSummary';
 import { TechnicianRequestApprovalModal } from './technician/TechnicianRequestApprovalModal';
 
-type TechTab = 'jobs' | 'job-detail' | 'inspection' | 'parts' | 'bay';
+type TechTab = 'jobs' | 'job-detail' | 'inspection' | 'parts' | 'bay' | 'performance';
 
 export const TechnicianDashboard: React.FC = () => {
   const m = useTechnicianDashboard();
   const { navigate, techUser, activeTab, setActiveTab, jobCards, selectedJob, showAddWorkModal } = m;
   const openJobs = jobCards.filter((j) => j.jobStatus !== 'COMPLETED').length;
+  const summary = useTechnicianSummary(activeTab === 'bay' || activeTab === 'performance');
+  const openJob = (id: string) => {
+    const job = jobCards.find((j) => j.id === id);
+    if (job) m.handleSelectJob(job);
+  };
 
   const groups: PortalNavGroup[] = [
     {
@@ -39,6 +46,7 @@ export const TechnicianDashboard: React.FC = () => {
       items: [
         { id: 'parts', label: 'Parts catalogue', icon: Package, description: 'Look up parts and stock before you request them.' },
         { id: 'bay', label: 'Bay status', icon: Gauge, description: 'Your bay and shift at a glance.' },
+        { id: 'performance', label: 'My performance', icon: TrendingUp, description: 'Jobs finished, time per job and quality checks.' },
       ],
     },
   ];
@@ -79,7 +87,8 @@ export const TechnicianDashboard: React.FC = () => {
         ))}
       {activeTab === 'inspection' && <TechnicianInspectionTab m={m} />}
       {activeTab === 'parts' && <TechnicianPartsTab m={m} />}
-      {activeTab === 'bay' && <TechnicianBayTab />}
+      {activeTab === 'bay' && <TechnicianBayTab s={summary} onOpenJob={openJob} />}
+      {activeTab === 'performance' && <TechnicianPerformanceTab s={summary} />}
 
       {showAddWorkModal && selectedJob && <TechnicianRequestApprovalModal m={m} />}
     </PortalShell>

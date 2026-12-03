@@ -1,6 +1,6 @@
 # Plan: staff accounts, permissions and portal gaps
 
-Date: 2026-12-03 · Status: phases 0–2 done (Alembic, staff & permissions, driver portal); 3–6 to do
+Date: 2026-12-03 · Status: phases 0–3 done (Alembic, staff & permissions, driver portal, technician bay & performance); 4–6 to do
 
 This plan closes the 7 gaps found in the roles review:
 
@@ -108,6 +108,8 @@ Frontend: a new admin tab **"Staff & access"** (owner only), with the staff list
   - **Shift**: start and end, plus time elapsed today
   - **Performance**: jobs completed this week, month and all time; average check-in-to-completion time; QC pass rate (from `quality_checks`); rating
 - `TechnicianBayTab` shows this data instead of fixed values. A new **"My performance"** tab shows the stats and recent completed jobs. The admin Technicians tab shows the same stats per technician.
+
+Built as: migration `0004_technician_stats` (`technicians.shift_start`/`shift_end`, default 09:00–18:30, plus `job_cards.work_completed_at`, set the first time a job reaches READY_FOR_DELIVERY and backfilled from `updated_at` for finished jobs). Endpoints in `routers/technician.py`: `GET /api/technician/me/summary` (technician only), `GET /api/technicians/performance` and `GET /api/technicians/{id}/summary` (any `VIEW_WORKSHOP` key). Shifts are edited through `PATCH /api/technicians/{id}` (`workshop.manage`). "All time" is `max(completed_jobs, finished job cards)`, so history from before the system still counts. "This week" starts Monday, IST.
 
 ### Editable pricing (gap 2)
 

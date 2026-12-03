@@ -29,6 +29,9 @@ def update_technician(tech_id: str, body: TechnicianUpdateIn, admin: User = Depe
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Technician not found")
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(tech, field, value)
+    if tech.shift_start >= tech.shift_end:  # "HH:MM" strings compare in time order
+        db.rollback()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Shift must end after it starts")
     db.commit()
     return serialize(tech)
 

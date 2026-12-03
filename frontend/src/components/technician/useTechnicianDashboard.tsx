@@ -17,7 +17,7 @@ export function useTechnicianDashboard() {
   const { jobId } = useParams<{ jobId?: string }>();
   const techUser = AuthService.getCurrentUser();
 
-  const [activeTab, setActiveTab] = useState<'jobs' | 'job-detail' | 'inspection' | 'parts' | 'bay'>('jobs');
+  const [activeTab, setActiveTab] = useState<'jobs' | 'job-detail' | 'inspection' | 'parts' | 'bay' | 'performance'>('jobs');
   const [jobCards, setJobCards] = useState<JobCard[]>([]);
   const [selectedJob, setSelectedJob] = useState<JobCard | null>(null);
   const [inventory, setInventory] = useState<InventoryPart[]>([]);

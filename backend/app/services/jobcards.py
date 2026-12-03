@@ -103,6 +103,12 @@ def _refresh_technician_load(db: Session, technician_id: str) -> None:
         tech.status = "busy" if tech.active_jobs else "available"
 
 
+def _mark_work_done(jc: JobCard) -> None:
+    """Record when the technician's work ended (first time only; delivery later doesn't move it)."""
+    if jc.work_completed_at is None:
+        jc.work_completed_at = utcnow()
+
+
 # ------------------------------------------------------------------ workflow
 def create_from_booking(db: Session, booking: Booking, technician_id: str, technician_name: str, bay_number: str) -> JobCard:
     existing = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
@@ -171,6 +177,8 @@ def update_status(db: Session, jc: JobCard, status: str, note: str | None = None
     previous = jc.job_status
     norm = normalize_status(status)
     jc.job_status = norm
+    if norm == "READY_FOR_DELIVERY":
+        _mark_work_done(jc)
     if note:
         _add_note(jc, note)
     sync_booking(db, jc.booking_id, norm)
@@ -182,6 +190,7 @@ def update_status(db: Session, jc: JobCard, status: str, note: str | None = None
 
 def complete_job(db: Session, jc: JobCard, notes: str | None) -> JobCard:
     jc.job_status = "READY_FOR_DELIVERY"
+    _mark_work_done(jc)
     _add_note(jc, notes or "Technician completed work. Ready for customer handover.")
     release_bay(db, jc.service_bay)
     inv = invoices.find_for_booking(db, jc.booking_id) or invoices.create_from_job_card(db, jc)
@@ -303,6 +312,7 @@ def submit_quality_check(db: Session, jc: JobCard, inspector: str, items: dict[s
     invoice: Invoice | None = None
     if passed:
         jc.job_status = "READY_FOR_DELIVERY"
+        _mark_work_done(jc)
         _add_note(jc, f"Quality Audit PASSED by {inspector}. Vehicle certified ready for delivery.")
         invoice = invoices.create_from_job_card(db, jc)
         jc.invoice_id = invoice.id
@@ -344,6 +354,7 @@ def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: s
 
     jc.job_status = "COMPLETED"
     jc.payment_status = "PAID"
+    _mark_work_done(jc)
     _add_note(jc, "Vehicle delivered to customer. All warranties activated.")
 
     for p in jc.parts_required:

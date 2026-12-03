@@ -353,6 +353,8 @@ class TechnicianUpdateIn(CamelModel):
     status: Optional[Literal["available", "busy", "off_duty"]] = None
     phone: Optional[str] = None
     specialization: Optional[str] = None
+    shift_start: Optional[str] = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    shift_end: Optional[str] = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
 class BayUpdateIn(CamelModel):
