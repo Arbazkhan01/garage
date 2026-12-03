@@ -64,7 +64,7 @@ cd backend
 python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env          # set DATABASE_URL
-python -m scripts.seed        # create tables + demo data
+python -m scripts.seed        # alembic upgrade head + demo data (only on an empty DB)
 uvicorn app.main:app --reload --port 8000    # http://localhost:8000/docs
 ```
 
@@ -75,10 +75,17 @@ Password for all: `password123`
 | Role | Email | Portal |
 |---|---|---|
 | Customer | vikram@torqx.com | `/dashboard` |
-| Admin | admin@torqx.com | `/admin` |
+| Owner (admin) | admin@torqx.com | `/admin` (everything, incl. Staff & access) |
+| Staff: manager | priya@torqx.com | `/admin` (workshop, stock, invoices; no pricing/coupons/audit) |
+| Staff: front desk | neha@torqx.com | `/admin` (bookings, pickups, enquiries, invoices read-only) |
+| Staff: accountant | amit@torqx.com | `/admin` (invoices, payments, reports) |
 | Technician | rahul@torqx.com | `/technician` |
+| Driver | ramesh@torqx.com | `/driver` |
 
-In dev mode a floating **role switcher** lets you jump between roles and reset the demo data.
+These exist only in a freshly seeded database (`python -m scripts.seed` on an empty DB). On a real database the owner
+creates accounts in **Admin → Staff & access**; new accounts must set their own password on first login.
+
+In dev mode a floating **role switcher** signs you in as one of these demo accounts.
 
 ## Docs
 

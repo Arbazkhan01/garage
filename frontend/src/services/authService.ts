@@ -11,7 +11,8 @@ const DEMO_LOGINS: Partial<Record<UserRole, string>> = {
   customer: 'vikram@torqx.com',
   admin: 'admin@torqx.com',
   technician: 'rahul@torqx.com',
-  driver: 'ramesh@torqx.com'
+  driver: 'ramesh@torqx.com',
+  staff: 'priya@torqx.com' // manager preset; neha@ (front desk) and amit@ (accountant) also exist
 };
 const DEMO_PASSWORD = 'password123';
 

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import models as m  # noqa: E402
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.migrations import current_revision, upgrade_to_head  # noqa: E402
+from app.permissions import PRESETS  # noqa: E402
 from app.security import hash_password  # noqa: E402
 from app.utils import parse_dt, to_camel  # noqa: E402
 
@@ -45,6 +46,19 @@ DEMO_LOGINS = {
     "user-driver1": {
         "id": "user-driver1", "name": "Ramesh Sawant", "email": "ramesh@torqx.com", "phone": "+91 98877 66554",
         "role": "driver", "address": "Pickup & Drop desk, TORQX Autocare, Pune", "memberSince": "March 2023",
+    },
+    # One office (staff) account per permission preset, so each limited admin view can be tried.
+    **{
+        f"user-staff-{preset}": {
+            "id": f"user-staff-{preset}", "name": name, "email": email, "phone": phone, "role": "staff",
+            "permissions": next(p["permissions"] for p in PRESETS if p["id"] == preset),
+            "address": "Front office, TORQX Autocare, Pune", "memberSince": "2024",
+        }
+        for preset, name, email, phone in (
+            ("manager", "Priya Kulkarni", "priya@torqx.com", "+91 98220 33001"),
+            ("front_desk", "Neha Joshi", "neha@torqx.com", "+91 98220 33002"),
+            ("accountant", "Amit Deshpande", "amit@torqx.com", "+91 98220 33003"),
+        )
     },
 }
 TECHNICIAN_USER_LINKS = {"tech-1": "user-tech1"}
@@ -180,7 +194,8 @@ def main() -> None:
 
     for name, n in counts.items():
         print(f"  {name:<22}{n}")
-    print(f"\nDone. Demo logins (password '{DEMO_PASSWORD}'): vikram@torqx.com, admin@torqx.com, rahul@torqx.com, ramesh@torqx.com (driver)")
+    print(f"\nDone. Demo logins (password '{DEMO_PASSWORD}'): vikram@torqx.com, admin@torqx.com, rahul@torqx.com, ramesh@torqx.com (driver), "
+          "priya@ (manager), neha@ (front desk), amit@ (accountant)")
 
 
 if __name__ == "__main__":

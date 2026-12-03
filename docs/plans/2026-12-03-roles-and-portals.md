@@ -1,6 +1,6 @@
 # Plan: staff accounts, permissions and portal gaps
 
-Date: 2026-12-03 · Status: phases 0–5 done (Alembic, staff & permissions, driver portal, technician bay & performance, editable pricing, payments); 6 to do
+Date: 2026-12-03 · Status: all phases done (0 Alembic, 1 staff & permissions, 2 driver portal, 3 technician bay & performance, 4 editable pricing, 5 payments, 6 docs & demo accounts)
 
 This plan closes the 7 gaps found in the roles review:
 

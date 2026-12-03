@@ -250,3 +250,14 @@ def test_technician_moved_to_office_goes_off_duty(client, admin):
     tech = [t for t in client.get("/api/technicians", headers=admin).json() if t["name"] == "Switch Tech"][0]
     assert tech["status"] == "off_duty"
     assert client.get("/api/bookings", headers=headers).status_code == 200  # same session, new role
+
+
+def test_seeded_demo_staff_match_the_presets(client):
+    """Fresh seeds include one office account per preset so every portal view can be tried out."""
+    from app.permissions import PRESETS
+
+    presets = {p["id"]: set(p["permissions"]) for p in PRESETS}
+    for email, preset in (("priya@torqx.com", "manager"), ("neha@torqx.com", "front_desk"), ("amit@torqx.com", "accountant")):
+        me = client.get("/api/auth/me", headers=login(client, email)).json()
+        assert me["role"] == "staff" and not me["mustChangePassword"], email
+        assert set(me["grantedPermissions"]) == presets[preset], email

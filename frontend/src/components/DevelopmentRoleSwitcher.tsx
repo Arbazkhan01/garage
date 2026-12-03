@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, User, Wrench, Truck, RefreshCw, X, ChevronUp, ChevronDown } from 'lucide-react';
+import { Shield, User, Wrench, Truck, Briefcase, RefreshCw, X, ChevronUp, ChevronDown } from 'lucide-react';
 import { AuthService } from '../services/authService';
 import { homePath } from '../services/permissions';
 import { UserProfile, UserRole } from '../types';
@@ -77,7 +77,7 @@ export const DevelopmentRoleSwitcher: React.FC = () => {
         {currentUser?.role || 'none'})
       </p>
 
-      <div className="grid grid-cols-4 gap-1 mb-2">
+      <div className="grid grid-cols-5 gap-1 mb-2">
         <button
           onClick={() => handleRoleSelect('customer')}
           className={`py-1.5 px-2 rounded text-[10px] font-tech font-bold uppercase transition-all flex flex-col items-center gap-1 ${
@@ -121,6 +121,18 @@ export const DevelopmentRoleSwitcher: React.FC = () => {
         >
           <Truck className="w-3.5 h-3.5" />
           Driver
+        </button>
+        <button
+          onClick={() => handleRoleSelect('staff')}
+          title="Manager preset (priya@torqx.com)"
+          className={`py-1.5 px-2 rounded text-[10px] font-tech font-bold uppercase transition-all flex flex-col items-center gap-1 ${
+            currentUser?.role === 'staff'
+              ? 'bg-emerald-400 text-black shadow-md'
+              : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
+          }`}
+        >
+          <Briefcase className="w-3.5 h-3.5" />
+          Staff
         </button>
       </div>
 
