@@ -1,12 +1,10 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Booking, ServiceStatus, InspectionReport, Quotation, Technician, Invoice, ServiceLifecycleStatus } from '../../types';
 import { BookingService } from '../../services/bookingService';
 import { AuthService } from '../../services/authService';
 import { reportError } from '../../services/apiClient';
-import { BRAND_INFO } from '../../data/automotiveData';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceStateMachine';
-import { InvoiceService } from '../../services/invoiceService';
 import { JobCardService } from '../../services/jobCardService';
 import { useDialogA11y } from '../a11y';
 
@@ -31,19 +29,8 @@ export function useServiceTracker() {
   // Quotation approval state
   const [quoteSuccessMsg, setQuoteSuccessMsg] = useState<string | null>(null);
 
-  // Mock Payment Modal State
+  // Payment modal (the paying itself lives in PayInvoicePanel)
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'Net Banking' | 'Cash at Counter'>('UPI');
-  const [paymentMode, setPaymentMode] = useState<'full' | 'partial'>('full');
-  const [customPayAmount, setCustomPayAmount] = useState<number>(0);
-  const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8842');
-  const [cardExpiry, setCardExpiry] = useState('08/29');
-  const [cardCvv, setCardCvv] = useState('742');
-  const [selectedBank, setSelectedBank] = useState('HDFC Bank');
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
-  const [paymentTxnId, setPaymentTxnId] = useState<string>('');
-  const [upiCopied, setUpiCopied] = useState(false);
 
   // Request change modal
   const [showChangeModal, setShowChangeModal] = useState(false);
@@ -63,9 +50,6 @@ export function useServiceTracker() {
       setQuotation(t.quotation ?? undefined);
       setTechnician(t.technician ?? undefined);
       setInvoice(t.invoice ?? null);
-      if (t.invoice) {
-        setCustomPayAmount(t.invoice.remainingAmount ?? t.invoice.total);
-      }
     } catch {
       setBooking(null);
     } finally {
@@ -154,40 +138,10 @@ export function useServiceTracker() {
     }
   };
 
-  // Payment (simulated by the server; no real gateway). The ref stops a double click from sending two
-  // payments before the button re-renders as disabled; the server also locks the invoice while paying.
-  const payingRef = useRef(false);
-  const handleExecutePayment = async () => {
-    if (!invoice || !booking || payingRef.current || paymentSuccess) return;
-    payingRef.current = true;
-    setIsProcessingPayment(true);
-
-    const amountToPay = paymentMode === 'full' ? (invoice.remainingAmount ?? invoice.total) : customPayAmount;
-    const generatedTxn = `TXN-TORQX-${Date.now().toString().slice(-6)}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    try {
-      const result = await InvoiceService.payInvoice(invoice.id, paymentMethod, amountToPay, generatedTxn);
-      if (result.success) {
-        setPaymentTxnId(generatedTxn);
-        setPaymentSuccess(true);
-        await loadData();
-        setTimeout(() => {
-          setPaymentSuccess(false);
-          setShowPaymentModal(false);
-        }, 3000);
-      }
-    } catch (err) {
-      reportError(err);
-    } finally {
-      payingRef.current = false;
-      setIsProcessingPayment(false);
-    }
-  };
-
-  const copyUpiId = () => {
-    navigator.clipboard?.writeText(BRAND_INFO.upiId);
-    setUpiCopied(true);
-    setTimeout(() => setUpiCopied(false), 2000);
+  // Razorpay confirmed the payment: show the paid invoice.
+  const handleInvoicePaid = async () => {
+    await loadData();
+    setShowPaymentModal(false);
   };
 
   const invoicePaid = invoice?.paymentStatus === 'paid';
@@ -218,28 +172,6 @@ export function useServiceTracker() {
     setQuoteSuccessMsg,
     showPaymentModal,
     setShowPaymentModal,
-    paymentMethod,
-    setPaymentMethod,
-    paymentMode,
-    setPaymentMode,
-    customPayAmount,
-    setCustomPayAmount,
-    cardNumber,
-    setCardNumber,
-    cardExpiry,
-    setCardExpiry,
-    cardCvv,
-    setCardCvv,
-    selectedBank,
-    setSelectedBank,
-    isProcessingPayment,
-    setIsProcessingPayment,
-    paymentSuccess,
-    setPaymentSuccess,
-    paymentTxnId,
-    setPaymentTxnId,
-    upiCopied,
-    setUpiCopied,
     showChangeModal,
     setShowChangeModal,
     paymentDialogRef,
@@ -257,8 +189,7 @@ export function useServiceTracker() {
     handleSetStatus,
     handleApproveQuotation,
     handleSubmitScopeRevision,
-    handleExecutePayment,
-    copyUpiId,
+    handleInvoicePaid,
     invoicePaid,
     remainingBalance,
   };

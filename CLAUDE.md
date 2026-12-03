@@ -72,6 +72,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | Marketing photos | Originals in `frontend/images-src/`, run `npm run images`; use `responsiveImage()` from `frontend/src/config/images.ts` in `<img>` |
 | Roles, permission keys, presets | `backend/app/permissions.py` (mirror the keys in `Permission` in `frontend/src/types.ts` and `frontend/src/services/permissions.ts`) |
 | API rate limits | `backend/app/ratelimit.py` + `dependencies=[Depends(rate_limit(...))]` on routes |
+| Payments (UPI claim + staff verify, Razorpay) | `backend/app/services/invoices.py` (`_settle` is the only place an invoice gets paid), `routers/payments.py`, `services/razorpay.py`; frontend `services/paymentService.ts`, `components/payment/PayInvoicePanel.tsx`, admin `AdminPaymentQueue.tsx`. Razorpay is on only when the `RAZORPAY_*` keys are set (`backend/.env.example`) |
 
 ## Conventions
 

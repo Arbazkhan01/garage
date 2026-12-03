@@ -247,18 +247,21 @@ def test_invoice_cannot_be_paid_twice(client, admin, customer):
     assert client.post(f"/api/invoices/from-booking/{booking['id']}", headers=admin).json()["id"] == inv["id"]
     total = inv["total"]
 
-    # partial payment, then the same request again (retry / double click) -> charged once
+    # customers can't mark their own invoice paid (they claim a UPI payment or use Razorpay; see test_payments.py)
+    assert client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI"}, headers=customer).status_code == 403
+
+    # staff record a partial counter payment, then the same request again (retry / double click) -> charged once
     pay = {"method": "UPI", "amount": 1000, "transactionId": "TXN-TEST-1"}
-    first = client.post(f"/api/invoices/{inv['id']}/pay", json=pay, headers=customer).json()["invoice"]
-    again = client.post(f"/api/invoices/{inv['id']}/pay", json=pay, headers=customer).json()["invoice"]
+    first = client.post(f"/api/invoices/{inv['id']}/pay", json=pay, headers=admin).json()["invoice"]
+    again = client.post(f"/api/invoices/{inv['id']}/pay", json=pay, headers=admin).json()["invoice"]
     assert first["paidAmount"] == again["paidAmount"] == 1000
     assert again["paymentStatus"] == "partially_paid" and again["remainingAmount"] == total - 1000
 
     # paying more than what is left only takes what is left
-    done = client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI", "amount": total * 5}, headers=customer).json()["invoice"]
+    done = client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI", "amount": total * 5}, headers=admin).json()["invoice"]
     assert done["paidAmount"] == total and done["remainingAmount"] == 0 and done["paymentStatus"] == "paid"
 
     # a paid invoice can't be paid again
-    assert client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI"}, headers=customer).status_code == 409
+    assert client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI"}, headers=admin).status_code == 409
     payments = client.get(f"/api/invoices/{inv['id']}/payments", headers=customer).json()
     assert len(payments) == 2 and sum(p["amount"] for p in payments) == total

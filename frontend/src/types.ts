@@ -265,6 +265,39 @@ export interface Technician {
   shiftEnd?: string;
 }
 
+export type PaymentStatus = 'pending' | 'success' | 'rejected' | 'failed';
+
+/** One payment attempt on an invoice (GET /api/invoices/{id}/payments, GET /api/payments). */
+export interface PaymentRecord {
+  id: string;
+  invoiceId: string;
+  amount: number;
+  method: string;
+  transactionId: string;
+  status: PaymentStatus;
+  createdAt: string;
+  /** upi = customer's UPI claim (staff verify it), razorpay = online checkout, counter = recorded by staff */
+  gateway?: 'upi' | 'razorpay' | 'counter';
+  utr?: string;
+  payerName?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
+  note?: string;
+  /** Only in the staff queue (GET /api/payments). */
+  invoiceNumber?: string;
+  customerName?: string;
+  customerPhone?: string;
+  bookingId?: string;
+  invoiceTotal?: number;
+}
+
+/** GET /api/payments/config: which ways to pay are switched on. */
+export interface PaymentConfig {
+  upi: boolean;
+  razorpay: boolean;
+  razorpayKeyId?: string;
+}
+
 /** Performance numbers computed by the backend from job cards and quality checks. */
 export interface TechnicianPerformance {
   technicianId?: string;

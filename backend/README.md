@@ -102,7 +102,10 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 | Public tracker | `GET /api/bookings/{id}/tracking`: owner/admin/assigned technician get full details; anyone else gets progress only (masked reg, no name/prices/inspection/quote, `restricted: true`) | public |
 | Workflow | `POST /api/bookings/{id}/check-in, assign, cancel` · `PATCH .../status` · `PUT/GET .../inspection` · `PUT/GET .../quotation` · `POST .../quotation/respond` | admin / technician / owner |
 | Job cards | `GET /api/job-cards` · `POST /api/job-cards/{id}/status, complete, parts, labour, additional-work, diagnosis, photos, quality-check, deliver, cancel` | technician (assigned) / admin |
-| Invoices | `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/pay` | owner / admin |
+| Invoices | `GET /api/invoices`, `GET /api/invoices/{id}`, `GET /api/invoices/{id}/payments` · `POST /api/invoices/{id}/pay` (counter payment) | owner / `invoices.view`; pay: `invoices.manage` |
+| Payments | `POST /api/invoices/{id}/upi-claim`, `POST /api/invoices/{id}/razorpay/order`, `POST /api/payments/razorpay/verify` · `GET /api/payments`, `POST /api/payments/{id}/verify, reject` · `GET /api/payments/config` · `POST /api/webhooks/razorpay` | owner (pay) / `invoices.view` (list) / `invoices.manage` (verify) / public (config, signed webhook) |
+| Staff, permissions, driver, technician | `/api/admin/staff`, `/api/admin/permissions` · `/api/driver/tasks` · `/api/technician/me/summary`, `/api/technicians/performance` | owner / driver / technician / workshop staff |
+| Price editing | `PUT /api/catalog/services/{id}/prices`, `PUT /api/catalog/addons/{id}/prices`, `PUT /api/catalog/pickup-drop-prices` | `pricing.manage` |
 | Inventory | `/api/inventory/parts`, `/api/inventory/part-requests` (+ `approve`, `reject`) | staff / admin |
 | Workshop | `/api/technicians`, `/api/bays`, `/api/pickup-drop` | staff / admin |
 | Notifications & audit | `/api/notifications`, `GET /api/audit-logs`, `GET /api/admin/users` | user / admin |
@@ -126,7 +129,17 @@ message is accepted but dropped.
   simultaneous requests can't take the last bay.
 - **Roles**: registration always creates a `customer`. A technician only sees and changes job cards assigned to them
   (their user is linked to a `technicians` row via `technicians.user_id`).
-- **Payments are simulated**: no gateway is called. `Cash at Counter` can only be recorded by an admin.
+- **Payments are real, never simulated.** A customer can't mark their own invoice paid. They either
+  - pay by **UPI** (QR / `upi://` link to `upiId` from `site.config.ts`) and send the 12-digit UTR
+    (`POST /api/invoices/{id}/upi-claim`). That creates a `pending` payment; the invoice changes only when staff with
+    `invoices.manage` check the bank statement and `verify` it (or `reject` it with a reason the customer sees).
+    One pending claim per invoice; a UTR that is pending or verified can't be used again.
+  - or pay with **Razorpay** when `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` are set (otherwise the option is hidden and
+    the endpoints answer 409). The server creates the order for the remaining balance; the invoice is settled only after
+    the HMAC signature check (`/api/payments/razorpay/verify`) or a signed `payment.captured` webhook
+    (`/api/webhooks/razorpay`, needs `RAZORPAY_WEBHOOK_SECRET`). Both are idempotent.
+  Staff record cash/card/UPI taken at the counter with `POST /api/invoices/{id}/pay`. Delivering a car with a balance
+  records it as "Collected at handover".
 - **Password reset**: no email/SMS provider yet. With `DEBUG=true` the reset token is returned in the response;
   with `DEBUG=false` it is not, so wire up delivery before going live.
 
@@ -170,7 +183,8 @@ looks like the proxy's IP and shares one limit. `RATE_LIMIT_ENABLED=false` turns
 
 ## Known gaps
 
-- No email/SMS/WhatsApp, no real payment gateway. Rate limits are in-memory (per process).
-- Technician/admin accounts can only be created via seed or SQL; there is no admin "create staff user" endpoint yet.
+- No email/SMS/WhatsApp. Rate limits are in-memory (per process).
+- Razorpay refunds are not automated: a payment that arrives for an already-paid invoice is recorded with a note and
+  staff are notified to refund it from the Razorpay dashboard.
 - Not yet run against a live MySQL server in this repo's setup: the schema compiles for MySQL and the suite passes on
   SQLite. Run `python -m scripts.seed` + `pytest` against your MySQL to confirm in your environment.

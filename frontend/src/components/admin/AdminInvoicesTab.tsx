@@ -1,10 +1,17 @@
+import { useState } from 'react';
+import { Invoice } from '../../types';
+import { balanceDue } from '../../services/paymentService';
+import { AdminPaymentQueue } from './AdminPaymentQueue';
+import { AdminRecordPaymentModal } from './AdminRecordPaymentModal';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { navigate, invoices } = m;
+  const { navigate, invoices, allowed } = m;
+  const [recording, setRecording] = useState<Invoice | null>(null);
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <h2 className="sr-only">Invoices</h2>
+      <AdminPaymentQueue canManage={allowed.invoices} invoices={invoices} />
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
@@ -41,18 +48,27 @@ export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
                   ₹{inv.total.toLocaleString('en-IN')}
                 </td>
                 <td className="py-3.5 px-3 text-center">
-                  <button
-                    onClick={() => navigate(`/service/${inv.bookingId}`)}
-                    className="text-[#ff5500] hover:underline font-tech text-[11px]"
-                  >
-                    View
-                  </button>
+                  <span className="inline-flex items-center gap-3">
+                    <button
+                      onClick={() => navigate(`/service/${inv.bookingId}`)}
+                      className="text-[#ff5500] hover:underline font-tech text-[11px]"
+                    >
+                      View
+                    </button>
+                    {allowed.invoices && balanceDue(inv) > 0 && (
+                      <button onClick={() => setRecording(inv)} aria-label={`Record a counter payment for ${inv.invoiceNumber}`}
+                        className="text-emerald-400 hover:underline font-tech text-[11px] whitespace-nowrap">
+                        Record payment
+                      </button>
+                    )}
+                  </span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {recording && <AdminRecordPaymentModal invoice={recording} onClose={() => setRecording(null)} />}
     </div>
   );
 };

@@ -364,7 +364,8 @@ def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: s
 
     invoice = invoices.find_for_booking(db, jc.booking_id)
     if invoice and invoice.payment_status.lower() != "paid":
-        invoices.pay_invoice(db, invoice, "UPI", None, None, payer_name)
+        # Staff hand the car over only after taking the balance; record it as collected at handover.
+        invoices.pay_invoice(db, invoice, "Collected at handover", None, None, payer_name)
 
     parts_cost = sum(p["total"] for p in jc.parts_required)
     labour_cost = sum(lab["total"] for lab in jc.labour)

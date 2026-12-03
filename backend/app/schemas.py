@@ -1,4 +1,5 @@
 """Request bodies. All use camelCase JSON to match the frontend types (snake_case also accepted)."""
+import re
 from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -284,6 +285,30 @@ class PayInvoiceIn(CamelModel):
     method: PaymentMethod
     amount: Optional[int] = Field(default=None, gt=0)
     transaction_id: Optional[str] = None
+
+
+class UpiClaimIn(CamelModel):
+    """The customer paid by UPI and types the 12-digit UTR / reference number from their UPI app."""
+    utr: str
+    amount: Optional[int] = Field(default=None, gt=0)
+
+    @field_validator("utr")
+    @classmethod
+    def _twelve_digits(cls, v: str) -> str:
+        digits = re.sub(r"[\s-]", "", v or "")
+        if not re.fullmatch(r"\d{12}", digits):
+            raise ValueError("The UPI reference (UTR) is the 12-digit number shown in your UPI app")
+        return digits
+
+
+class RejectPaymentIn(CamelModel):
+    reason: str = Field(min_length=1, max_length=300)
+
+
+class RazorpayVerifyIn(CamelModel):
+    order_id: str = Field(min_length=1, max_length=64)
+    payment_id: str = Field(min_length=1, max_length=64)
+    signature: str = Field(min_length=1, max_length=128)
 
 
 # ------------------------------------------------------------------ inventory

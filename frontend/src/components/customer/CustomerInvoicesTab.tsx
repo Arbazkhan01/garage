@@ -56,7 +56,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
                   onClick={() => setPayingInvoice(inv)}
                   className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs shadow"
                 >
-                  Pay Online Now (UPI / Card)
+                  Pay now
                 </button>
               ) : (
                 <button

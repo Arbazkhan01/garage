@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { CustomerVehicle, Booking, Invoice, NotificationItem, UserProfile, JobCard, ServiceHistoryRecord } from '../../types';
 import { AuthService } from '../../services/authService';
@@ -100,9 +100,6 @@ export function useCustomerDashboard() {
   // Pay Invoice Modal State
   const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
   const payInvoiceDialogRef = useDialogA11y<HTMLDivElement>(payingInvoice !== null, () => setPayingInvoice(null));
-  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card'>('UPI');
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
 
   const loadAll = () => {
     const user = AuthService.getCurrentUser();
@@ -178,26 +175,10 @@ export function useCustomerDashboard() {
     }
   };
 
-  // Pay invoice submit
-  const payingRef = useRef(false); // blocks a double click before the button re-renders as disabled
-  const handleExecutePayment = async () => {
-    if (!payingInvoice || payingRef.current || paymentSuccess) return;
-    payingRef.current = true;
-    setPaymentProcessing(true);
-    try {
-      await InvoiceService.payInvoice(payingInvoice.id, paymentMethod);
-      setPaymentSuccess(true);
-      setTimeout(() => {
-        setPaymentSuccess(false);
-        setPayingInvoice(null);
-        loadAll();
-      }, 1500);
-    } catch (err) {
-      reportError(err);
-    } finally {
-      payingRef.current = false;
-      setPaymentProcessing(false);
-    }
+  // Paying is handled by PayInvoicePanel; refresh the lists once Razorpay confirms.
+  const handleInvoicePaid = () => {
+    setPayingInvoice(null);
+    loadAll();
   };
 
   const activeBooking = bookings.find((b) => {
@@ -249,18 +230,12 @@ export function useCustomerDashboard() {
     payingInvoice,
     setPayingInvoice,
     payInvoiceDialogRef,
-    paymentMethod,
-    setPaymentMethod,
-    paymentProcessing,
-    setPaymentProcessing,
-    paymentSuccess,
-    setPaymentSuccess,
     loadAll,
     handleTabChange,
     handleRespondAdditionalWork,
     handleAddVehicleSubmit,
     handleDeleteVehicle,
-    handleExecutePayment,
+    handleInvoicePaid,
     activeBooking,
   };
 }

@@ -7,8 +7,10 @@ from ..database import get_db
 from ..deps import get_current_user, require_permission
 from ..models import Invoice, JobCard, Payment, User
 from ..permissions import CUSTOMER, has_permission
-from ..schemas import PayInvoiceIn
-from ..services import invoices
+from ..config import get_settings
+from ..schemas import PayInvoiceIn, UpiClaimIn
+from ..services import invoices, razorpay
+from ..services.common import ServiceError
 from ..utils import serialize, serialize_many
 
 router = APIRouter(prefix="/api/invoices", tags=["invoices"])
@@ -53,21 +55,48 @@ def invoice_payments(ref: str, user: User = Depends(get_current_user), db: Sessi
 
 
 @router.post("/{ref}/pay")
-def pay(ref: str, body: PayInvoiceIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Payments are simulated (no gateway). The customer pays their own invoice; staff with invoices.manage
-    record payments at the counter. 'Cash at Counter' is staff-only."""
-    inv = _get(db, user, ref)
-    staff_ok = has_permission(user, "invoices.manage")
-    if not (staff_ok or _owns(db, user, inv)) or (body.method == "Cash at Counter" and not staff_ok):
-        raise forbid()
-    invoices.pay_invoice(db, inv, body.method, body.amount, body.transaction_id, user.name)
-    jc = db.scalar(select(JobCard).where(JobCard.booking_id == inv.booking_id))
-    if jc and inv.payment_status == "paid":
-        jc.payment_status = "PAID"
-    elif jc:
-        jc.payment_status = "PARTIAL"
+def pay(ref: str, body: PayInvoiceIn, staff: User = Depends(require_permission("invoices.manage")), db: Session = Depends(get_db)):
+    """Staff record a payment taken at the workshop. Customers pay with /upi-claim (verified by staff) or Razorpay."""
+    inv = _get(db, staff, ref)
+    invoices.pay_invoice(db, inv, body.method, body.amount, body.transaction_id, staff.name, actor_role=staff.role)
     db.commit()
-    return {"success": True, "invoice": serialize(inv), "message": f"Payment processed: ₹{inv.paid_amount:,} paid"}
+    return {"success": True, "invoice": serialize(inv), "message": f"Payment recorded: ₹{inv.paid_amount:,} paid"}
+
+
+def _payer(db: Session, user: User, inv: Invoice) -> None:
+    if not (_owns(db, user, inv) or has_permission(user, "invoices.manage")):
+        raise forbid()
+
+
+@router.post("/{ref}/upi-claim", status_code=status.HTTP_201_CREATED)
+def upi_claim(ref: str, body: UpiClaimIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """'I paid by UPI, here is the UTR.' Creates a pending payment; the invoice changes only when staff verify it."""
+    inv = _get(db, user, ref)
+    _payer(db, user, inv)
+    payment = invoices.claim_upi(db, inv, body.utr, body.amount, user.name)
+    db.commit()
+    return serialize(payment)
+
+
+@router.post("/{ref}/razorpay/order")
+def razorpay_order(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not razorpay.enabled():
+        raise ServiceError("Online card/UPI checkout is not set up for this garage. Please pay by UPI.", 409)
+    inv = _get(db, user, ref)
+    _payer(db, user, inv)
+    remaining = inv.remaining_amount if inv.remaining_amount is not None else inv.total - (inv.paid_amount or 0)
+    if remaining <= 0 or inv.payment_status.lower() == "paid":
+        raise ServiceError("Invoice is already fully paid", 409)
+    if db.scalar(select(Payment.id).where(Payment.invoice_id == inv.id, Payment.gateway == "upi", Payment.status == "pending")):
+        raise ServiceError("A UPI payment for this invoice is waiting for the garage to confirm it", 409)
+    order = razorpay.create_order(remaining * 100, inv.invoice_number, {"invoice_id": inv.id})
+    invoices.start_gateway_payment(db, inv, order["id"], remaining, user.name)
+    db.commit()
+    return {
+        "orderId": order["id"], "amount": remaining * 100, "currency": "INR", "keyId": get_settings().razorpay_key_id,
+        "invoiceNumber": inv.invoice_number,
+        "prefill": {"name": inv.customer_name, "email": inv.customer_email, "contact": inv.customer_phone},
+    }
 
 
 @router.post("/from-booking/{booking_id}", status_code=status.HTTP_201_CREATED)

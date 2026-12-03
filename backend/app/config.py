@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # true only when running behind a reverse proxy (nginx, load balancer) that sets X-Forwarded-For.
     trust_proxy_headers: bool = False
 
+    # Razorpay online payments: switched on only when both keys are set (UPI with staff verification always works).
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""  # Dashboard > Webhooks; needed for payment.captured events
+
     @model_validator(mode="after")
     def _build_database_url(self) -> "Settings":
         if not self.database_url:

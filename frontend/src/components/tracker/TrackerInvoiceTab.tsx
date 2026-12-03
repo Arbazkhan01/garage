@@ -127,10 +127,10 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
           <div>
             <h3 className="text-white font-semibold text-sm flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Instant Payment Settlement (Mock Engine)</span>
+              <span>Pay by UPI or online</span>
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Choose between Instant UPI QR code, Credit/Debit Card, or Net Banking. Receipt with QR verification is generated automatically.
+              Scan the UPI QR and send us the reference number; the invoice is marked paid once the garage confirms it. You can also pay at the counter.
             </p>
           </div>
           <button

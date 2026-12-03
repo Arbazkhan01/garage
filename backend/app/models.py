@@ -374,8 +374,16 @@ class Payment(Base):
     amount: Mapped[int] = mapped_column(Integer)
     method: Mapped[str] = mapped_column(String(32))
     transaction_id: Mapped[str] = mapped_column(String(80))
-    status: Mapped[str] = mapped_column(String(16), default="success")
+    status: Mapped[str] = mapped_column(String(16), default="success")  # pending|success|rejected|failed
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    # upi = customer claimed a UPI transfer (staff verify it), razorpay = online checkout, counter = recorded by staff
+    gateway: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    utr: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)  # UPI reference number
+    gateway_order_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
+    payer_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    verified_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
 
 # ---------------------------------------------------------------- inventory

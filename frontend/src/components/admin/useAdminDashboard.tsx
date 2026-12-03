@@ -367,6 +367,7 @@ export function useAdminDashboard() {
     pickup: can(me, 'pickup.manage'),
     inventory: can(me, 'inventory.manage'),
     workshop: can(me, 'workshop.manage'),
+    invoices: can(me, 'invoices.manage'),
   };
 
   return {

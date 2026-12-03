@@ -1,6 +1,6 @@
 # Plan: staff accounts, permissions and portal gaps
 
-Date: 2026-12-03 · Status: phases 0–4 done (Alembic, staff & permissions, driver portal, technician bay & performance, editable pricing); 5–6 to do
+Date: 2026-12-03 · Status: phases 0–5 done (Alembic, staff & permissions, driver portal, technician bay & performance, editable pricing, payments); 6 to do
 
 This plan closes the 7 gaps found in the roles review:
 
@@ -143,6 +143,8 @@ Built as: the three `PUT` endpoints above (no migration needed; saving a service
 5. Tests use fake keys and a mocked HTTP call; no real Razorpay account is needed to run them.
 
 **Removed:** the instant simulated "pay" for customers. Staff with `invoices.manage` can still record cash, card at counter, or a manual payment.
+
+Built as: migration `0005_payment_verification` (`payments.gateway`, `utr`, `gateway_order_id`, `payer_name`, `verified_by`, `verified_at`, `note`; `status` already existed). Changes from the plan: the verify/reject paths are `POST /api/payments/{id}/verify|reject` with the queue at `GET /api/payments?status=pending`; customers pay the full balance (UPI claims may carry a smaller `amount` through the API); the old fake card / net-banking form and the third-party QR image service were removed, the QR is drawn in the browser with `qrcode`. Delivering with a balance still settles it, now recorded as "Collected at handover" instead of "UPI".
 
 ### Database migrations (Alembic)
 

@@ -106,7 +106,7 @@ def test_driver_is_denied_everywhere_else(client, admin):
         ("GET", "/api/vehicles"), ("GET", "/api/service-history"),
         ("GET", "/api/services"), ("GET", "/api/addons"), ("GET", "/api/vehicle-brands"), ("GET", "/api/packages"),
         ("GET", "/api/offers"), ("GET", "/api/coupons"), ("GET", "/api/reviews"), ("GET", "/api/settings"),
-        ("GET", "/api/bookings/availability"), ("GET", "/api/driver/tasks"),
+        ("GET", "/api/bookings/availability"), ("GET", "/api/driver/tasks"), ("GET", "/api/payments/config"),
     }
     leaks = []
     for template, operations in app.openapi()["paths"].items():
