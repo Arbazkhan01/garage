@@ -17,7 +17,8 @@ import {
   Zap,
   Activity,
   User,
-  Check
+  Check,
+  LogOut
 } from 'lucide-react';
 import { JobCard, JobStatus, InventoryPart, InspectionReport } from '../types';
 import { JobCardService } from '../services/jobCardService';
@@ -31,6 +32,7 @@ import { BRAND_INFO } from '../data/automotiveData';
 export const TechnicianDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { jobId } = useParams<{ jobId?: string }>();
+  const techUser = AuthService.getCurrentUser();
 
   const [activeTab, setActiveTab] = useState<'jobs' | 'job-detail' | 'inspection' | 'parts' | 'bay'>('jobs');
   const [jobCards, setJobCards] = useState<JobCard[]>([]);
@@ -252,34 +254,30 @@ export const TechnicianDashboard: React.FC = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Workspace Header */}
-      <div className="bg-[#141416] border border-cyan-500/20 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <Wrench className="w-7 h-7" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 space-y-10">
+      {/* Header */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="max-w-2xl">
+          <div className="flex items-center gap-3 mb-5">
+            <span className="w-7 h-px bg-[#ff5500]" />
+            <span className="eyebrow flex items-center gap-1.5">
+              <Wrench className="w-3.5 h-3.5" />
+              Technician workspace
+            </span>
           </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-display font-extrabold text-white tracking-tight">
-                Master Technician Terminal
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-mono border border-cyan-500/30">
-                Bay 01 Active
-              </span>
-            </div>
-            <p className="text-xs text-neutral-400 mt-1">
-              Logged in: <strong className="text-white">Rahul Sharma</strong> (Master Diagnostics & Engine Calibration)
-            </p>
-          </div>
+          <h1 className="text-4xl sm:text-5xl text-white leading-[1.05] mb-4">
+            {techUser?.name ? `Hello, ${techUser.name.split(' ')[0]}` : 'Technician workspace'}
+          </h1>
+          <p className="text-base text-neutral-400 leading-relaxed">
+            Your assigned job cards, inspections, parts requests and bay diagnostics.
+          </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="px-4 py-2 rounded-xl bg-black/40 border border-white/10 text-right">
-            <span className="text-[10px] font-tech uppercase text-neutral-400 block">Queue Status</span>
-            <span className="text-base font-bold text-white font-mono">
-              {jobCards.filter((j) => j.jobStatus !== 'COMPLETED').length} Active Jobs
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="px-5 py-2.5 rounded-2xl bg-[#141416] border border-white/[0.06] text-right">
+            <span className="text-xs text-neutral-400 block">Queue</span>
+            <span className="text-lg font-display text-white">
+              {jobCards.filter((j) => j.jobStatus !== 'COMPLETED').length} active jobs
             </span>
           </div>
           <button
@@ -287,15 +285,16 @@ export const TechnicianDashboard: React.FC = () => {
               AuthService.logout();
               navigate('/login');
             }}
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white text-xs font-tech uppercase border border-white/10"
+            className="px-5 py-2.5 rounded-full text-neutral-300 hover:text-white font-medium text-sm border border-white/15 hover:border-white/30 transition-colors flex items-center gap-2"
           >
-            Sign Out
+            <LogOut className="w-4 h-4" />
+            Sign out
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/10 gap-2 overflow-x-auto pb-1">
+      <div className="flex border-b border-white/10 gap-1 overflow-x-auto">
         {[
           { id: 'jobs', label: `Assigned Job Cards (${jobCards.length})`, icon: Wrench },
           { id: 'job-detail', label: 'Active Job Card Execution', icon: Activity },
@@ -309,13 +308,13 @@ export const TechnicianDashboard: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-3 font-tech text-xs uppercase tracking-wider border-b-2 transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-3 text-sm border-b-2 -mb-px transition-colors shrink-0 ${
                 isActive
-                  ? 'border-cyan-400 text-white font-bold bg-white/5'
-                  : 'border-transparent text-neutral-400 hover:text-white hover:bg-white/5'
+                  ? 'border-[#ff5500] text-white font-medium'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-neutral-500'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-[#ff5500]' : 'text-neutral-500'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -339,19 +338,19 @@ export const TechnicianDashboard: React.FC = () => {
                   onClick={() => handleSelectJob(job)}
                   className={`p-5 rounded-2xl border transition-all cursor-pointer space-y-3 ${
                     isSelected
-                      ? 'bg-cyan-950/20 border-cyan-500/50 shadow-lg shadow-cyan-950/50'
+                      ? 'bg-[#ff5500]/5 border-[#ff5500]/50'
                       : 'bg-[#141416] border-white/10 hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-cyan-400">{job.jobCardNumber}</span>
+                    <span className="text-xs font-mono font-bold text-[#ff5500]">{job.jobCardNumber}</span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-tech font-bold uppercase tracking-wider ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-tech font-bold ${
                         job.jobStatus === 'COMPLETED'
                           ? 'bg-emerald-500/20 text-emerald-300'
                           : job.jobStatus === 'APPROVAL_PENDING'
                           ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-cyan-500/20 text-cyan-300'
+                          : 'bg-[#ff5500]/20 text-[#ff6a1a]'
                       }`}
                     >
                       {job.jobStatus.replace(/_/g, ' ')}
@@ -370,13 +369,13 @@ export const TechnicianDashboard: React.FC = () => {
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-black/40 border border-white/5 text-xs text-neutral-300 space-y-1">
-                    <span className="text-[10px] font-tech uppercase text-neutral-400 block">Customer Complaint</span>
+                    <span className="text-[11px] font-tech text-neutral-400 block">Customer Complaint</span>
                     <p className="line-clamp-2 italic text-neutral-400">{job.customerComplaint}</p>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
                     <span className="text-neutral-400">Owner: {job.customerName}</span>
-                    <span className="font-tech text-cyan-400 font-bold flex items-center gap-1">
+                    <span className="font-tech text-[#ff5500] font-bold flex items-center gap-1">
                       Execute Job <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -394,7 +393,7 @@ export const TechnicianDashboard: React.FC = () => {
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-cyan-400 text-xs font-bold">{selectedJob.jobCardNumber}</span>
+                <span className="font-mono text-[#ff5500] text-xs font-bold">{selectedJob.jobCardNumber}</span>
                 <span className="text-neutral-500">•</span>
                 <span className="text-xs text-neutral-400">Bay: {selectedJob.serviceBay}</span>
                 <span className="text-neutral-500">•</span>
@@ -411,7 +410,7 @@ export const TechnicianDashboard: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => setShowAddWorkModal(true)}
-                className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-tech font-bold uppercase tracking-wider flex items-center gap-2"
+                className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-tech font-bold flex items-center gap-2"
               >
                 <AlertTriangle className="w-4 h-4" />
                 <span>Request Extra Work Approval</span>
@@ -420,7 +419,7 @@ export const TechnicianDashboard: React.FC = () => {
               <button
                 onClick={handleCompleteJob}
                 disabled={selectedJob.jobStatus === 'COMPLETED'}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-tech font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-600/30"
+                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-tech font-bold flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Finalize & Complete Job</span>
@@ -430,7 +429,7 @@ export const TechnicianDashboard: React.FC = () => {
 
           {/* Workflow Stage Transitions */}
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-5 space-y-3">
-            <span className="text-xs font-tech uppercase tracking-wider text-neutral-400 block">
+            <span className="text-xs font-tech text-neutral-400 block">
               Workshop Stage Progression
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
@@ -449,9 +448,9 @@ export const TechnicianDashboard: React.FC = () => {
                   <button
                     key={step.status}
                     onClick={() => handleStatusChange(step.status as JobStatus)}
-                    className={`p-2.5 rounded-xl border text-center font-tech text-[11px] uppercase tracking-wider transition-all flex flex-col items-center gap-1.5 ${
+                    className={`p-2.5 rounded-xl border text-center font-tech text-[11px] transition-all flex flex-col items-center gap-1.5 ${
                       isCurrent
-                        ? 'bg-cyan-500 text-black border-cyan-400 font-bold shadow-lg shadow-cyan-500/30'
+                        ? 'bg-[#ff5500] text-white border-[#ff5500] font-bold'
                         : 'bg-black/30 border-white/5 text-neutral-400 hover:text-white hover:border-white/20'
                     }`}
                   >
@@ -469,16 +468,16 @@ export const TechnicianDashboard: React.FC = () => {
             <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-white text-base">Technician Diagnostics & Fault Log</h3>
-                <span className="text-[11px] font-tech text-cyan-400">OBD-II LIVE LINKED</span>
+                <span className="text-[11px] font-tech text-[#ff5500]">OBD-II live linked</span>
               </div>
 
               <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 space-y-1 text-xs">
-                <span className="text-neutral-400 text-[10px] font-tech uppercase">Current Diagnosis Finding</span>
+                <span className="text-neutral-400 text-[11px] font-tech">Current Diagnosis Finding</span>
                 <p className="text-white font-mono">{selectedJob.technicianDiagnosis || 'Pending evaluation...'}</p>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[11px] font-tech uppercase text-neutral-400 block">
+                <label className="text-[11px] font-tech text-neutral-400 block">
                   Update Technical Diagnosis Note
                 </label>
                 <textarea
@@ -486,12 +485,12 @@ export const TechnicianDashboard: React.FC = () => {
                   value={diagText}
                   onChange={(e) => setDiagText(e.target.value)}
                   placeholder="Record observed play in suspension arm, rotor thickness measurement, ECU error code..."
-                  className="w-full rounded-xl bg-black/40 border border-white/10 p-3 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full rounded-xl bg-black/40 border border-white/10 p-3 text-xs text-white focus:outline-none focus:border-white/40"
                 />
                 <button
                   type="button"
                   onClick={handleSaveDiagnosis}
-                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase text-xs"
+                  className="px-4 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold transition-colors text-xs"
                 >
                   Save Diagnosis to Job Card
                 </button>
@@ -499,7 +498,7 @@ export const TechnicianDashboard: React.FC = () => {
 
               {/* Internal Notes History */}
               <div className="pt-3 border-t border-white/10 space-y-2">
-                <span className="text-[10px] font-tech uppercase text-neutral-400 block">
+                <span className="text-[11px] font-tech text-neutral-400 block">
                   Internal Workshop Audit Notes ({selectedJob.notes?.length || 0})
                 </span>
                 <div className="space-y-1 max-h-32 overflow-y-auto pr-2 text-[11px] font-mono text-neutral-300">
@@ -532,7 +531,7 @@ export const TechnicianDashboard: React.FC = () => {
               </div>
 
               <div className="p-3.5 rounded-xl bg-black/30 border border-white/5 space-y-3">
-                <span className="text-[11px] font-tech uppercase text-neutral-300 block">Add Workshop Operation</span>
+                <span className="text-[11px] font-tech text-neutral-300 block">Add Workshop Operation</span>
                 <input
                   type="text"
                   value={labourDesc}
@@ -542,7 +541,7 @@ export const TechnicianDashboard: React.FC = () => {
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-neutral-400 block mb-1">Hours</label>
+                    <label className="text-[11px] text-neutral-400 block mb-1">Hours</label>
                     <input
                       type="number"
                       step="0.5"
@@ -552,7 +551,7 @@ export const TechnicianDashboard: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-neutral-400 block mb-1">Rate/Hr (₹)</label>
+                    <label className="text-[11px] text-neutral-400 block mb-1">Rate/Hr (₹)</label>
                     <input
                       type="number"
                       value={labourRate}
@@ -564,7 +563,7 @@ export const TechnicianDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddLabour}
-                  className="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-tech font-bold uppercase text-xs"
+                  className="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-tech font-bold text-xs"
                 >
                   Append Labour Operation
                 </button>
@@ -579,7 +578,7 @@ export const TechnicianDashboard: React.FC = () => {
                 <h3 className="font-bold text-white text-base">Allocated Spare Parts</h3>
                 <p className="text-xs text-neutral-400">Directly synchronized with {BRAND_INFO.shortName} warehouse inventory</p>
               </div>
-              <span className="text-xs font-mono text-cyan-400">
+              <span className="text-xs font-mono text-[#ff5500]">
                 {selectedJob.partsRequired?.length || 0} Parts Attached
               </span>
             </div>
@@ -608,7 +607,7 @@ export const TechnicianDashboard: React.FC = () => {
 
               {/* Add part form */}
               <div className="p-4 rounded-xl bg-black/30 border border-white/5 space-y-3">
-                <span className="text-[11px] font-tech uppercase text-neutral-300 block">Attach Warehouse Part</span>
+                <span className="text-[11px] font-tech text-neutral-300 block">Attach Warehouse Part</span>
                 <select
                   value={selectedPartId}
                   onChange={(e) => setSelectedPartId(e.target.value)}
@@ -624,7 +623,7 @@ export const TechnicianDashboard: React.FC = () => {
 
                 <div className="flex items-center gap-3">
                   <div className="w-1/3">
-                    <label className="text-[10px] text-neutral-400 block mb-1">Quantity</label>
+                    <label className="text-[11px] text-neutral-400 block mb-1">Quantity</label>
                     <input
                       type="number"
                       min={1}
@@ -637,7 +636,7 @@ export const TechnicianDashboard: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleAddPartToJob}
-                      className="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase text-xs flex items-center justify-center gap-2"
+                      className="w-full py-2.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold transition-colors text-xs flex items-center justify-center gap-2"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Issue Part to Bay</span>
@@ -657,7 +656,7 @@ export const TechnicianDashboard: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowAddWorkModal(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-tech font-bold uppercase"
+                className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-tech font-bold"
               >
                 + Add Discovered Fault
               </button>
@@ -683,7 +682,7 @@ export const TechnicianDashboard: React.FC = () => {
                         ₹{work.total.toLocaleString('en-IN')}
                       </strong>
                       <span
-                        className={`px-2.5 py-1 rounded text-[10px] font-tech font-bold uppercase ${
+                        className={`px-2.5 py-1 rounded text-[11px] font-tech font-bold ${
                           work.status === 'approved'
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                             : work.status === 'rejected'
@@ -714,7 +713,7 @@ export const TechnicianDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={handleAddPhoto}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-tech font-bold uppercase text-xs flex items-center gap-1.5"
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-tech font-bold text-xs flex items-center gap-1.5"
               >
                 <Camera className="w-4 h-4" />
                 <span>Attach Photo</span>
@@ -728,7 +727,7 @@ export const TechnicianDashboard: React.FC = () => {
               ]).map((photo, i) => (
                 <div key={i} className="relative rounded-xl overflow-hidden border border-white/10 aspect-video">
                   <img src={photo} alt="Inspection proof" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-1 right-1 bg-black/70 px-1.5 py-0.5 rounded text-[9px] text-neutral-300 font-mono">
+                  <span className="absolute bottom-1 right-1 bg-black/70 px-1.5 py-0.5 rounded text-[11px] text-neutral-300 font-mono">
                     Bay Photo #{i + 1}
                   </span>
                 </div>
@@ -744,7 +743,7 @@ export const TechnicianDashboard: React.FC = () => {
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-tech font-bold uppercase text-cyan-400">
+                <span className="text-xs font-tech font-bold text-[#ff5500]">
                   Standard 13-Point DVI Protocol
                 </span>
                 <span className="text-neutral-500">•</span>
@@ -753,7 +752,7 @@ export const TechnicianDashboard: React.FC = () => {
                 </span>
               </div>
               <h2 className="text-2xl font-bold text-white mt-1">
-                Vehicle Health Score: <span className="font-mono text-cyan-400">{healthScore}%</span>
+                Vehicle Health Score: <span className="font-mono text-[#ff5500]">{healthScore}%</span>
               </h2>
               <p className="text-xs text-neutral-400">
                 Calibrated diagnostics checklist delivered straight to customer portal.
@@ -762,7 +761,7 @@ export const TechnicianDashboard: React.FC = () => {
 
             <button
               onClick={handleSaveDvi}
-              className="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-bold uppercase text-xs flex items-center gap-2 shadow-lg shadow-cyan-600/30"
+              className="px-6 py-3 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold transition-colors text-xs flex items-center gap-2"
             >
               <Check className="w-4 h-4" />
               <span>{dviSaved ? 'Report Dispatched to Customer!' : 'Dispatch Customer Health Report'}</span>
@@ -782,7 +781,7 @@ export const TechnicianDashboard: React.FC = () => {
                         copy[idx].status = 'pass';
                         setDviCategories(copy);
                       }}
-                      className={`px-2 py-0.5 rounded text-[10px] font-tech uppercase ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-tech ${
                         cat.status === 'pass'
                           ? 'bg-emerald-500 text-black font-bold'
                           : 'bg-white/5 text-neutral-400 hover:bg-white/10'
@@ -797,7 +796,7 @@ export const TechnicianDashboard: React.FC = () => {
                         copy[idx].status = 'attention';
                         setDviCategories(copy);
                       }}
-                      className={`px-2 py-0.5 rounded text-[10px] font-tech uppercase ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-tech ${
                         cat.status === 'attention'
                           ? 'bg-amber-500 text-black font-bold'
                           : 'bg-white/5 text-neutral-400 hover:bg-white/10'
@@ -812,7 +811,7 @@ export const TechnicianDashboard: React.FC = () => {
                         copy[idx].status = 'urgent';
                         setDviCategories(copy);
                       }}
-                      className={`px-2 py-0.5 rounded text-[10px] font-tech uppercase ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-tech ${
                         cat.status === 'urgent'
                           ? 'bg-red-500 text-white font-bold'
                           : 'bg-white/5 text-neutral-400 hover:bg-white/10'
@@ -831,7 +830,7 @@ export const TechnicianDashboard: React.FC = () => {
                     copy[idx].note = e.target.value;
                     setDviCategories(copy);
                   }}
-                  className="w-full rounded-lg bg-black/40 border border-white/10 p-2 text-[11px] text-neutral-300 focus:outline-none focus:border-cyan-400 font-mono"
+                  className="w-full rounded-lg bg-black/40 border border-white/10 p-2 text-[11px] text-neutral-300 focus:outline-none focus:border-white/40 font-mono"
                 />
               </div>
             ))}
@@ -851,9 +850,9 @@ export const TechnicianDashboard: React.FC = () => {
             {inventory.map((item) => (
               <div key={item.id} className="p-4 rounded-xl bg-[#141416] border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-cyan-400">{item.partNumber}</span>
+                  <span className="text-[11px] font-mono text-[#ff5500]">{item.partNumber}</span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-mono ${
                       item.stockQuantity <= item.minStock
                         ? 'bg-red-500/20 text-red-300'
                         : 'bg-emerald-500/20 text-emerald-300'
@@ -866,7 +865,7 @@ export const TechnicianDashboard: React.FC = () => {
                 <p className="text-[11px] text-neutral-400">Category: {item.category}</p>
                 <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
                   <span className="font-mono text-white">₹{item.sellingPrice.toLocaleString('en-IN')}</span>
-                  <span className="text-neutral-500 text-[10px]">Bin: {item.location}</span>
+                  <span className="text-neutral-500 text-[11px]">Bin: {item.location}</span>
                 </div>
               </div>
             ))}
@@ -879,18 +878,18 @@ export const TechnicianDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-5 rounded-2xl bg-[#141416] border border-white/10 space-y-1">
-              <span className="text-xs font-tech uppercase text-neutral-400">Active Bay Station</span>
+              <span className="text-xs font-tech text-neutral-400">Active Bay Station</span>
               <h3 className="text-2xl font-bold text-white font-tech">Bay 01 - Diagnostics</h3>
               <p className="text-xs text-emerald-400">Hydraulic lift: Calibrated • OBD: Online</p>
             </div>
             <div className="p-5 rounded-2xl bg-[#141416] border border-white/10 space-y-1">
-              <span className="text-xs font-tech uppercase text-neutral-400">Shift Elapsed</span>
+              <span className="text-xs font-tech text-neutral-400">Shift Elapsed</span>
               <h3 className="text-2xl font-bold text-white font-tech">5 hrs 20 mins</h3>
               <p className="text-xs text-neutral-400">Scheduled: 09:00 AM - 06:30 PM</p>
             </div>
             <div className="p-5 rounded-2xl bg-[#141416] border border-white/10 space-y-1">
-              <span className="text-xs font-tech uppercase text-neutral-400">Quality Pass Rate</span>
-              <h3 className="text-2xl font-bold text-cyan-400 font-tech">99.2%</h3>
+              <span className="text-xs font-tech text-neutral-400">Quality Pass Rate</span>
+              <h3 className="text-2xl font-bold text-[#ff5500] font-tech">99.2%</h3>
               <p className="text-xs text-neutral-400">Zero customer returns (Last 90 days)</p>
             </div>
           </div>
@@ -913,20 +912,20 @@ export const TechnicianDashboard: React.FC = () => {
 
             <form onSubmit={handleRequestAdditionalWork} className="space-y-4 text-xs">
               <div>
-                <label className="block font-tech uppercase text-neutral-400 mb-1">Discovered Defect / Work</label>
+                <label className="block font-tech text-neutral-400 mb-1">Discovered Defect / Work</label>
                 <textarea
                   rows={2}
                   required
                   value={addWorkDesc}
                   onChange={(e) => setAddWorkDesc(e.target.value)}
                   placeholder="e.g. Front Right Lower Control Arm Bushing ruptured during test"
-                  className="w-full rounded-xl bg-black/40 border border-white/10 p-2.5 text-white focus:outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-black/40 border border-white/10 p-2.5 text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-1">Spare Parts Cost (₹)</label>
+                  <label className="block font-tech text-neutral-400 mb-1">Spare Parts Cost (₹)</label>
                   <input
                     type="number"
                     value={addWorkPartsCost}
@@ -935,7 +934,7 @@ export const TechnicianDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-1">Labour Charge (₹)</label>
+                  <label className="block font-tech text-neutral-400 mb-1">Labour Charge (₹)</label>
                   <input
                     type="number"
                     value={addWorkLabourCost}
@@ -966,13 +965,13 @@ export const TechnicianDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddWorkModal(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 text-neutral-300 font-tech uppercase"
+                  className="px-4 py-2 rounded-xl bg-white/5 text-neutral-300 font-tech"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-tech font-bold uppercase shadow-lg shadow-amber-500/30 flex items-center gap-2"
+                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-tech font-bold flex items-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   <span>Transmit Quote to Customer</span>

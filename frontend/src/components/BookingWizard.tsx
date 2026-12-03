@@ -111,8 +111,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId, 
   };
 
   // Coupon state
-  const [couponInput, setCouponInput] = useState<string>('TORQX10');
-  const [appliedCoupon, setAppliedCoupon] = useState<string>('TORQX10');
+  const [couponInput, setCouponInput] = useState<string>('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string>('');
   const [couponError, setCouponError] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
@@ -221,6 +221,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId, 
       setAppliedCoupon(testCalc.couponCode);
       setCouponError(null);
     } else {
+      // Drop any previously applied coupon so the price never shows a discount the user just replaced.
+      setAppliedCoupon('');
       setCouponError('Invalid coupon or minimum order value not reached.');
     }
   };
@@ -1033,10 +1035,16 @@ END:VCALENDAR`;
                         {couponError}
                       </p>
                     )}
-                    {appliedCoupon && !couponError && (
+                    {priceBreakdown.couponCode && !couponError && (
                       <p className="text-[11px] text-emerald-400 mt-1.5 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
-                        Coupon <strong>{appliedCoupon}</strong> successfully applied!
+                        Coupon <strong>{priceBreakdown.couponCode}</strong> successfully applied!
+                      </p>
+                    )}
+                    {appliedCoupon && !priceBreakdown.couponCode && !couponError && (
+                      <p className="text-[11px] text-amber-400 mt-1.5 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" />
+                        Coupon <strong>{appliedCoupon}</strong> no longer applies (minimum order value not reached).
                       </p>
                     )}
                   </form>

@@ -225,65 +225,70 @@ export const CustomerDashboard: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="max-w-md mx-auto py-24 px-4 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-white">Sign In Required</h2>
-        <p className="text-xs text-neutral-400">Please sign in to access your digital vehicle garage.</p>
+      <div className="max-w-md mx-auto py-28 px-4 text-center space-y-5">
+        <h2 className="text-3xl text-white">Sign in required</h2>
+        <p className="text-sm text-neutral-400">Please sign in to access your digital vehicle garage.</p>
         <button
           onClick={() => navigate('/login')}
-          className="px-6 py-2.5 rounded-xl bg-[#ff5500] text-white font-tech font-bold uppercase text-xs"
+          className="px-7 py-3 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors"
         >
-          Go to Sign In
+          Go to sign in
         </button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Dashboard Header Banner */}
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <img
-            src={currentUser.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'}
-            alt={currentUser.name}
-            className="w-16 h-16 rounded-2xl object-cover border-2 border-[#ff5500]/40 shadow-xl"
-          />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-white">{currentUser.name}</h1>
-              <span className="px-2.5 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] text-[10px] font-tech font-bold uppercase tracking-wider border border-[#ff5500]/30">
-                VIP Owner
-              </span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24">
+      {/* Header */}
+      <header className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="flex items-center gap-5">
+          {currentUser.avatar ? (
+            <img
+              src={currentUser.avatar}
+              alt={currentUser.name}
+              className="w-16 h-16 rounded-full object-cover border border-white/15"
+            />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-[#1e1e1e] border border-white/15 flex items-center justify-center text-xl font-display text-white shrink-0">
+              {currentUser.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
             </div>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              {currentUser.email} • {currentUser.phone} • {currentUser.address}
+          )}
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">My garage</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl text-white leading-[1.05]">{currentUser.name}</h1>
+            <p className="text-sm text-neutral-400 mt-2">
+              {[currentUser.email, currentUser.phone, currentUser.address].filter(Boolean).join(' · ')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => navigate('/book-service')}
-            className="px-5 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/25 transition-all flex items-center gap-2"
+            className="px-6 py-3 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Book New Service</span>
+            <span>Book a service</span>
           </button>
           <button
             onClick={() => {
               AuthService.logout();
               navigate('/login');
             }}
-            className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white font-tech text-xs uppercase tracking-wider border border-white/10 transition-all flex items-center gap-2"
+            className="px-5 py-3 rounded-full text-neutral-300 hover:text-white font-medium text-sm border border-white/15 hover:border-white/30 transition-colors flex items-center gap-2"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <span>Sign out</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-white/10 gap-2 overflow-x-auto pb-1 mb-8">
+      <div className="flex border-b border-white/10 gap-1 overflow-x-auto mb-10">
         {[
           { id: 'overview', label: 'Overview', icon: Wrench },
           { id: 'vehicles', label: `My Garage (${vehicles.length})`, icon: Car },
@@ -303,10 +308,10 @@ export const CustomerDashboard: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className={`flex items-center gap-2 px-4 py-3 font-tech text-xs uppercase tracking-wider border-b-2 transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-3 text-sm border-b-2 -mb-px transition-colors shrink-0 ${
                 isActive
-                  ? 'border-[#ff5500] text-white font-bold bg-white/5'
-                  : 'border-transparent text-neutral-400 hover:text-white hover:bg-white/5'
+                  ? 'border-[#ff5500] text-white font-medium'
+                  : 'border-transparent text-neutral-400 hover:text-white'
               }`}
             >
               <Icon className={`w-4 h-4 ${isActive ? 'text-[#ff5500]' : 'text-neutral-500'}`} />
@@ -321,25 +326,27 @@ export const CustomerDashboard: React.FC = () => {
         <div className="space-y-6">
           {/* Active Car In Workshop Callout */}
           {activeBooking && (
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-[#1f1f1f] to-[#141416] border border-[#ff5500]/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="p-7 sm:p-8 rounded-2xl bg-[#141416] border border-[#ff5500]/30 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#ff5500] animate-ping" />
-                  <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
+                  <span className="w-2 h-2 rounded-full bg-[#ff5500] animate-pulse" />
+                  <span className="text-xs font-tech font-bold text-[#ff5500]">
                     Active Service In Progress • {activeBooking.bayNumber || 'Bay 01'}
                   </span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
-                  {activeBooking.vehicleBrand} {activeBooking.vehicleModel} ({activeBooking.vehicleRegNumber})
+                <h3 className="text-2xl sm:text-3xl font-display text-white pt-1">
+                  {activeBooking.vehicleBrand} {activeBooking.vehicleModel}
+                  {activeBooking.vehicleRegNumber && <span className="text-neutral-500"> · {activeBooking.vehicleRegNumber}</span>}
                 </h3>
-                <p className="text-xs text-neutral-300">
-                  Current Status: <strong className="text-white uppercase font-tech">{activeBooking.status.replace(/_/g, ' ')}</strong> • Estimated Completion: <strong>{activeBooking.estimatedCompletion || 'Today, 6:30 PM'}</strong>
+                <p className="text-sm text-neutral-300">
+                  Status: <strong className="text-white font-medium capitalize">{activeBooking.status.replace(/_/g, ' ').toLowerCase()}</strong>
+                  {activeBooking.estimatedCompletion && <> · Estimated completion: <strong className="font-medium">{activeBooking.estimatedCompletion}</strong></>}
                 </p>
               </div>
 
               <button
                 onClick={() => navigate(`/service/${activeBooking.id}`)}
-                className="px-6 py-3 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/30 transition-all flex items-center justify-center gap-2 self-start md:self-auto"
+                className="px-6 py-3 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs transition-all flex items-center justify-center gap-2 self-start md:self-auto"
               >
                 <span>Track Live Progress</span>
                 <ChevronRight className="w-4 h-4" />
@@ -355,11 +362,11 @@ export const CustomerDashboard: React.FC = () => {
               { label: 'Completed Services', val: bookings.filter((b) => ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED').length, desc: 'Certified maintenance' },
               { label: 'Total Invoices', val: invoices.length, desc: 'GST compliant bills' }
             ].map((m, i) => (
-              <div key={i} className="bg-[#141416] border border-white/10 rounded-xl p-5">
-                <span className="text-xs font-tech uppercase tracking-wider text-neutral-400 block">
+              <div key={i} className="bg-[#141416] border border-white/[0.06] rounded-2xl p-5">
+                <span className="text-xs text-neutral-400 block">
                   {m.label}
                 </span>
-                <span className="text-2xl sm:text-3xl font-extrabold text-white font-tech my-1 block">
+                <span className="text-3xl sm:text-4xl font-display text-white mt-2 mb-1 block">
                   {m.val}
                 </span>
                 <span className="text-[11px] text-neutral-500">{m.desc}</span>
@@ -398,7 +405,7 @@ export const CustomerDashboard: React.FC = () => {
                     </div>
                     <button
                       onClick={() => navigate('/book-service')}
-                      className="text-xs font-tech uppercase tracking-wider text-neutral-300 hover:text-white px-2.5 py-1 rounded bg-white/5 hover:bg-white/10"
+                      className="text-xs font-tech text-neutral-300 hover:text-white px-2.5 py-1 rounded bg-white/5 hover:bg-white/10"
                     >
                       Book Service
                     </button>
@@ -431,7 +438,7 @@ export const CustomerDashboard: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-xs font-bold text-[#ff5500]">{b.id}</span>
-                        <span className="text-xs font-tech uppercase text-neutral-400">
+                        <span className="text-xs font-tech text-neutral-400">
                           {b.serviceDate}
                         </span>
                       </div>
@@ -440,7 +447,7 @@ export const CustomerDashboard: React.FC = () => {
                     </div>
                     <button
                       onClick={() => navigate(`/service/${b.id}`)}
-                      className="px-3 py-1.5 rounded-lg bg-[#ff5500]/15 text-[#ff5500] hover:bg-[#ff5500] hover:text-white text-xs font-tech font-bold uppercase tracking-wider transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-[#ff5500]/15 text-[#ff5500] hover:bg-[#ff5500] hover:text-white text-xs font-tech font-bold transition-colors"
                     >
                       Track
                     </button>
@@ -464,7 +471,7 @@ export const CustomerDashboard: React.FC = () => {
             </div>
             <button
               onClick={() => setShowAddVehicleModal(true)}
-              className="px-4 py-2 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow"
+              className="px-4 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs flex items-center gap-1.5 shadow"
             >
               <Plus className="w-4 h-4" />
               <span>Add Vehicle</span>
@@ -517,7 +524,7 @@ export const CustomerDashboard: React.FC = () => {
                 <div className="pt-3 border-t border-white/10 flex gap-2">
                   <button
                     onClick={() => navigate('/book-service')}
-                    className="w-full py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider transition-colors shadow"
+                    className="w-full py-2.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs transition-colors shadow"
                   >
                     Schedule Service
                   </button>
@@ -540,7 +547,7 @@ export const CustomerDashboard: React.FC = () => {
             </div>
             <button
               onClick={() => navigate('/book-service')}
-              className="px-4 py-2 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs uppercase tracking-wider flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>New Booking</span>
@@ -557,7 +564,7 @@ export const CustomerDashboard: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm font-bold text-[#ff5500]">{b.id}</span>
                     <span
-                      className={`text-[10px] font-tech font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                      className={`text-[11px] font-tech font-bold px-2.5 py-0.5 rounded-full ${
                         ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED'
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : 'bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30'
@@ -581,7 +588,7 @@ export const CustomerDashboard: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => navigate(`/service/${b.id}`)}
-                    className="px-4 py-2 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow"
+                    className="px-4 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs shadow"
                   >
                     Track Live
                   </button>
@@ -647,22 +654,22 @@ export const CustomerDashboard: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-[10px] font-tech uppercase text-neutral-500 block">Service Package</span>
+                      <span className="text-[11px] font-tech text-neutral-500 block">Service Package</span>
                       <strong className="text-neutral-200">{rec.serviceType}</strong>
                     </div>
                     <div>
-                      <span className="text-[10px] font-tech uppercase text-neutral-500 block">Odometer Reading</span>
+                      <span className="text-[11px] font-tech text-neutral-500 block">Odometer Reading</span>
                       <span className="font-mono text-neutral-300">{rec.odometer.toLocaleString('en-IN')} KM</span>
                     </div>
                     <div>
-                      <span className="text-[10px] font-tech uppercase text-neutral-500 block">Assigned Technician</span>
+                      <span className="text-[11px] font-tech text-neutral-500 block">Assigned Technician</span>
                       <span className="text-neutral-300">{rec.technicianName}</span>
                     </div>
                   </div>
 
                   {rec.partsReplaced && rec.partsReplaced.length > 0 && (
                     <div className="pt-2 border-t border-white/5">
-                      <span className="text-[10px] font-tech uppercase text-neutral-500 block mb-1.5">
+                      <span className="text-[11px] font-tech text-neutral-500 block mb-1.5">
                         OEM Parts Installed
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -685,13 +692,13 @@ export const CustomerDashboard: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => navigate(`/service/${rec.bookingId || 'TORQX-2026-00482'}`)}
-                        className="text-[#ff5500] hover:underline font-tech uppercase text-xs flex items-center gap-1"
+                      {rec.bookingId && <button
+                        onClick={() => navigate(`/service/${rec.bookingId}`)}
+                        className="text-[#ff5500] hover:underline font-tech text-xs flex items-center gap-1"
                       >
                         <span>View Inspection & Invoice</span>
                         <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </div>
@@ -728,7 +735,7 @@ export const CustomerDashboard: React.FC = () => {
                       <span className="text-xs text-neutral-400 block">{inv.date}</span>
                     </div>
                     <span
-                      className={`px-3 py-0.5 rounded-full text-[10px] font-tech font-bold uppercase tracking-wider ${
+                      className={`px-3 py-0.5 rounded-full text-[11px] font-tech font-bold ${
                         inv.paymentStatus === 'paid'
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
@@ -761,14 +768,14 @@ export const CustomerDashboard: React.FC = () => {
                   {inv.paymentStatus === 'pending' ? (
                     <button
                       onClick={() => setPayingInvoice(inv)}
-                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider shadow"
+                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs shadow"
                     >
                       Pay Online Now (UPI / Card)
                     </button>
                   ) : (
                     <button
                       onClick={() => navigate(`/service/${inv.bookingId}`)}
-                      className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech font-bold text-xs uppercase tracking-wider"
+                      className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech font-bold text-xs"
                     >
                       View Tax Invoice
                     </button>
@@ -816,7 +823,7 @@ export const CustomerDashboard: React.FC = () => {
                 <div>
                   <h4 className="font-bold text-sm text-white">{n.title}</h4>
                   <p className="text-xs text-neutral-300 mt-1">{n.message}</p>
-                  <span className="text-[10px] text-neutral-500 font-tech mt-2 block">
+                  <span className="text-[11px] text-neutral-500 font-tech mt-2 block">
                     {n.createdAt}
                   </span>
                 </div>
@@ -824,7 +831,7 @@ export const CustomerDashboard: React.FC = () => {
                 {n.link && (
                   <button
                     onClick={() => navigate(n.link!)}
-                    className="px-3 py-1.5 rounded-lg bg-[#ff5500]/15 text-[#ff5500] hover:bg-[#ff5500] hover:text-white text-xs font-tech font-bold uppercase tracking-wider shrink-0 transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-[#ff5500]/15 text-[#ff5500] hover:bg-[#ff5500] hover:text-white text-xs font-tech font-bold shrink-0 transition-colors"
                   >
                     View
                   </button>
@@ -847,40 +854,40 @@ export const CustomerDashboard: React.FC = () => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-tech uppercase text-neutral-400 mb-1">Full Name</label>
+              <label className="block text-xs font-tech text-neutral-400 mb-1">Full Name</label>
               <input
                 type="text"
                 defaultValue={currentUser.name}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
+                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-tech uppercase text-neutral-400 mb-1">Email Address</label>
+              <label className="block text-xs font-tech text-neutral-400 mb-1">Email Address</label>
               <input
                 type="email"
                 defaultValue={currentUser.email}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
+                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-tech uppercase text-neutral-400 mb-1">WhatsApp Phone Number</label>
+              <label className="block text-xs font-tech text-neutral-400 mb-1">WhatsApp Phone Number</label>
               <input
                 type="tel"
                 defaultValue={currentUser.phone}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white font-mono focus:border-[#ff5500] focus:outline-none"
+                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white font-mono focus:border-white/40 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-tech uppercase text-neutral-400 mb-1">Default Pickup Address (Pune)</label>
+              <label className="block text-xs font-tech text-neutral-400 mb-1">Default Pickup Address ({BRAND_INFO.city})</label>
               <textarea
                 rows={3}
                 defaultValue={currentUser.address}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
+                className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <button
               onClick={() => alert('Profile details updated successfully!')}
-              className="px-6 py-2.5 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs uppercase tracking-wider"
+              className="px-6 py-2.5 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs"
             >
               Save Profile Changes
             </button>
@@ -894,7 +901,7 @@ export const CustomerDashboard: React.FC = () => {
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
               <div>
-                <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
+                <span className="text-xs font-tech font-bold text-[#ff5500]">
                   Digital Vehicle Inspection (DVI)
                 </span>
                 <h3 className="text-xl font-bold text-white mt-1">Multi-Point Diagnostic Health Report</h3>
@@ -929,7 +936,7 @@ export const CustomerDashboard: React.FC = () => {
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <span className="font-bold text-white text-sm">{item.title}</span>
                     <span
-                      className={`text-[10px] font-tech font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                      className={`text-[11px] font-tech font-bold px-2 py-0.5 rounded border ${
                         item.status === 'pass'
                           ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                           : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
@@ -952,7 +959,7 @@ export const CustomerDashboard: React.FC = () => {
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
               <div>
-                <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
+                <span className="text-xs font-tech font-bold text-[#ff5500]">
                   Job Approvals & Additional Work
                 </span>
                 <h3 className="text-xl font-bold text-white mt-1">Authorize Additional Parts & Repairs</h3>
@@ -994,7 +1001,7 @@ export const CustomerDashboard: React.FC = () => {
                           <span className="text-xs font-mono font-bold text-[#ff5500]">{item.jobCardNumber}</span>
                           <span className="text-xs text-neutral-400">• {item.vehicle}</span>
                           <span
-                            className={`text-[10px] font-tech font-bold uppercase px-2 py-0.5 rounded border ${
+                            className={`text-[11px] font-tech font-bold px-2 py-0.5 rounded border ${
                               item.status === 'approved'
                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                                 : item.status === 'rejected'
@@ -1016,7 +1023,7 @@ export const CustomerDashboard: React.FC = () => {
 
                       <div className="flex items-center gap-3">
                         <div className="text-right mr-3">
-                          <span className="text-[10px] font-tech uppercase text-neutral-400 block">Total Est.</span>
+                          <span className="text-[11px] font-tech text-neutral-400 block">Total Est.</span>
                           <span className="text-lg font-bold font-mono text-white">
                             ₹{(item.partsCost + item.labourCost + Math.round((item.partsCost + item.labourCost) * 0.18)).toLocaleString('en-IN')}
                           </span>
@@ -1026,14 +1033,14 @@ export const CustomerDashboard: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => handleRespondAdditionalWork(item.jobCardId, item.id, 'approved')}
-                              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-tech font-bold text-xs uppercase flex items-center gap-1.5 shadow"
+                              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-tech font-bold text-xs flex items-center gap-1.5 shadow"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Approve</span>
                             </button>
                             <button
                               onClick={() => handleRespondAdditionalWork(item.jobCardId, item.id, 'rejected')}
-                              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white font-tech text-xs uppercase flex items-center gap-1.5 border border-white/10"
+                              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white font-tech text-xs flex items-center gap-1.5 border border-white/10"
                             >
                               <X className="w-3.5 h-3.5" />
                               <span>Decline</span>
@@ -1055,7 +1062,7 @@ export const CustomerDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="border-b border-white/10 pb-5">
-              <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
+              <span className="text-xs font-tech font-bold text-[#ff5500]">
                 Automated Preventive Maintenance
               </span>
               <h3 className="text-xl font-bold text-white mt-1">Vehicle Health & Compliance Reminders</h3>
@@ -1072,7 +1079,7 @@ export const CustomerDashboard: React.FC = () => {
                 </p>
                 <button
                   onClick={() => setShowAddVehicleModal(true)}
-                  className="px-5 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider"
+                  className="px-5 py-2.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs"
                 >
                   Add your first vehicle
                 </button>
@@ -1085,13 +1092,13 @@ export const CustomerDashboard: React.FC = () => {
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <div>
-                        <span className="text-[10px] font-tech font-bold uppercase text-[#ff5500] block">
+                        <span className="text-[11px] font-tech font-bold text-[#ff5500] block">
                           {rem.vehicle}
                         </span>
                         <h4 className="font-bold text-white text-base">{rem.title}</h4>
                       </div>
                       <span
-                        className={`text-[10px] font-tech font-bold uppercase px-2 py-0.5 rounded border ${
+                        className={`text-[11px] font-tech font-bold px-2 py-0.5 rounded border ${
                           rem.badgeColor === 'red'
                             ? 'bg-red-500/10 text-red-400 border-red-500/25'
                             : rem.badgeColor === 'amber'
@@ -1107,7 +1114,7 @@ export const CustomerDashboard: React.FC = () => {
                   </div>
                   <button
                     onClick={() => navigate('/book-service')}
-                    className="self-start px-4 py-2 rounded-xl bg-white/5 hover:bg-[#ff5500] hover:text-white text-neutral-200 font-tech text-xs uppercase tracking-wider border border-white/10 transition-colors"
+                    className="self-start px-4 py-2 rounded-xl bg-white/5 hover:bg-[#ff5500] hover:text-white text-neutral-200 font-tech text-xs border border-white/10 transition-colors"
                   >
                     {rem.action}
                   </button>
@@ -1123,7 +1130,7 @@ export const CustomerDashboard: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
             <div className="border-b border-white/10 pb-5">
-              <span className="text-xs font-tech font-bold uppercase tracking-widest text-[#ff5500]">
+              <span className="text-xs font-tech font-bold text-[#ff5500]">
                 Exclusive Member Benefits
               </span>
               <h3 className="text-xl font-bold text-white mt-1">Owner Privileges & Workshop Vouchers</h3>
@@ -1156,15 +1163,15 @@ export const CustomerDashboard: React.FC = () => {
                   desc: 'Government registered emissions test and certificate included with periodic maintenance.'
                 }
               ].map((offer, idx) => (
-                <div key={idx} className="bg-gradient-to-br from-black/40 to-black/20 border border-white/10 rounded-xl p-5 flex flex-col justify-between">
+                <div key={idx} className="bg-[#141416] border border-white/[0.06] rounded-2xl p-6 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-tech uppercase text-neutral-400">{offer.valid}</span>
-                      <span className="px-2 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] font-tech text-[10px] font-bold uppercase">
+                      <span className="text-xs font-tech text-neutral-400">{offer.valid}</span>
+                      <span className="px-2 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] font-tech text-[11px] font-bold">
                         Active
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-black/60 border border-dashed border-white/20 font-mono font-bold text-base text-center text-amber-400 tracking-wider mb-3">
+                    <div className="p-2.5 rounded-lg bg-black/60 border border-dashed border-white/20 font-mono font-bold text-base text-center text-amber-400 mb-3">
                       {offer.code}
                     </div>
                     <h4 className="font-bold text-white text-sm mb-1">{offer.title}</h4>
@@ -1178,7 +1185,7 @@ export const CustomerDashboard: React.FC = () => {
                       setCouponCopied(offer.code);
                       setTimeout(() => setCouponCopied(null), 2500);
                     }}
-                    className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white font-tech text-xs uppercase tracking-wider border border-white/10"
+                    className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white font-tech text-xs border border-white/10"
                   >
                     {couponCopied === offer.code ? '✓ Code Copied!' : 'Copy Promo Code'}
                   </button>
@@ -1205,7 +1212,7 @@ export const CustomerDashboard: React.FC = () => {
 
             <form onSubmit={handleAddVehicleSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block font-tech uppercase text-neutral-400 mb-1">Brand</label>
+                <label className="block font-tech text-neutral-400 mb-1">Brand</label>
                 <select
                   value={newBrand}
                   onChange={(e) => {
@@ -1226,7 +1233,7 @@ export const CustomerDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech uppercase text-neutral-400 mb-1">Model</label>
+                <label className="block font-tech text-neutral-400 mb-1">Model</label>
                 <input
                   type="text"
                   required
@@ -1237,7 +1244,7 @@ export const CustomerDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech uppercase text-neutral-400 mb-1">Variant</label>
+                <label className="block font-tech text-neutral-400 mb-1">Variant</label>
                 <input
                   type="text"
                   required
@@ -1248,7 +1255,7 @@ export const CustomerDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech uppercase text-neutral-400 mb-1">Registration Number</label>
+                <label className="block font-tech text-neutral-400 mb-1">Registration Number</label>
                 <input
                   type="text"
                   required
@@ -1261,7 +1268,7 @@ export const CustomerDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-1">Fuel Type</label>
+                  <label className="block font-tech text-neutral-400 mb-1">Fuel Type</label>
                   <select
                     value={newFuel}
                     onChange={(e) => setNewFuel(e.target.value as any)}
@@ -1275,7 +1282,7 @@ export const CustomerDashboard: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-1">Odometer KM</label>
+                  <label className="block font-tech text-neutral-400 mb-1">Odometer KM</label>
                   <input
                     type="number"
                     value={newKm}
@@ -1289,13 +1296,13 @@ export const CustomerDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddVehicleModal(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 text-neutral-300 font-tech uppercase"
+                  className="px-4 py-2 rounded-xl bg-white/5 text-neutral-300 font-tech"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#ff5500] text-white font-tech font-bold uppercase shadow"
+                  className="px-5 py-2 rounded-xl bg-[#ff5500] text-white font-tech font-bold shadow"
                 >
                   Add to Garage
                 </button>
@@ -1333,8 +1340,8 @@ export const CustomerDashboard: React.FC = () => {
               <div className="space-y-4 text-xs">
                 <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 flex justify-between items-center">
                   <div>
-                    <span className="text-neutral-400 block font-tech uppercase">Amount Payable</span>
-                    <strong className="text-xl font-extrabold text-white font-mono">
+                    <span className="text-neutral-400 block font-tech">Amount Payable</span>
+                    <strong className="text-xl font-semibold text-white font-mono">
                       ₹{payingInvoice.total.toLocaleString('en-IN')}
                     </strong>
                   </div>
@@ -1344,12 +1351,12 @@ export const CustomerDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-tech uppercase text-neutral-400 mb-2">Select Payment Method</label>
+                  <label className="block font-tech text-neutral-400 mb-2">Select Payment Method</label>
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('UPI')}
-                      className={`p-3 rounded-xl border text-center font-tech uppercase tracking-wider flex items-center justify-center gap-2 ${
+                      className={`p-3 rounded-xl border text-center font-tech flex items-center justify-center gap-2 ${
                         paymentMethod === 'UPI'
                           ? 'bg-[#ff5500]/15 border-[#ff5500] text-white font-bold'
                           : 'bg-black/30 border-white/10 text-neutral-400'
@@ -1361,7 +1368,7 @@ export const CustomerDashboard: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('Card')}
-                      className={`p-3 rounded-xl border text-center font-tech uppercase tracking-wider flex items-center justify-center gap-2 ${
+                      className={`p-3 rounded-xl border text-center font-tech flex items-center justify-center gap-2 ${
                         paymentMethod === 'Card'
                           ? 'bg-[#ff5500]/15 border-[#ff5500] text-white font-bold'
                           : 'bg-black/30 border-white/10 text-neutral-400'
@@ -1387,7 +1394,7 @@ export const CustomerDashboard: React.FC = () => {
                   type="button"
                   disabled={paymentProcessing}
                   onClick={handleExecutePayment}
-                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-all flex items-center justify-center gap-2"
                 >
                   {paymentProcessing ? (
                     <span>Processing Payment...</span>

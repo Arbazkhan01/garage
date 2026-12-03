@@ -75,7 +75,7 @@ export const ServiceTracker: React.FC = () => {
   const [changeNotes, setChangeNotes] = useState('');
   const [changeSubmitted, setChangeSubmitted] = useState(false);
 
-  const currentId = bookingId || 'TORQX-2026-00482';
+  const currentId = bookingId ?? '';
 
   const loadData = async () => {
     try {
@@ -219,16 +219,16 @@ export const ServiceTracker: React.FC = () => {
   if (!booking) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center text-neutral-400">
-        <Car className="w-12 h-12 text-neutral-600 mb-4 animate-pulse" />
-        <h3 className="text-xl font-bold text-white mb-2">Booking Record Not Found</h3>
-        <p className="text-sm max-w-md mb-6">
-          We could not locate booking reference ID "{currentId}". You can view our demo vehicle tracker.
+        <Car className="w-10 h-10 text-neutral-600 mb-5" />
+        <h2 className="text-3xl text-white mb-3">Booking not found</h2>
+        <p className="text-sm max-w-md mb-8">
+          We could not find a booking with reference "{currentId}". Check the ID and try again.
         </p>
         <button
-          onClick={() => navigate('/service/TORQX-2026-00482')}
-          className="px-6 py-2.5 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs uppercase tracking-wider"
+          onClick={() => navigate('/track')}
+          className="px-7 py-3 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors"
         >
-          Track Demo BMW 330i
+          Track another booking
         </button>
       </div>
     );
@@ -238,38 +238,41 @@ export const ServiceTracker: React.FC = () => {
   const remainingBalance = invoice?.remainingAmount ?? (invoice ? invoice.total - (invoice.paidAmount || 0) : 0);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 space-y-8">
       {/* Top Banner Card: Vehicle & Bay Info */}
-      <div className="bg-gradient-to-r from-[#171719] via-[#141416] to-[#0d0d0d] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#ff5500]/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="bg-[#141416] border border-white/[0.06] rounded-2xl p-7 sm:p-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           {/* Vehicle & Customer Info */}
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 text-xs font-tech font-bold uppercase tracking-wider">
-                Active Service ID: {booking.id}
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-7 h-px bg-[#ff5500]" />
+              <span className="eyebrow">Live service tracker</span>
+            </div>
+            <h1 className="text-4xl sm:text-5xl text-white leading-[1.05]">
+              {booking.vehicleBrand} {booking.vehicleModel}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 mt-4">
+              <span className="px-3 py-1 rounded-full border border-white/15 text-xs font-mono text-neutral-200">
+                {booking.id}
               </span>
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-tech text-neutral-300">
-                {booking.bayNumber || 'Bay 01 - Diagnostic Hub'}
-              </span>
+              {booking.bayNumber && (
+                <span className="px-3 py-1 rounded-full border border-white/15 text-xs text-neutral-300">
+                  {booking.bayNumber}
+                </span>
+              )}
               {booking.jobCardNumber && (
-                <span className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-xs font-mono text-cyan-400">
-                  JC: {booking.jobCardNumber}
+                <span className="px-3 py-1 rounded-full border border-white/15 text-xs font-mono text-neutral-300">
+                  Job card {booking.jobCardNumber}
                 </span>
               )}
             </div>
-
-            <h1 className="text-2xl sm:text-4xl font-display font-extrabold text-white tracking-wide">
-              {booking.vehicleBrand} {booking.vehicleModel}
-            </h1>
-            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+            <p className="text-sm text-neutral-400 mt-3">
               {booking.vehicleVariant} • Reg: <strong className="text-neutral-200 font-mono">{booking.vehicleRegNumber}</strong> • Owner: <strong className="text-white">{booking.customerName}</strong>
             </p>
           </div>
 
           {/* Master Tech Card & Estimated Completion */}
-          <div className="flex flex-wrap items-center gap-4 bg-black/40 p-4 rounded-xl border border-white/10">
+          <div className="flex flex-wrap items-center gap-5 p-5 rounded-2xl border border-white/10">
             {technician && (
               <div className="flex items-center gap-3">
                 <img
@@ -278,7 +281,7 @@ export const ServiceTracker: React.FC = () => {
                   className="w-12 h-12 rounded-full object-cover border-2 border-[#ff5500]/40 shadow"
                 />
                 <div>
-                  <span className="text-[10px] text-neutral-400 uppercase font-tech block">
+                  <span className="text-[11px] text-neutral-400 font-tech block">
                     Assigned Master Technician
                   </span>
                   <h4 className="font-bold text-sm text-white">{technician.name}</h4>
@@ -290,16 +293,18 @@ export const ServiceTracker: React.FC = () => {
             <div className="h-10 w-px bg-white/10 hidden sm:block" />
 
             <div>
-              <span className="text-[10px] text-neutral-400 uppercase font-tech block">
+              <span className="text-[11px] text-neutral-400 font-tech block">
                 Estimated Delivery
               </span>
-              <span className="text-sm font-extrabold text-white font-tech">
-                {booking.deliveryTimestamp || 'Today, 6:30 PM'}
+              <span className="text-sm font-semibold text-white font-tech">
+                {booking.deliveryTimestamp || 'To be confirmed'}
               </span>
-              <div className="flex items-center gap-1.5 text-xs text-emerald-400 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>On Schedule</span>
-              </div>
+              {booking.deliveryTimestamp && (
+                <div className="flex items-center gap-1.5 text-xs text-emerald-400 mt-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>On Schedule</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -308,12 +313,12 @@ export const ServiceTracker: React.FC = () => {
         <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           {isStaff ? (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-tech text-neutral-400 uppercase text-[11px]">
+            <span className="font-tech text-neutral-400 text-[11px]">
               Workflow Controls (staff):
             </span>
             <button
               onClick={handleAdvanceStatus}
-              className="px-3 py-1.5 rounded bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech uppercase text-[11px] font-bold tracking-wider transition-colors shadow flex items-center gap-1"
+              className="px-3 py-1.5 rounded bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech text-[11px] font-bold transition-colors shadow flex items-center gap-1"
             >
               <span>Advance Stage</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -339,7 +344,7 @@ export const ServiceTracker: React.FC = () => {
               href={`https://wa.me/${BRAND_INFO.whatsappNumber}?text=Inquiry%20regarding%20booking%20${booking.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-tech text-xs tracking-wider transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-tech text-xs transition-colors"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Service Advisor WhatsApp</span>
@@ -362,7 +367,7 @@ export const ServiceTracker: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-3 font-tech text-xs uppercase tracking-wider border-b-2 transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-3 font-tech text-xs border-b-2 transition-all shrink-0 ${
                 isActive
                   ? 'border-[#ff5500] text-white font-bold bg-white/5'
                   : 'border-transparent text-neutral-400 hover:text-white hover:bg-white/5'
@@ -371,10 +376,10 @@ export const ServiceTracker: React.FC = () => {
               <Icon className={`w-4 h-4 ${isActive ? 'text-[#ff5500]' : 'text-neutral-500'}`} />
               <span>{tab.label}</span>
               {tab.id === 'quotation' && quotation?.status === 'pending' && (
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
               )}
               {tab.id === 'invoice' && !invoicePaid && (
-                <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 text-[10px] font-bold">
+                <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold">
                   DUE
                 </span>
               )}
@@ -397,7 +402,7 @@ export const ServiceTracker: React.FC = () => {
               </p>
             </div>
             <div className="text-right">
-              <span className="text-[11px] font-tech uppercase text-neutral-400 block">Overall Progress</span>
+              <span className="text-[11px] font-tech text-neutral-400 block">Overall Progress</span>
               <span className="text-lg font-mono font-bold text-emerald-400">
                 {Math.round(((currentStageIndex + 1) / (LIFECYCLE_STAGES.length - 1)) * 100)}% Completed
               </span>
@@ -416,9 +421,9 @@ export const ServiceTracker: React.FC = () => {
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10 transition-all ${
                       isPast
-                        ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/20'
+                        ? 'bg-emerald-500 text-black'
                         : isCurrent
-                        ? 'bg-[#ff5500] text-white ring-4 ring-[#ff5500]/30 shadow-lg shadow-[#ff5500]/40 animate-pulse'
+                        ? 'bg-[#ff5500] text-white ring-4 ring-[#ff5500]/30 animate-pulse'
                         : 'bg-[#1e1e1e] text-neutral-500 border border-white/10'
                     }`}
                   >
@@ -443,14 +448,14 @@ export const ServiceTracker: React.FC = () => {
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-tech font-bold uppercase text-neutral-400">
+                        <span className="text-xs font-tech font-bold text-neutral-400">
                           Step {String(idx + 1).padStart(2, '0')}
                         </span>
                         <h4 className="font-bold text-base text-white">{stage.label}</h4>
                       </div>
 
                       {isCurrent && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#ff5500] text-white text-[10px] font-tech font-bold uppercase tracking-wider self-start sm:self-auto">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#ff5500] text-white text-[11px] font-tech font-bold self-start sm:self-auto">
                           Active Phase
                         </span>
                       )}
@@ -475,7 +480,7 @@ export const ServiceTracker: React.FC = () => {
           {/* Health Score Overview */}
           <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
-              <span className="text-xs font-tech uppercase tracking-widest text-[#ff5500]">
+              <span className="text-xs font-tech text-[#ff5500]">
                 {BRAND_INFO.shortName} Precision Health Audit
               </span>
               <h3 className="text-2xl font-bold text-white">60-Point Diagnostic Inspection Report</h3>
@@ -501,12 +506,12 @@ export const ServiceTracker: React.FC = () => {
                     fill="transparent"
                   />
                 </svg>
-                <span className="absolute font-mono font-extrabold text-xl text-white">
+                <span className="absolute font-mono font-semibold text-xl text-white">
                   {inspection.overallHealthScore}%
                 </span>
               </div>
               <div>
-                <span className="text-xs font-tech uppercase text-neutral-400 block">Overall Score</span>
+                <span className="text-xs font-tech text-neutral-400 block">Overall Score</span>
                 <strong className="text-sm text-emerald-400 font-bold">Factory Certified</strong>
                 <span className="text-[11px] text-neutral-500 block">Inspection Date: {inspection.date}</span>
               </div>
@@ -530,7 +535,7 @@ export const ServiceTracker: React.FC = () => {
                   <div className="flex justify-between items-center border-b border-white/5 pb-2">
                     <h4 className="font-bold text-sm text-white">{cat.title}</h4>
                     <span
-                      className={`text-[10px] font-tech font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeClass}`}
+                      className={`text-[11px] font-tech font-bold px-2 py-0.5 rounded border ${badgeClass}`}
                     >
                       {categoryBadge}
                     </span>
@@ -555,8 +560,8 @@ export const ServiceTracker: React.FC = () => {
         <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div>
-              <span className="text-xs font-tech uppercase tracking-widest text-[#ff5500]">
-                Digital Quotation {quotation?.quotationNumber || 'TORQX-Q-00482'}
+              <span className="text-xs font-tech text-[#ff5500]">
+                Digital Quotation {quotation?.quotationNumber ?? ''}
               </span>
               <h3 className="text-xl font-bold text-white mt-1">Itemized Parts & Labour Scope</h3>
               <p className="text-xs text-neutral-400">
@@ -566,7 +571,7 @@ export const ServiceTracker: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <span
-                className={`px-3 py-1 rounded-full text-xs font-tech font-bold uppercase tracking-wider ${
+                className={`px-3 py-1 rounded-full text-xs font-tech font-bold ${
                   quotation?.status === 'approved'
                     ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                     : quotation?.status === 'rejected'
@@ -592,7 +597,7 @@ export const ServiceTracker: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/10 text-neutral-400 font-tech uppercase tracking-wider">
+                <tr className="border-b border-white/10 text-neutral-400 font-tech">
                   <th className="py-3 px-2">Scope Item / Component</th>
                   <th className="py-3 px-2">Classification</th>
                   <th className="py-3 px-2">Warranty</th>
@@ -604,7 +609,7 @@ export const ServiceTracker: React.FC = () => {
                   <tr key={item.id} className="hover:bg-white/5 transition-colors">
                     <td className="py-3 px-2 text-white font-medium">{item.name}</td>
                     <td className="py-3 px-2">
-                      <span className="text-[10px] font-tech uppercase px-2 py-0.5 rounded bg-white/5 text-neutral-400">
+                      <span className="text-[11px] font-tech px-2 py-0.5 rounded bg-white/5 text-neutral-400">
                         {item.type}
                       </span>
                     </td>
@@ -631,14 +636,14 @@ export const ServiceTracker: React.FC = () => {
               <span className="font-mono text-white">₹{quotation?.gst.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-white/10">
-              <span className="font-tech uppercase tracking-wider">Total Quoted</span>
+              <span className="font-tech">Total Quoted</span>
               <span className="font-mono text-[#ff5500]">₹{quotation?.total.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
           {/* Action Approval Bar */}
           {quotation?.status === 'pending' && (
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-black/40 to-black/40 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
                 <h4 className="text-white font-bold text-sm">Authorize Workshop Execution</h4>
                 <p className="text-xs text-neutral-400 mt-0.5">
@@ -648,14 +653,14 @@ export const ServiceTracker: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleApproveQuotation}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider transition-colors shadow-lg shadow-emerald-600/30 flex items-center gap-1.5"
+                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors flex items-center gap-1.5"
                 >
                   <Check className="w-4 h-4" />
                   <span>Approve Scope</span>
                 </button>
                 <button
                   onClick={() => setShowChangeModal(true)}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs uppercase tracking-wider transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
                 >
                   Request Revision
                 </button>
@@ -688,7 +693,7 @@ export const ServiceTracker: React.FC = () => {
               <div className="flex items-center gap-2">
                 <h3 className="text-xl font-bold text-white">Official Tax Invoice</h3>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-tech font-bold uppercase tracking-wider ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-tech font-bold ${
                     invoicePaid
                       ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                       : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
@@ -704,7 +709,7 @@ export const ServiceTracker: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => window.print()}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs uppercase tracking-wider transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
               >
                 <Printer className="w-4 h-4" />
                 <span>Print Invoice</span>
@@ -712,7 +717,7 @@ export const ServiceTracker: React.FC = () => {
               {!invoicePaid && (
                 <button
                   onClick={() => setShowPaymentModal(true)}
-                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider transition-colors shadow-lg shadow-emerald-600/30"
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors"
                 >
                   <CreditCard className="w-4 h-4" />
                   <span>Pay Online (UPI / Card)</span>
@@ -724,14 +729,14 @@ export const ServiceTracker: React.FC = () => {
           {/* Invoice Header Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-neutral-300 bg-black/30 p-4 rounded-xl border border-white/5">
             <div>
-              <span className="text-neutral-500 uppercase font-tech block text-[10px]">Billed Customer</span>
+              <span className="text-neutral-500 font-tech block text-[11px]">Billed Customer</span>
               <strong className="text-white text-sm block">{invoice.customerName}</strong>
               <p>{invoice.customerPhone}</p>
               <p>{invoice.customerEmail}</p>
               <p className="text-neutral-400 mt-1">{invoice.customerAddress || `${BRAND_INFO.city}, ${BRAND_INFO.state}`}</p>
             </div>
             <div className="sm:text-right">
-              <span className="text-neutral-500 uppercase font-tech block text-[10px]">Invoice Summary</span>
+              <span className="text-neutral-500 font-tech block text-[11px]">Invoice Summary</span>
               <strong className="text-white text-sm block font-mono text-[#ff5500]">{invoice.invoiceNumber}</strong>
               <p>Date: {invoice.date}</p>
               <p>Vehicle: {invoice.vehicleDetails} ({invoice.vehicleReg})</p>
@@ -743,7 +748,7 @@ export const ServiceTracker: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-white/10 text-neutral-400 font-tech uppercase tracking-wider">
+                <tr className="border-b border-white/10 text-neutral-400 font-tech">
                   <th className="py-3 px-2">Description</th>
                   <th className="py-3 px-2 text-center">Qty</th>
                   <th className="py-3 px-2 text-right">Rate (INR)</th>
@@ -784,22 +789,22 @@ export const ServiceTracker: React.FC = () => {
               <span className="font-mono text-white">₹{(invoice.sgst ?? Math.round(invoice.gst / 2)).toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-white/10">
-              <span className="font-tech uppercase tracking-wider">Grand Total (Incl. GST)</span>
+              <span className="font-tech">Grand Total (Incl. GST)</span>
               <span className="font-mono text-[#ff5500]">₹{invoice.total.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-neutral-300 pt-1">
               <span>Amount Paid</span>
               <span className="font-mono text-emerald-400">₹{(invoice.paidAmount || 0).toLocaleString('en-IN')}</span>
             </div>
-            <div className="flex justify-between text-base font-extrabold text-white pt-2 border-t border-white/10">
-              <span className="font-tech uppercase tracking-wider">Balance Due</span>
+            <div className="flex justify-between text-base font-semibold text-white pt-2 border-t border-white/10">
+              <span className="font-tech">Balance Due</span>
               <span className="font-mono text-amber-400">₹{remainingBalance.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
           {/* Payment CTA Banner */}
           {!invoicePaid ? (
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-black/40 to-black/40 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
                 <h4 className="text-white font-bold text-sm flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -811,7 +816,7 @@ export const ServiceTracker: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowPaymentModal(true)}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs uppercase tracking-wider transition-colors shadow-lg shadow-emerald-600/30 shrink-0"
+                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors shrink-0"
               >
                 Pay Balance ₹{remainingBalance.toLocaleString('en-IN')}
               </button>
@@ -825,13 +830,13 @@ export const ServiceTracker: React.FC = () => {
                 <div>
                   <h4 className="text-white font-bold text-sm">Invoice Settled in Full</h4>
                   <p className="text-xs text-neutral-400">
-                    Payment verified. Transaction Ref: <strong className="font-mono text-emerald-400">TXN-TORQX-PAID</strong> • 12 Months Warranty Active.
+                    Payment verified. {invoice?.transactionId && <>Transaction Ref: <strong className="font-mono text-emerald-400">{invoice.transactionId}</strong> • </>}12 Months Warranty Active.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4" />
                 <span>Save PDF Receipt</span>
@@ -854,7 +859,7 @@ export const ServiceTracker: React.FC = () => {
               {/* Modal Header */}
               <div className="flex justify-between items-start border-b border-white/10 pb-4">
                 <div>
-                  <span className="text-xs font-tech font-bold uppercase tracking-wider text-[#ff5500]">
+                  <span className="text-xs font-tech font-bold text-[#ff5500]">
                     {BRAND_INFO.shortName} Secure Payment Gateway
                   </span>
                   <h3 className="text-xl font-bold text-white mt-1">Settle Invoice {invoice.invoiceNumber}</h3>
@@ -884,7 +889,7 @@ export const ServiceTracker: React.FC = () => {
                 <>
                   {/* Amount Options */}
                   <div className="space-y-2">
-                    <span className="text-xs font-tech uppercase text-neutral-400 block">Payment Amount</span>
+                    <span className="text-xs font-tech text-neutral-400 block">Payment Amount</span>
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
@@ -895,7 +900,7 @@ export const ServiceTracker: React.FC = () => {
                             : 'bg-black/30 border-white/10 text-neutral-400'
                         }`}
                       >
-                        <span className="text-[10px] font-tech uppercase block">Pay Full Balance</span>
+                        <span className="text-[11px] font-tech block">Pay Full Balance</span>
                         <strong className="text-base font-mono font-bold text-white">₹{remainingBalance.toLocaleString('en-IN')}</strong>
                       </button>
 
@@ -908,7 +913,7 @@ export const ServiceTracker: React.FC = () => {
                             : 'bg-black/30 border-white/10 text-neutral-400'
                         }`}
                       >
-                        <span className="text-[10px] font-tech uppercase block">Partial Advance</span>
+                        <span className="text-[11px] font-tech block">Partial Advance</span>
                         <strong className="text-base font-mono font-bold text-white">
                           ₹{Math.min(5000, remainingBalance).toLocaleString('en-IN')}
                         </strong>
@@ -918,7 +923,7 @@ export const ServiceTracker: React.FC = () => {
 
                   {/* Payment Method Selector */}
                   <div className="space-y-2">
-                    <span className="text-xs font-tech uppercase text-neutral-400 block">Select Method</span>
+                    <span className="text-xs font-tech text-neutral-400 block">Select Method</span>
                     <div className="grid grid-cols-4 gap-2">
                       {[
                         { id: 'UPI', label: 'UPI QR', icon: QrCode },
@@ -933,14 +938,14 @@ export const ServiceTracker: React.FC = () => {
                             key={m.id}
                             type="button"
                             onClick={() => setPaymentMethod(m.id as any)}
-                            className={`p-2.5 rounded-xl border text-center font-tech text-xs uppercase tracking-wider transition-all flex flex-col items-center gap-1.5 ${
+                            className={`p-2.5 rounded-xl border text-center font-tech text-xs transition-all flex flex-col items-center gap-1.5 ${
                               isSel
                                 ? 'bg-[#ff5500] text-white border-[#ff5500] font-bold shadow'
                                 : 'bg-black/40 border-white/10 text-neutral-400 hover:text-white'
                             }`}
                           >
                             <Icon className="w-4 h-4" />
-                            <span className="text-[10px]">{m.label}</span>
+                            <span className="text-[11px]">{m.label}</span>
                           </button>
                         );
                       })}
@@ -958,7 +963,7 @@ export const ServiceTracker: React.FC = () => {
                         />
                       </div>
                       <div className="space-y-1.5 text-xs">
-                        <span className="text-[10px] font-tech uppercase text-neutral-400 block">Scan with GPay, PhonePe, Paytm</span>
+                        <span className="text-[11px] font-tech text-neutral-400 block">Scan with GPay, PhonePe, Paytm</span>
                         <div className="flex items-center gap-2 justify-center sm:justify-start">
                           <code className="text-white font-mono bg-white/10 px-2 py-0.5 rounded text-xs">{BRAND_INFO.upiId}</code>
                           <button
@@ -979,31 +984,31 @@ export const ServiceTracker: React.FC = () => {
                   {paymentMethod === 'Card' && (
                     <div className="space-y-3">
                       <div>
-                        <label className="text-[10px] font-tech uppercase text-neutral-400 block mb-1">Card Number</label>
+                        <label className="text-[11px] font-tech text-neutral-400 block mb-1">Card Number</label>
                         <input
                           type="text"
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
-                          className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white font-mono focus:border-[#ff5500] focus:outline-none"
+                          className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] font-tech uppercase text-neutral-400 block mb-1">Expiry MM/YY</label>
+                          <label className="text-[11px] font-tech text-neutral-400 block mb-1">Expiry MM/YY</label>
                           <input
                             type="text"
                             value={cardExpiry}
                             onChange={(e) => setCardExpiry(e.target.value)}
-                            className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white font-mono focus:border-[#ff5500] focus:outline-none"
+                            className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-tech uppercase text-neutral-400 block mb-1">CVV</label>
+                          <label className="text-[11px] font-tech text-neutral-400 block mb-1">CVV</label>
                           <input
                             type="password"
                             value={cardCvv}
                             onChange={(e) => setCardCvv(e.target.value)}
-                            className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white font-mono focus:border-[#ff5500] focus:outline-none"
+                            className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -1012,11 +1017,11 @@ export const ServiceTracker: React.FC = () => {
 
                   {paymentMethod === 'Net Banking' && (
                     <div className="space-y-2">
-                      <label className="text-[10px] font-tech uppercase text-neutral-400 block">Select Banking Institution</label>
+                      <label className="text-[11px] font-tech text-neutral-400 block">Select Banking Institution</label>
                       <select
                         value={selectedBank}
                         onChange={(e) => setSelectedBank(e.target.value)}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white focus:border-[#ff5500] focus:outline-none"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white focus:border-white/40 focus:outline-none"
                       >
                         <option value="HDFC Bank">HDFC Bank</option>
                         <option value="ICICI Bank">ICICI Bank</option>
@@ -1039,7 +1044,7 @@ export const ServiceTracker: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowPaymentModal(false)}
-                      className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white font-tech text-xs uppercase"
+                      className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white font-tech text-xs"
                     >
                       Cancel
                     </button>
@@ -1048,7 +1053,7 @@ export const ServiceTracker: React.FC = () => {
                       type="button"
                       disabled={isProcessingPayment}
                       onClick={handleExecutePayment}
-                      className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/30 flex items-center gap-2"
+                      className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-tech font-bold text-xs flex items-center gap-2"
                     >
                       {isProcessingPayment ? (
                         <>
@@ -1103,19 +1108,19 @@ export const ServiceTracker: React.FC = () => {
                     value={changeNotes}
                     onChange={(e) => setChangeNotes(e.target.value)}
                     placeholder="e.g. Please defer the front brake pad replacement until the next service. Proceed with synthetic oil change and AC servicing only."
-                    className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white focus:border-[#ff5500] focus:outline-none"
+                    className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white focus:border-white/40 focus:outline-none"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowChangeModal(false)}
-                      className="px-4 py-2 rounded-xl bg-white/5 text-neutral-400 text-xs font-tech uppercase"
+                      className="px-4 py-2 rounded-xl bg-white/5 text-neutral-400 text-xs font-tech"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white text-xs font-tech font-bold uppercase"
+                      className="px-5 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white text-xs font-tech font-bold"
                     >
                       Submit Revision Request
                     </button>

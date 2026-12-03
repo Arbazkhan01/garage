@@ -118,7 +118,7 @@ export class PricingService {
     if (couponCode) {
       const coupons = this.getAllCoupons();
       const found = coupons.find(
-        (c) => c.code.toUpperCase() === couponCode.trim().toUpperCase() && c.active
+        (c) => c.code.toUpperCase() === couponCode.trim().toUpperCase() && this.isCouponUsable(c)
       );
 
       if (found && subtotal >= found.minOrder) {
@@ -202,6 +202,13 @@ export class PricingService {
     return DataStore.coupons.length > 0 ? DataStore.coupons : INITIAL_COUPONS;
   }
 
+  /** Active and not past its validUntil date (YYYY-MM-DD, local time), matching the backend's check. */
+  private static isCouponUsable(c: Coupon): boolean {
+    if (!c.active) return false;
+    const today = new Date().toLocaleDateString('en-CA'); // en-CA formats as YYYY-MM-DD
+    return !c.validUntil || c.validUntil >= today;
+  }
+
   public static validateCoupon(code: string, subtotal: number): {
     valid: boolean;
     discountAmount: number;
@@ -214,7 +221,7 @@ export class PricingService {
 
     const coupons = this.getAllCoupons();
     const found = coupons.find(
-      (c) => c.code.toUpperCase() === code.trim().toUpperCase() && c.active
+      (c) => c.code.toUpperCase() === code.trim().toUpperCase() && this.isCouponUsable(c)
     );
 
     if (!found) {
