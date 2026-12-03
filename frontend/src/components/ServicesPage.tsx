@@ -128,7 +128,7 @@ export const ServicesPage: React.FC = () => {
                   </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-semibold text-white mb-2">{service.title}</h3>
-                <p className="text-sm text-neutral-400 leading-relaxed">{service.description}</p>
+                <p className="text-sm text-neutral-400 leading-relaxed">{service.shortDesc}</p>
               </div>
 
               <ul className="lg:col-span-4 space-y-2 text-sm text-neutral-300">

@@ -2,7 +2,7 @@ import { Car, Wrench, ChevronRight, ShieldCheck } from 'lucide-react';
 import { type CustomerDashboardModel } from './useCustomerDashboard';
 
 export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
-  const { navigate, serviceHistory } = m;
+  const { navigate, serviceHistory, jobCards } = m;
   return (
     <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -26,7 +26,9 @@ export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
         </div>
       ) : (
         <div className="space-y-4">
-          {serviceHistory.map((rec) => (
+          {serviceHistory.map((rec) => {
+            const bookingId = jobCards.find((j) => j.jobCardNumber === rec.jobCardNumber)?.bookingId;
+            return (
             <div
               key={rec.id}
               className="bg-black/40 border border-white/10 rounded-xl p-5 hover:border-white/20 transition-all space-y-4"
@@ -37,8 +39,8 @@ export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
                     <Car className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-base text-white">{rec.vehicleDetails}</h4>
-                    <span className="text-neutral-400 font-mono text-xs">{rec.vehicleRegNumber}</span>
+                    <h4 className="font-bold text-base text-white">{rec.vehicleName}</h4>
+                    <span className="text-neutral-400 font-mono text-xs">{rec.vehicleReg}</span>
                   </div>
                 </div>
 
@@ -70,13 +72,13 @@ export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
                 </div>
               </div>
 
-              {rec.partsReplaced && rec.partsReplaced.length > 0 && (
+              {rec.partsUsed && rec.partsUsed.length > 0 && (
                 <div className="pt-2 border-t border-white/5">
                   <span className="text-[11px] font-tech text-neutral-500 block mb-1.5">
                     OEM Parts Installed
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {rec.partsReplaced.map((part, pIdx) => (
+                    {rec.partsUsed.map((part, pIdx) => (
                       <span
                         key={pIdx}
                         className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[11px] font-mono text-neutral-300"
@@ -91,12 +93,12 @@ export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
               <div className="pt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-emerald-400">
                   <ShieldCheck className="w-4 h-4" />
-                  <span>{rec.warrantyPeriod || '12 Months / 20,000 km Warranty'}</span>
+                  <span>12 Months / 20,000 km Warranty</span>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {rec.bookingId && <button
-                    onClick={() => navigate(`/service/${rec.bookingId}`)}
+                  {bookingId && <button
+                    onClick={() => navigate(`/service/${bookingId}`)}
                     className="text-[#ff5500] hover:underline font-tech text-xs flex items-center gap-1"
                   >
                     <span>View Inspection & Invoice</span>
@@ -105,7 +107,8 @@ export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

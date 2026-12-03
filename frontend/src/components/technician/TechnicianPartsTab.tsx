@@ -28,7 +28,7 @@ export const TechnicianPartsTab = ({ m }: { m: TechnicianDashboardModel }) => {
             <p className="text-[11px] text-neutral-400">Category: {item.category}</p>
             <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
               <span className="font-mono text-white">₹{item.sellingPrice.toLocaleString('en-IN')}</span>
-              <span className="text-neutral-500 text-[11px]">Bin: {item.location}</span>
+              <span className="text-neutral-500 text-[11px]">Bin: {item.warehouseLocation}</span>
             </div>
           </div>
         ))}

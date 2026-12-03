@@ -71,7 +71,7 @@ export const AdminDashboard: React.FC = () => {
           { label: 'Total Bookings', val: bookings.length, sub: 'All client requests' },
           { label: 'Active Job Cards', val: jobCards.filter((j) => j.jobStatus !== 'COMPLETED' && j.jobStatus !== 'CANCELLED').length, sub: 'In workshop pipeline' },
           { label: 'Bays Occupied', val: `${bays.filter((b) => b.status === 'occupied').length} / ${bays.length}`, sub: 'Hydraulic lifts active' },
-          { label: 'Low Stock Alerts', val: inventoryParts.filter((p) => p.quantity <= p.minThreshold).length, sub: 'Restock required', alert: inventoryParts.some((p) => p.quantity <= p.minThreshold) },
+          { label: 'Low Stock Alerts', val: inventoryParts.filter((p) => p.stockQuantity <= p.minStock).length, sub: 'Restock required', alert: inventoryParts.some((p) => p.stockQuantity <= p.minStock) },
           { label: 'Gross Revenue', val: `₹${invoices.reduce((acc, i) => acc + i.total, 0).toLocaleString('en-IN')}`, sub: 'Billed & GST paid' },
           { label: 'Master Techs', val: technicians.length, sub: 'On shift roster' }
         ].map((kpi, i) => (

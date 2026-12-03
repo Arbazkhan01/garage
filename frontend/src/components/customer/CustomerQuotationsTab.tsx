@@ -62,7 +62,6 @@ export const CustomerQuotationsTab = ({ m }: { m: CustomerDashboardModel }) => {
                       </span>
                     </div>
                     <h4 className="font-bold text-white text-base">{item.description}</h4>
-                    <p className="text-xs text-neutral-400">Diagnostic finding: {item.reason}</p>
                     <div className="flex items-center gap-4 text-xs font-mono text-neutral-300 pt-1">
                       <span>Parts: ₹{item.partsCost.toLocaleString('en-IN')}</span>
                       <span>Labour: ₹{item.labourCost.toLocaleString('en-IN')}</span>

@@ -108,8 +108,7 @@ export const AdminJobCardModal = ({ m }: { m: AdminDashboardModel }) => {
                   className="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between items-center text-xs"
                 >
                   <div>
-                    <strong className="text-white block">{w.title}</strong>
-                    <p className="text-neutral-400 text-[11px]">{w.description}</p>
+                    <strong className="text-white block">{w.description}</strong>
                   </div>
                   <div className="text-right">
                     <span
