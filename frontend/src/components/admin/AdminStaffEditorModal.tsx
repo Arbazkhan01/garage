@@ -73,7 +73,7 @@ export const AdminStaffEditorModal = ({ s }: { s: StaffModel }) => {
 
           <fieldset disabled={isMe} className="space-y-2">
             <legend className={labelCls}>Role{isMe && ' (you can’t change your own role)'}</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {(Object.keys(ROLE_INFO) as StaffRole[]).map((r) => (
                 <label key={r} htmlFor={`staff-role-${r}`}
                   className={`p-3 rounded-lg border cursor-pointer text-xs space-y-1 ${role === r ? 'border-[#ff5500]/70 bg-[#ff5500]/10' : 'border-white/10 bg-black/30'}`}>

@@ -423,6 +423,8 @@ class PickupDropRequest(Base):
     vehicle_info: Mapped[str] = mapped_column(String(255), default="")
     pickup_address: Mapped[str] = mapped_column(Text, default="")
     drop_address: Mapped[str] = mapped_column(Text, default="")
+    # The driver's account when picked from the team; name/phone stay as a snapshot (and for outside drivers).
+    driver_user_id: Mapped[Optional[str]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     driver_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     driver_phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     date: Mapped[str] = mapped_column(String(20), default="")

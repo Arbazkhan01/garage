@@ -31,6 +31,7 @@ const ServiceTracker = lazy(() => import('./components/ServiceTracker').then(m =
 const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const TechnicianDashboard = lazy(() => import('./components/TechnicianDashboard').then(m => ({ default: m.TechnicianDashboard })));
+const DriverDashboard = lazy(() => import('./components/DriverDashboard').then(m => ({ default: m.DriverDashboard })));
 const ServicesPage = lazy(() => import('./components/ServicesPage').then(m => ({ default: m.ServicesPage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
@@ -253,6 +254,14 @@ return (
             element={
               <RoleProtectedRoute allowedRole="technician">
                 <TechnicianDashboard />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/driver/*"
+            element={
+              <RoleProtectedRoute allowedRole="driver">
+                <DriverDashboard />
               </RoleProtectedRoute>
             }
           />

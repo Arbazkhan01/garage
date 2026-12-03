@@ -42,8 +42,14 @@ DEMO_LOGINS = {
         "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
         "memberSince": "January 2022",
     },
+    "user-driver1": {
+        "id": "user-driver1", "name": "Ramesh Sawant", "email": "ramesh@torqx.com", "phone": "+91 98877 66554",
+        "role": "driver", "address": "Pickup & Drop desk, TORQX Autocare, Pune", "memberSince": "March 2023",
+    },
 }
 TECHNICIAN_USER_LINKS = {"tech-1": "user-tech1"}
+# Seeded pickup requests whose driver (by name) has a demo login.
+DRIVER_USER_LINKS = {"Ramesh Sawant": "user-driver1"}
 
 
 def build(model: type, row: dict[str, Any], **overrides: Any):
@@ -138,7 +144,9 @@ def seed(db) -> dict[str, int]:
         invoices.append(build(m.Invoice, inv, paid_amount=paid, remaining_amount=inv.get("remainingAmount", max(0, inv["total"] - paid))))
     add_all("invoices", invoices)
 
-    add_all("pickup_drop_requests", [build(m.PickupDropRequest, p) for p in data["pickupDropRequests"]])
+    add_all("pickup_drop_requests", [
+        build(m.PickupDropRequest, p, driver_user_id=DRIVER_USER_LINKS.get(p.get("driverName"))) for p in data["pickupDropRequests"]
+    ])
     add_all("notifications", [build(m.Notification, n) for n in data["notifications"]])
     add_all("audit_logs", [build(m.AuditLog, a) for a in data["auditLogs"]])
     add_all("service_history", [build(m.ServiceHistory, h) for h in data["serviceHistory"]])
@@ -172,7 +180,7 @@ def main() -> None:
 
     for name, n in counts.items():
         print(f"  {name:<22}{n}")
-    print(f"\nDone. Demo logins (password '{DEMO_PASSWORD}'): vikram@torqx.com, admin@torqx.com, rahul@torqx.com")
+    print(f"\nDone. Demo logins (password '{DEMO_PASSWORD}'): vikram@torqx.com, admin@torqx.com, rahul@torqx.com, ramesh@torqx.com (driver)")
 
 
 if __name__ == "__main__":

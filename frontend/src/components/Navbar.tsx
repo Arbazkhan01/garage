@@ -173,6 +173,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
               </button>
             )}
 
+            {currentUser?.role === 'driver' && (
+              <button
+                onClick={() => handleNavigation('/driver')}
+                className="px-2.5 xl:px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors whitespace-nowrap text-violet-300 hover:text-violet-200"
+              >
+                My Trips
+              </button>
+            )}
+
             {(currentUser?.role === 'admin' || currentUser?.role === 'staff') && (
               <button
                 onClick={() => handleNavigation('/admin')}
@@ -293,6 +302,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
                 >
                   <span>Technician Workshop</span>
                   <ChevronRight className="w-4 h-4 text-cyan-400" />
+                </button>
+              )}
+
+              {currentUser?.role === 'driver' && (
+                <button
+                  onClick={() => handleNavigation('/driver')}
+                  className="flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-tech uppercase tracking-wider text-violet-300 hover:bg-white/5 transition-colors text-left"
+                >
+                  <span>My Trips</span>
+                  <ChevronRight className="w-4 h-4 text-violet-300" />
                 </button>
               )}
 

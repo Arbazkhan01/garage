@@ -18,6 +18,8 @@ import { useDialogA11y } from '../a11y';
 import { AuthService } from '../../services/authService';
 import { can } from '../../services/permissions';
 
+export const OUTSIDE_DRIVER = '__outside__';
+
 export type HistoryRow = ServiceHistoryRecord & {
   vehicleRegNumber: string;
   vehicleDetails: string;
@@ -94,6 +96,15 @@ export function useAdminDashboard() {
   const driverDialogRef = useDialogA11y<HTMLDivElement>(driverModalRequest !== null, () => setDriverModalRequest(null));
   const [driverName, setDriverName] = useState('');
   const [driverPhone, setDriverPhone] = useState('');
+  /** A driver account id, or OUTSIDE_DRIVER to type in someone who isn't on the team. */
+  const [driverUserId, setDriverUserId] = useState('');
+  const teamDrivers = PickupDropService.getTeamDrivers();
+  useEffect(() => {
+    if (!driverModalRequest) return;
+    setDriverUserId(driverModalRequest.driverUserId || teamDrivers[0]?.id || OUTSIDE_DRIVER);
+    setDriverName('');
+    setDriverPhone('');
+  }, [driverModalRequest]);
 
   const loadAll = () => {
     setBookings(BookingService.getAllBookings());
@@ -186,7 +197,10 @@ export function useAdminDashboard() {
     e.preventDefault();
     if (!driverModalRequest) return;
     try {
-      await PickupDropService.assignDriver(driverModalRequest.id, driverName, driverPhone);
+      await PickupDropService.assignDriver(
+        driverModalRequest.id,
+        driverUserId === OUTSIDE_DRIVER ? { driverName, driverPhone } : { driverUserId }
+      );
       setDriverModalRequest(null);
       loadAll();
     } catch (err) {
@@ -461,6 +475,9 @@ export function useAdminDashboard() {
     handleAdjustPartStock,
     handleCreatePart,
     handleAssignDriverSubmit,
+    driverUserId,
+    setDriverUserId,
+    teamDrivers,
     handleAdvancePickupStatus,
     handleStatusChange,
     handleAssignTechnician,

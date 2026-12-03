@@ -3,6 +3,7 @@
 - admin       the owner: every permission, plus the owner-only actions (staff accounts, site settings).
 - staff       office people: only the keys in users.permissions.
 - technician  fixed access to the job cards assigned to them (see access.py), no permission keys.
+- driver      only the pickups/drops assigned to them (routers/driver.py), no permission keys.
 - customer    their own bookings, cars and invoices.
 """
 from typing import Iterable
@@ -10,9 +11,9 @@ from typing import Iterable
 from .models import User
 from .utils import serialize
 
-CUSTOMER, ADMIN, STAFF, TECHNICIAN = "customer", "admin", "staff", "technician"
-ROLES = (CUSTOMER, ADMIN, STAFF, TECHNICIAN)
-STAFF_ROLES = (ADMIN, STAFF, TECHNICIAN)  # accounts managed under /api/admin/staff
+CUSTOMER, ADMIN, STAFF, TECHNICIAN, DRIVER = "customer", "admin", "staff", "technician", "driver"
+ROLES = (CUSTOMER, ADMIN, STAFF, TECHNICIAN, DRIVER)
+STAFF_ROLES = (ADMIN, STAFF, TECHNICIAN, DRIVER)  # accounts managed under /api/admin/staff
 
 PERMISSIONS: dict[str, tuple[str, str]] = {
     # key: (label, what it allows)

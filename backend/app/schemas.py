@@ -1,7 +1,7 @@
 """Request bodies. All use camelCase JSON to match the frontend types (snake_case also accepted)."""
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .utils import to_camel
 
@@ -43,7 +43,7 @@ class ChangePasswordIn(CamelModel):
 
 
 # ------------------------------------------------------------------ staff accounts (owner only)
-StaffRole = Literal["admin", "staff", "technician"]
+StaffRole = Literal["admin", "staff", "technician", "driver"]
 StaffPassword = Field(min_length=8, max_length=72, description="Temporary password; the user must change it on first login")
 
 
@@ -309,8 +309,21 @@ class PickupCreateIn(CamelModel):
 
 
 class AssignDriverIn(CamelModel):
-    driver_name: str
-    driver_phone: str
+    """Either a driver account from the team (driverUserId), or an outside driver typed in by name and phone."""
+    driver_user_id: Optional[str] = None
+    driver_name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    driver_phone: Optional[str] = Field(default=None, min_length=7, max_length=32)
+
+    @model_validator(mode="after")
+    def _one_way(self):
+        if not self.driver_user_id and not (self.driver_name and self.driver_phone):
+            raise ValueError("Pick a driver from the team, or give an outside driver's name and phone")
+        return self
+
+
+class DriverAdvanceIn(CamelModel):
+    status: Literal["DRIVER_EN_ROUTE", "VEHICLE_PICKED_UP", "AT_WORKSHOP", "READY_FOR_DROP", "DELIVERED"]
+    note: Optional[str] = Field(default=None, max_length=500)
 
 
 class PickupStatusIn(CamelModel):

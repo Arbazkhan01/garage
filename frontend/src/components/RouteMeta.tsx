@@ -57,6 +57,7 @@ const PRIVATE_PREFIXES: [string, string][] = [
   ['/dashboard', 'My Dashboard'],
   ['/admin', 'Admin Panel'],
   ['/technician', 'Technician Portal'],
+  ['/driver', 'Driver Portal'],
   ['/service/', 'Service Status'],
 ];
 

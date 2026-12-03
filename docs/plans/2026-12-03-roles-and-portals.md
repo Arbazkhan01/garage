@@ -1,6 +1,6 @@
 # Plan: staff accounts, permissions and portal gaps
 
-Date: 2026-12-03 · Status: proposed, waiting for approval
+Date: 2026-12-03 · Status: phases 0–2 done (Alembic, staff & permissions, driver portal); 3–6 to do
 
 This plan closes the 7 gaps found in the roles review:
 

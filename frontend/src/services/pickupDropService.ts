@@ -1,4 +1,4 @@
-import { PickupDropRequest, PickupDropStatus } from '../types';
+import { PickupDropRequest, PickupDropStatus, TeamDriver } from '../types';
 import { Api } from './apiClient';
 import { DataStore } from './dataStore';
 
@@ -28,8 +28,17 @@ export class PickupDropService {
     return req;
   }
 
-  public static async assignDriver(requestId: string, driverName: string, driverPhone: string): Promise<PickupDropRequest> {
-    const req = await Api.post<PickupDropRequest>(`/api/pickup-drop/${requestId}/assign-driver`, { driverName, driverPhone });
+  /** Active driver accounts (for the assign dropdown). */
+  public static getTeamDrivers(): TeamDriver[] {
+    return DataStore.drivers;
+  }
+
+  /** Assign a driver from the team (`driverUserId`), or an outside driver by name and phone. */
+  public static async assignDriver(
+    requestId: string,
+    driver: { driverUserId: string } | { driverName: string; driverPhone: string }
+  ): Promise<PickupDropRequest> {
+    const req = await Api.post<PickupDropRequest>(`/api/pickup-drop/${requestId}/assign-driver`, driver);
     await DataStore.refresh();
     return req;
   }

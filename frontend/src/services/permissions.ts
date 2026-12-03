@@ -28,5 +28,6 @@ export function homePath(user: UserProfile): string {
   if (user.mustChangePassword) return '/set-password';
   if (isBackOffice(user)) return '/admin';
   if (user.role === 'technician') return '/technician';
+  if (user.role === 'driver') return '/driver';
   return '/dashboard';
 }

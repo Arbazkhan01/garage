@@ -14,7 +14,8 @@ import {
   ServiceHistoryRecord,
   Technician,
   UserProfile,
-  ContactMessage
+  ContactMessage,
+  TeamDriver
 } from '../types';
 import { Api } from './apiClient';
 import { can, VIEW_BOOKINGS, VIEW_JOB_CARDS, VIEW_PARTS, VIEW_PICKUPS, VIEW_WORKSHOP } from './permissions';
@@ -41,6 +42,7 @@ class Store {
   coupons: Coupon[] = [];
   reviews: ReviewItem[] = [];
   contactMessages: ContactMessage[] = [];
+  drivers: TeamDriver[] = [];
 
   private user: UserProfile | null = null;
   private listeners = new Set<() => void>();
@@ -76,6 +78,7 @@ class Store {
     this.coupons = [];
     this.reviews = [];
     this.contactMessages = [];
+    this.drivers = [];
     this.emit();
   }
 
@@ -90,6 +93,12 @@ class Store {
   }
 
   private async load(user: UserProfile) {
+    if (user.role === 'driver') {
+      // Drivers only use their trip list (driverService, loaded by the portal) and notifications.
+      this.notifications = await Api.get('/api/notifications').catch(() => this.notifications);
+      this.emit();
+      return;
+    }
     const jobs: Record<string, Promise<any>> = {
       notifications: Api.get('/api/notifications'),
       serviceHistory: Api.get('/api/service-history'),
@@ -118,6 +127,7 @@ class Store {
       add('jobCards', can(user, ...VIEW_JOB_CARDS), () => Api.get('/api/job-cards'));
       add('invoices', can(user, 'invoices.view'), () => Api.get('/api/invoices'));
       add('pickupRequests', can(user, ...VIEW_PICKUPS), () => Api.get('/api/pickup-drop'));
+      add('drivers', can(user, 'pickup.manage'), () => Api.get('/api/drivers'));
       add('inventory', can(user, ...VIEW_PARTS), () => Api.get('/api/inventory/parts'));
       add('partRequests', can(user, ...VIEW_PARTS), () => Api.get('/api/inventory/part-requests'));
       add('technicians', can(user, ...VIEW_WORKSHOP), () => Api.get('/api/technicians'));

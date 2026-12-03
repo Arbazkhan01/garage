@@ -2,7 +2,7 @@ import { Permission, PermissionInfo, PermissionPreset, StaffAccount } from '../t
 import { Api } from './apiClient';
 import { DataStore } from './dataStore';
 
-export type StaffRole = 'admin' | 'staff' | 'technician';
+export type StaffRole = 'admin' | 'staff' | 'technician' | 'driver';
 
 export interface StaffCreateInput {
   name: string;

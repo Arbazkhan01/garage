@@ -1,8 +1,9 @@
 import { Truck } from 'lucide-react';
-import { type AdminDashboardModel } from './useAdminDashboard';
+import { type AdminDashboardModel, OUTSIDE_DRIVER } from './useAdminDashboard';
 
 export const AdminAssignDriverModal = ({ m }: { m: AdminDashboardModel }) => {
-  const { driverModalRequest, setDriverModalRequest, driverDialogRef, driverName, setDriverName, driverPhone, setDriverPhone, handleAssignDriverSubmit } = m;
+  const { driverModalRequest, setDriverModalRequest, driverDialogRef, driverName, setDriverName, driverPhone, setDriverPhone, handleAssignDriverSubmit, driverUserId, setDriverUserId, teamDrivers } = m;
+  const outside = driverUserId === OUTSIDE_DRIVER;
   if (!driverModalRequest) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -28,6 +29,27 @@ export const AdminAssignDriverModal = ({ m }: { m: AdminDashboardModel }) => {
           </div>
 
           <div>
+            <label htmlFor="admin-driver-account" className="block font-tech text-neutral-400 mb-1">Driver</label>
+            <select
+              id="admin-driver-account"
+              value={driverUserId}
+              onChange={(e) => setDriverUserId(e.target.value)}
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
+            >
+              {teamDrivers.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name} · {d.phone} · {d.openTrips} open trip{d.openTrips === 1 ? '' : 's'}
+                </option>
+              ))}
+              <option value={OUTSIDE_DRIVER}>Someone else (not on the team)</option>
+            </select>
+            {teamDrivers.length === 0 && (
+              <p className="mt-1 text-[11px] text-neutral-500">No driver logins yet. Add one in Staff &amp; access so they get the trip on their phone.</p>
+            )}
+          </div>
+
+          {outside && <>
+          <div>
             <label htmlFor="admin-chauffeur-driver-name" className="block font-tech text-neutral-400 mb-1">Chauffeur / Driver Name</label>
             <input id="admin-chauffeur-driver-name"
               type="text"
@@ -50,6 +72,7 @@ export const AdminAssignDriverModal = ({ m }: { m: AdminDashboardModel }) => {
               className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
+          </>}
 
           <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
             <button

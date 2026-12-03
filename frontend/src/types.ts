@@ -295,8 +295,8 @@ export interface NotificationItem {
   link?: string;
 }
 
-/** admin = owner (everything); staff = office account limited by `permissions`. */
-export type UserRole = 'customer' | 'admin' | 'staff' | 'technician';
+/** admin = owner (everything); staff = office account limited by `permissions`; driver = own pickups/drops only. */
+export type UserRole = 'customer' | 'admin' | 'staff' | 'technician' | 'driver';
 
 /** Keep in sync with PERMISSIONS in backend/app/permissions.py. */
 export type Permission =
@@ -615,12 +615,40 @@ export interface PickupDropRequest {
   vehicleInfo: string;
   pickupAddress: string;
   dropAddress: string;
+  /** Set when the driver was picked from the team (a driver login); empty for an outside driver. */
+  driverUserId?: string;
   driverName?: string;
   driverPhone?: string;
   date: string;
   time: string;
   status: PickupDropStatus;
   notes?: string;
+}
+
+/** A driver account offered in the assign dropdown (GET /api/drivers). */
+export interface TeamDriver {
+  id: string;
+  name: string;
+  phone: string;
+  openTrips: number;
+}
+
+/** A trip as the driver portal sees it (GET /api/driver/tasks): no prices, no customer email. */
+export interface DriverTask {
+  id: string;
+  bookingId: string;
+  customerName: string;
+  customerPhone: string;
+  vehicleInfo: string;
+  pickupAddress: string;
+  dropAddress: string;
+  date: string;
+  time: string;
+  status: PickupDropStatus;
+  notes?: string | null;
+  /** The step the driver records next, or null when it's the workshop's turn / the trip is done. */
+  nextStatus: PickupDropStatus | null;
+  waitingFor: 'workshop' | null;
 }
 
 export interface AuditLog {

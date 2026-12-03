@@ -1,22 +1,20 @@
 """Technicians, service bays and pickup & drop."""
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..access import forbid, owns_booking
 from ..database import get_db
 from ..deps import get_current_user, require_permission, require_technician_or
 from ..models import Booking, PickupDropRequest, ServiceBay, Technician, User
-from ..permissions import CUSTOMER, VIEW_PICKUPS, VIEW_WORKSHOP, has_permission
+from ..permissions import CUSTOMER, DRIVER, VIEW_PICKUPS, VIEW_WORKSHOP, has_permission
 from ..schemas import AssignDriverIn, BayUpdateIn, PickupCreateIn, PickupStatusIn, TechnicianUpdateIn
-from ..services.common import log_action, new_id, notify_user
+from ..services import pickups
+from ..services.common import ServiceError, log_action, new_id, notify_user
 from ..services.bookings import get_booking
 from ..utils import serialize, serialize_many
 
 router = APIRouter(prefix="/api", tags=["workshop"])
-
-PICKUP_FLOW = ["REQUESTED", "DRIVER_ASSIGNED", "DRIVER_EN_ROUTE", "VEHICLE_PICKED_UP", "AT_WORKSHOP", "READY_FOR_DROP", "DELIVERED"]
-
 
 # ------------------------------------------------------------------ technicians & bays
 @router.get("/technicians")
@@ -104,37 +102,51 @@ def create_pickup_request(body: PickupCreateIn, user: User = Depends(get_current
     return serialize(req)
 
 
+def _driver_account(db: Session, user_id: str) -> User:
+    user = db.get(User, user_id)
+    if user is None or user.role != DRIVER or not user.is_active:
+        raise ServiceError("Pick an active driver account from the team", 422)
+    return user
+
+
+@router.get("/drivers")
+def list_drivers(_: User = Depends(require_permission("pickup.manage")), db: Session = Depends(get_db)):
+    """Active driver accounts for the assign dropdown, with how many open trips each has."""
+    open_trips = dict(db.execute(
+        select(PickupDropRequest.driver_user_id, func.count())
+        .where(PickupDropRequest.driver_user_id.is_not(None), PickupDropRequest.status != "DELIVERED")
+        .group_by(PickupDropRequest.driver_user_id)
+    ).all())
+    drivers = db.scalars(select(User).where(User.role == DRIVER, User.is_active.is_(True)).order_by(User.name))
+    return [{"id": d.id, "name": d.name, "phone": d.phone, "openTrips": open_trips.get(d.id, 0)} for d in drivers]
+
+
 @router.post("/pickup-drop/{ref}/assign-driver")
 def assign_driver(ref: str, body: AssignDriverIn, admin: User = Depends(require_permission("pickup.manage")), db: Session = Depends(get_db)):
     req = _get_request(db, ref)
     if req.status == "DELIVERED":
         raise HTTPException(status.HTTP_409_CONFLICT, "Request is already delivered")
-    req.driver_name, req.driver_phone = body.driver_name, body.driver_phone
+    if body.driver_user_id:
+        driver = _driver_account(db, body.driver_user_id)
+        req.driver_user_id, req.driver_name, req.driver_phone = driver.id, driver.name, driver.phone
+        notify_user(db, driver.id, "New trip assigned",
+                    f"{req.customer_name}, {req.vehicle_info} on {req.date} at {req.time}. Address: {req.pickup_address}", "info", "/driver")
+    else:  # an outside driver, typed in
+        req.driver_user_id, req.driver_name, req.driver_phone = None, body.driver_name, body.driver_phone
     if req.status == "REQUESTED":
         req.status = "DRIVER_ASSIGNED"
     booking = db.get(Booking, req.booking_id)
     if booking:
-        booking.driver_name = body.driver_name
+        booking.driver_name = req.driver_name
         notify_user(db, booking.user_id, "Driver Assigned",
-                    f"{body.driver_name} ({body.driver_phone}) will handle your vehicle pickup/drop.", "info", f"/service/{booking.id}")
-    log_action(db, admin.role, admin.name, "ASSIGN_DRIVER", f"Driver {body.driver_name} assigned to {req.booking_id}.", user_id=admin.id, entity="PickupDropRequest", entity_id=req.id)
+                    f"{req.driver_name} ({req.driver_phone}) will handle your vehicle pickup/drop.", "info", f"/service/{booking.id}")
+    log_action(db, admin.role, admin.name, "ASSIGN_DRIVER", f"Driver {req.driver_name} assigned to {req.booking_id}.", user_id=admin.id, entity="PickupDropRequest", entity_id=req.id)
     db.commit()
     return serialize(req)
 
 
 @router.post("/pickup-drop/{ref}/status")
 def update_pickup_status(ref: str, body: PickupStatusIn, admin: User = Depends(require_permission("pickup.manage")), db: Session = Depends(get_db)):
-    req = _get_request(db, ref)
-    if PICKUP_FLOW.index(body.status) < PICKUP_FLOW.index(req.status):
-        raise HTTPException(status.HTTP_409_CONFLICT, f"Cannot move backwards from {req.status} to {body.status}")
-    if body.status != "REQUESTED" and body.status != "DRIVER_ASSIGNED" and not req.driver_name:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Assign a driver first")
-    req.status = body.status
-    if body.notes:
-        req.notes = body.notes
-    booking = db.get(Booking, req.booking_id)
-    if booking:
-        notify_user(db, booking.user_id, "Pickup & Drop Update",
-                    f"Your vehicle pickup/drop status is now {body.status.replace('_', ' ').title()}.", "info", f"/service/{booking.id}")
+    req = pickups.advance(db, _get_request(db, ref), body.status, admin, body.notes)
     db.commit()
     return serialize(req)

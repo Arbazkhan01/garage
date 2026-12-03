@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 
-const PORTAL_PREFIXES = ['/admin', '/dashboard', '/technician'];
+const PORTAL_PREFIXES = ['/admin', '/dashboard', '/technician', '/driver'];
 
 /** True for the logged-in portals, which use PortalShell instead of the marketing navbar/footer. */
 export const isPortalPath = (pathname: string) =>

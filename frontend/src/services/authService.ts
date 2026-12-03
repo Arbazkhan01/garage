@@ -10,7 +10,8 @@ type AuthResult = { success: boolean; user?: UserProfile; error?: string };
 const DEMO_LOGINS: Partial<Record<UserRole, string>> = {
   customer: 'vikram@torqx.com',
   admin: 'admin@torqx.com',
-  technician: 'rahul@torqx.com'
+  technician: 'rahul@torqx.com',
+  driver: 'ramesh@torqx.com'
 };
 const DEMO_PASSWORD = 'password123';
 
