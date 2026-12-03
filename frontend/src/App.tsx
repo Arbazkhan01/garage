@@ -58,7 +58,7 @@ function HomePage({
   scrollToSection: (sectionId: string) => void;
 }) {
   return (
-    <main className="flex-1">
+    <div className="flex-1">
       {/* Hero */}
       <Hero
         onBookClick={() => scrollToSection('booking')}
@@ -100,7 +100,7 @@ function HomePage({
 
       {/* Contact */}
       <ContactSection />
-    </main>
+    </div>
   );
 }
 
@@ -189,6 +189,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#ff5500] focus:text-white focus:text-sm focus:font-bold"
+        >
+          Skip to main content
+        </a>
+
         {/* Role switcher (dev builds only) */}
         <DevelopmentRoleSwitcher />
 
@@ -197,7 +204,7 @@ export default function App() {
 
         <RouteMeta />
 
-        <div className="flex-1 pt-14">
+        <main id="main-content" tabIndex={-1} className="flex-1 pt-14 focus:outline-none">
           <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route
@@ -250,7 +257,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </Suspense>
-        </div>
+        </main>
 
         {/* Footer */}
         <Footer

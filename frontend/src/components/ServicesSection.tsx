@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { SERVICES_DATA } from '../data/automotiveData';
 import { ServiceItem } from '../types';
+import { useDialogA11y } from './a11y';
 
 interface ServicesSectionProps {
   onSelectService: (serviceName: string) => void;
@@ -35,6 +36,7 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'mechanical' | 'diagnostics' | 'detailing'>('all');
   const [selectedServiceDetail, setSelectedServiceDetail] = useState<ServiceItem | null>(null);
+  const serviceDialogRef = useDialogA11y<HTMLDivElement>(selectedServiceDetail !== null, () => setSelectedServiceDetail(null));
 
   const filteredServices = SERVICES_DATA.filter((service) => {
     if (activeTab === 'all') return true;
@@ -187,8 +189,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 initial={{ scale: 0.92, y: 20 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.92, y: 20 }}
+                ref={serviceDialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="service-detail-title"
+                tabIndex={-1}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-2xl bg-[#141416] border border-white/15 rounded-2xl overflow-hidden shadow-2xl relative"
+                className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#141416] border border-white/15 rounded-2xl shadow-2xl relative"
               >
                 <div className="relative h-48 w-full">
                   <img
@@ -200,17 +207,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                   <button
                     onClick={() => setSelectedServiceDetail(null)}
                     className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 border border-white/20"
+                    aria-label="Close service details"
                   >
-                    ✕
+                    <span aria-hidden="true">✕</span>
                   </button>
                 </div>
 
                 <div className="p-6 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                     <div>
-                      <h3 className="text-2xl font-display font-extrabold text-white">
+                      <h2 id="service-detail-title" className="text-2xl font-display font-extrabold text-white">
                         {selectedServiceDetail.title}
-                      </h3>
+                      </h2>
                       <p className="text-xs font-tech text-[#ff5500] uppercase tracking-wider mt-1">
                         Professional Automotive Service Category: {selectedServiceDetail.category}
                       </p>

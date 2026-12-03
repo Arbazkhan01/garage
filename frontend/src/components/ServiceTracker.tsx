@@ -38,6 +38,7 @@ import { BRAND_INFO } from '../data/automotiveData';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../services/serviceStateMachine';
 import { InvoiceService } from '../services/invoiceService';
 import { JobCardService } from '../services/jobCardService';
+import { useDialogA11y } from './a11y';
 
 export const ServiceTracker: React.FC = () => {
   const { bookingId } = useParams<{ bookingId: string }>();
@@ -72,6 +73,8 @@ export const ServiceTracker: React.FC = () => {
 
   // Request change modal
   const [showChangeModal, setShowChangeModal] = useState(false);
+  const paymentDialogRef = useDialogA11y<HTMLDivElement>(showPaymentModal && invoice !== null, () => setShowPaymentModal(false));
+  const changeDialogRef = useDialogA11y<HTMLDivElement>(showChangeModal, () => setShowChangeModal(false));
   const [changeNotes, setChangeNotes] = useState('');
   const [changeSubmitted, setChangeSubmitted] = useState(false);
 
@@ -850,7 +853,7 @@ export const ServiceTracker: React.FC = () => {
       <AnimatePresence>
         {showPaymentModal && invoice && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <motion.div
+            <motion.div ref={paymentDialogRef} role="dialog" aria-modal="true" aria-labelledby="payment-dialog-title" tabIndex={-1}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -862,10 +865,10 @@ export const ServiceTracker: React.FC = () => {
                   <span className="text-xs font-tech font-bold text-[#ff5500]">
                     {BRAND_INFO.shortName} Secure Payment Gateway
                   </span>
-                  <h3 className="text-xl font-bold text-white mt-1">Settle Invoice {invoice.invoiceNumber}</h3>
+                  <h3 id="payment-dialog-title" className="text-xl font-bold text-white mt-1">Settle Invoice {invoice.invoiceNumber}</h3>
                   <p className="text-xs text-neutral-400">Official GST Invoice for {booking.vehicleBrand} {booking.vehicleModel}</p>
                 </div>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowPaymentModal(false)}
                   className="text-neutral-500 hover:text-white p-1"
                 >
@@ -969,6 +972,7 @@ export const ServiceTracker: React.FC = () => {
                           <button
                             type="button"
                             onClick={copyUpiId}
+                            aria-label={upiCopied ? 'UPI ID copied' : 'Copy UPI ID'}
                             className="text-neutral-400 hover:text-white"
                           >
                             {upiCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -984,8 +988,8 @@ export const ServiceTracker: React.FC = () => {
                   {paymentMethod === 'Card' && (
                     <div className="space-y-3">
                       <div>
-                        <label className="text-[11px] font-tech text-neutral-400 block mb-1">Card Number</label>
-                        <input
+                        <label htmlFor="servicetracker-card-number" className="text-[11px] font-tech text-neutral-400 block mb-1">Card Number</label>
+                        <input id="servicetracker-card-number"
                           type="text"
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
@@ -994,8 +998,8 @@ export const ServiceTracker: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[11px] font-tech text-neutral-400 block mb-1">Expiry MM/YY</label>
-                          <input
+                          <label htmlFor="servicetracker-expiry-mm-yy" className="text-[11px] font-tech text-neutral-400 block mb-1">Expiry MM/YY</label>
+                          <input id="servicetracker-expiry-mm-yy"
                             type="text"
                             value={cardExpiry}
                             onChange={(e) => setCardExpiry(e.target.value)}
@@ -1003,8 +1007,8 @@ export const ServiceTracker: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-tech text-neutral-400 block mb-1">CVV</label>
-                          <input
+                          <label htmlFor="servicetracker-cvv" className="text-[11px] font-tech text-neutral-400 block mb-1">CVV</label>
+                          <input id="servicetracker-cvv"
                             type="password"
                             value={cardCvv}
                             onChange={(e) => setCardCvv(e.target.value)}
@@ -1017,8 +1021,8 @@ export const ServiceTracker: React.FC = () => {
 
                   {paymentMethod === 'Net Banking' && (
                     <div className="space-y-2">
-                      <label className="text-[11px] font-tech text-neutral-400 block">Select Banking Institution</label>
-                      <select
+                      <label htmlFor="servicetracker-select-banking-institution" className="text-[11px] font-tech text-neutral-400 block">Select Banking Institution</label>
+                      <select id="servicetracker-select-banking-institution"
                         value={selectedBank}
                         onChange={(e) => setSelectedBank(e.target.value)}
                         className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white focus:border-white/40 focus:outline-none"
@@ -1079,7 +1083,7 @@ export const ServiceTracker: React.FC = () => {
       <AnimatePresence>
         {showChangeModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <motion.div
+            <motion.div ref={changeDialogRef} role="dialog" aria-modal="true" aria-labelledby="change-dialog-title" tabIndex={-1}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -1087,10 +1091,10 @@ export const ServiceTracker: React.FC = () => {
             >
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="text-lg font-bold text-white">Request Quotation Changes</h3>
+                  <h3 id="change-dialog-title" className="text-lg font-bold text-white">Request Quotation Changes</h3>
                   <p className="text-xs text-neutral-400">Specify scopes you wish to remove or request advisor guidance.</p>
                 </div>
-                <button onClick={() => setShowChangeModal(false)} className="text-neutral-500 hover:text-white">
+                <button aria-label="Close" onClick={() => setShowChangeModal(false)} className="text-neutral-500 hover:text-white">
                   <XCircle className="w-5 h-5" />
                 </button>
               </div>

@@ -98,12 +98,12 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 1 && (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+                <label htmlFor="forgotpassword-registered-email-or-phone" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Registered Email or Phone
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
+                  <input id="forgotpassword-registered-email-or-phone"
                     type="text"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -127,12 +127,12 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 2 && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+                <label htmlFor="forgotpassword-enter-6-digit-otp-code" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Enter 6-Digit OTP Code
                 </label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
+                  <input id="forgotpassword-enter-6-digit-otp-code"
                     type="text"
                     maxLength={6}
                     value={otp}
@@ -159,12 +159,12 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 3 && (
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+                <label htmlFor="forgotpassword-new-security-password" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   New Security Password
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
+                  <input id="forgotpassword-new-security-password"
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -175,12 +175,12 @@ export const ForgotPasswordPage: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+                <label htmlFor="forgotpassword-confirm-new-password" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Confirm New Password
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
+                  <input id="forgotpassword-confirm-new-password"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

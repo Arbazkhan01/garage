@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck, FileText } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { useDialogA11y } from './a11y';
 
 interface LegalModalProps {
   type: 'privacy' | 'terms' | null;
@@ -9,6 +10,7 @@ interface LegalModalProps {
 }
 
 export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(type !== null, onClose);
   if (!type) return null;
 
   return (
@@ -24,6 +26,11 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
           initial={{ scale: 0.93, y: 20 }}
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.93, y: 20 }}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="legal-modal-title"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#141416] border border-white/12 p-6 sm:p-8 shadow-2xl"
         >
@@ -40,9 +47,9 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
               {type === 'privacy' ? <ShieldCheck className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="text-xl font-display font-bold text-white">
+              <h2 id="legal-modal-title" className="text-xl font-display font-bold text-white">
                 {type === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
-              </h3>
+              </h2>
               <p className="text-xs font-tech text-neutral-400">{BRAND_INFO.name} • Effective 2026</p>
             </div>
           </div>

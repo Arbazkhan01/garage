@@ -14,6 +14,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMobileMenuOpen(false);
+      document.getElementById('mobile-menu-toggle-btn')?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
   const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
 
   useEffect(() => {
@@ -226,7 +237,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2.5 rounded-lg bg-[#171719] text-neutral-200 hover:text-white border border-white/10"
-              aria-label="Toggle navigation menu"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav"
               id="mobile-menu-toggle-btn"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -243,6 +256,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25 }}
+            id="mobile-nav"
+            role="navigation"
+            aria-label="Mobile"
             className="fixed inset-x-0 top-[65px] z-40 bg-[#09090a]/98 backdrop-blur-xl border-b border-white/10 p-6 xl:hidden shadow-2xl max-h-[calc(100vh-80px)] overflow-y-auto"
           >
             <div className="flex flex-col space-y-2.5">

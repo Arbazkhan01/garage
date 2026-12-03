@@ -3,9 +3,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Eye, X, ZoomIn, CheckCircle2, ArrowLeft, ArrowRight, Shield } from 'lucide-react';
 import { GALLERY_PROJECTS } from '../data/automotiveData';
 import { GalleryProject } from '../types';
+import { clickableProps, useDialogA11y } from './a11y';
 
 export const GallerySection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<GalleryProject | null>(null);
+  const lightboxRef = useDialogA11y<HTMLDivElement>(selectedProject !== null, () => setSelectedProject(null));
   const [filterCategory, setFilterCategory] = useState<string>('all');
 
   const categories = ['all', 'Engine Work', 'Brake Service', 'Diagnostics', 'Detailing', 'Workshop Facility'];
@@ -79,8 +81,10 @@ export const GallerySection: React.FC = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="group relative h-80 rounded-2xl overflow-hidden border border-white/10 bg-neutral-900 cursor-pointer shadow-xl"
+              className="group relative h-80 rounded-2xl overflow-hidden border border-white/10 bg-neutral-900 cursor-pointer shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500]"
               onClick={() => setSelectedProject(project)}
+              {...clickableProps(() => setSelectedProject(project))}
+              aria-label={`View project: ${project.title}`}
             >
               <img
                 src={project.image}
@@ -134,6 +138,15 @@ export const GallerySection: React.FC = () => {
               onClick={() => setSelectedProject(null)}
             >
               <motion.div
+                ref={lightboxRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="gallery-lightbox-title"
+                tabIndex={-1}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft') handlePrevProject();
+                  if (e.key === 'ArrowRight') handleNextProject();
+                }}
                 initial={{ scale: 0.93, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.93, opacity: 0 }}
@@ -184,9 +197,9 @@ export const GallerySection: React.FC = () => {
                 {/* Details Body */}
                 <div className="p-6 sm:p-8">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
-                    <h3 className="text-2xl sm:text-3xl font-display font-extrabold text-white">
+                    <h2 id="gallery-lightbox-title" className="text-2xl sm:text-3xl font-display font-extrabold text-white">
                       {selectedProject.title}
-                    </h3>
+                    </h2>
                     <span className="text-xs font-tech text-[#ff5500] uppercase font-bold tracking-wider">
                       {selectedProject.carModel}
                     </span>

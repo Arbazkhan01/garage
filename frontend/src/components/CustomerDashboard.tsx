@@ -38,6 +38,7 @@ import { JobCardService } from '../services/jobCardService';
 import { ServiceHistoryService } from '../services/serviceHistoryService';
 import { VEHICLE_DATABASE } from '../data/vehicleData';
 import { BRAND_INFO } from '../data/automotiveData';
+import { useDialogA11y } from './a11y';
 
 export const CustomerDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -111,6 +112,7 @@ export const CustomerDashboard: React.FC = () => {
 
   // Add Vehicle Modal State
   const [showAddVehicleModal, setShowAddVehicleModal] = useState(false);
+  const addVehicleDialogRef = useDialogA11y<HTMLDivElement>(showAddVehicleModal, () => setShowAddVehicleModal(false));
   const [newBrand, setNewBrand] = useState('BMW');
   const [newModel, setNewModel] = useState('3 Series');
   const [newVariant, setNewVariant] = useState('330i M Sport');
@@ -121,6 +123,7 @@ export const CustomerDashboard: React.FC = () => {
 
   // Pay Invoice Modal State
   const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
+  const payInvoiceDialogRef = useDialogA11y<HTMLDivElement>(payingInvoice !== null, () => setPayingInvoice(null));
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card'>('UPI');
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
@@ -854,32 +857,32 @@ export const CustomerDashboard: React.FC = () => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-tech text-neutral-400 mb-1">Full Name</label>
-              <input
+              <label htmlFor="customer-full-name" className="block text-xs font-tech text-neutral-400 mb-1">Full Name</label>
+              <input id="customer-full-name"
                 type="text"
                 defaultValue={currentUser.name}
                 className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-tech text-neutral-400 mb-1">Email Address</label>
-              <input
+              <label htmlFor="customer-email-address" className="block text-xs font-tech text-neutral-400 mb-1">Email Address</label>
+              <input id="customer-email-address"
                 type="email"
                 defaultValue={currentUser.email}
                 className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-tech text-neutral-400 mb-1">WhatsApp Phone Number</label>
-              <input
+              <label htmlFor="customer-whatsapp-phone-number" className="block text-xs font-tech text-neutral-400 mb-1">WhatsApp Phone Number</label>
+              <input id="customer-whatsapp-phone-number"
                 type="tel"
                 defaultValue={currentUser.phone}
                 className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white font-mono focus:border-white/40 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-tech text-neutral-400 mb-1">Default Pickup Address ({BRAND_INFO.city})</label>
-              <textarea
+              <label htmlFor="customer-default-pickup-address" className="block text-xs font-tech text-neutral-400 mb-1">Default Pickup Address ({BRAND_INFO.city})</label>
+              <textarea id="customer-default-pickup-address"
                 rows={3}
                 defaultValue={currentUser.address}
                 className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
@@ -1199,10 +1202,10 @@ export const CustomerDashboard: React.FC = () => {
       {/* ADD VEHICLE MODAL */}
       {showAddVehicleModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div ref={addVehicleDialogRef} role="dialog" aria-modal="true" aria-labelledby="addVehicle-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
-              <h3 className="font-bold text-lg text-white">Add Vehicle to Garage</h3>
-              <button
+              <h3 id="addVehicle-dialog-title" className="font-bold text-lg text-white">Add Vehicle to Garage</h3>
+              <button aria-label="Close"
                 onClick={() => setShowAddVehicleModal(false)}
                 className="text-neutral-400 hover:text-white"
               >
@@ -1212,8 +1215,8 @@ export const CustomerDashboard: React.FC = () => {
 
             <form onSubmit={handleAddVehicleSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Brand</label>
-                <select
+                <label htmlFor="customer-brand" className="block font-tech text-neutral-400 mb-1">Brand</label>
+                <select id="customer-brand"
                   value={newBrand}
                   onChange={(e) => {
                     setNewBrand(e.target.value);
@@ -1233,8 +1236,8 @@ export const CustomerDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Model</label>
-                <input
+                <label htmlFor="customer-model" className="block font-tech text-neutral-400 mb-1">Model</label>
+                <input id="customer-model"
                   type="text"
                   required
                   value={newModel}
@@ -1244,8 +1247,8 @@ export const CustomerDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Variant</label>
-                <input
+                <label htmlFor="customer-variant" className="block font-tech text-neutral-400 mb-1">Variant</label>
+                <input id="customer-variant"
                   type="text"
                   required
                   value={newVariant}
@@ -1255,8 +1258,8 @@ export const CustomerDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Registration Number</label>
-                <input
+                <label htmlFor="customer-registration-number" className="block font-tech text-neutral-400 mb-1">Registration Number</label>
+                <input id="customer-registration-number"
                   type="text"
                   required
                   placeholder="MH 12 AB 1234"
@@ -1268,8 +1271,8 @@ export const CustomerDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Fuel Type</label>
-                  <select
+                  <label htmlFor="customer-fuel-type" className="block font-tech text-neutral-400 mb-1">Fuel Type</label>
+                  <select id="customer-fuel-type"
                     value={newFuel}
                     onChange={(e) => setNewFuel(e.target.value as any)}
                     className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
@@ -1282,8 +1285,8 @@ export const CustomerDashboard: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Odometer KM</label>
-                  <input
+                  <label htmlFor="customer-odometer-km" className="block font-tech text-neutral-400 mb-1">Odometer KM</label>
+                  <input id="customer-odometer-km"
                     type="number"
                     value={newKm}
                     onChange={(e) => setNewKm(Number(e.target.value))}
@@ -1315,10 +1318,10 @@ export const CustomerDashboard: React.FC = () => {
       {/* PAY INVOICE MODAL */}
       {payingInvoice && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div ref={payInvoiceDialogRef} role="dialog" aria-modal="true" aria-labelledby="payInvoice-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
-              <h3 className="font-bold text-lg text-white">Instant Payment Checkout</h3>
-              <button
+              <h3 id="payInvoice-dialog-title" className="font-bold text-lg text-white">Instant Payment Checkout</h3>
+              <button aria-label="Close"
                 onClick={() => setPayingInvoice(null)}
                 className="text-neutral-400 hover:text-white"
               >
@@ -1351,11 +1354,11 @@ export const CustomerDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-2">Select Payment Method</label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <span id="pay-method-label" className="block font-tech text-neutral-400 mb-2">Select Payment Method</span>
+                  <div role="group" aria-labelledby="pay-method-label" className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      onClick={() => setPaymentMethod('UPI')}
+                      onClick={() => setPaymentMethod('UPI')} aria-pressed={paymentMethod === 'UPI'}
                       className={`p-3 rounded-xl border text-center font-tech flex items-center justify-center gap-2 ${
                         paymentMethod === 'UPI'
                           ? 'bg-[#ff5500]/15 border-[#ff5500] text-white font-bold'
@@ -1367,7 +1370,7 @@ export const CustomerDashboard: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPaymentMethod('Card')}
+                      onClick={() => setPaymentMethod('Card')} aria-pressed={paymentMethod === 'Card'}
                       className={`p-3 rounded-xl border text-center font-tech flex items-center justify-center gap-2 ${
                         paymentMethod === 'Card'
                           ? 'bg-[#ff5500]/15 border-[#ff5500] text-white font-bold'

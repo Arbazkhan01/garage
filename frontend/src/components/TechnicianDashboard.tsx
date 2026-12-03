@@ -28,6 +28,7 @@ import { DataStore } from '../services/dataStore';
 import { reportError } from '../services/apiClient';
 import { AuthService } from '../services/authService';
 import { BRAND_INFO } from '../data/automotiveData';
+import { clickableProps, useDialogA11y } from './a11y';
 
 export const TechnicianDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -51,6 +52,7 @@ export const TechnicianDashboard: React.FC = () => {
 
   // Additional Work Request State
   const [showAddWorkModal, setShowAddWorkModal] = useState(false);
+  const addWorkDialogRef = useDialogA11y<HTMLDivElement>(showAddWorkModal && selectedJob !== null, () => setShowAddWorkModal(false));
   const [addWorkDesc, setAddWorkDesc] = useState('');
   const [addWorkPartsCost, setAddWorkPartsCost] = useState(2500);
   const [addWorkLabourCost, setAddWorkLabourCost] = useState(1200);
@@ -336,7 +338,8 @@ export const TechnicianDashboard: React.FC = () => {
                 <div
                   key={job.id}
                   onClick={() => handleSelectJob(job)}
-                  className={`p-5 rounded-2xl border transition-all cursor-pointer space-y-3 ${
+                  {...clickableProps(() => handleSelectJob(job), isSelected)}
+                  className={`p-5 rounded-2xl border transition-all cursor-pointer space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
                     isSelected
                       ? 'bg-[#ff5500]/5 border-[#ff5500]/50'
                       : 'bg-[#141416] border-white/10 hover:border-white/20'
@@ -477,10 +480,10 @@ export const TechnicianDashboard: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[11px] font-tech text-neutral-400 block">
+                <label htmlFor="technician-update-technical-diagnosis-not" className="text-[11px] font-tech text-neutral-400 block">
                   Update Technical Diagnosis Note
                 </label>
-                <textarea
+                <textarea id="technician-update-technical-diagnosis-not"
                   rows={3}
                   value={diagText}
                   onChange={(e) => setDiagText(e.target.value)}
@@ -541,8 +544,8 @@ export const TechnicianDashboard: React.FC = () => {
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] text-neutral-400 block mb-1">Hours</label>
-                    <input
+                    <label htmlFor="technician-hours" className="text-[11px] text-neutral-400 block mb-1">Hours</label>
+                    <input id="technician-hours"
                       type="number"
                       step="0.5"
                       value={labourHours}
@@ -551,8 +554,8 @@ export const TechnicianDashboard: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-neutral-400 block mb-1">Rate/Hr (₹)</label>
-                    <input
+                    <label htmlFor="technician-rate-hr" className="text-[11px] text-neutral-400 block mb-1">Rate/Hr (₹)</label>
+                    <input id="technician-rate-hr"
                       type="number"
                       value={labourRate}
                       onChange={(e) => setLabourRate(Number(e.target.value))}
@@ -623,8 +626,8 @@ export const TechnicianDashboard: React.FC = () => {
 
                 <div className="flex items-center gap-3">
                   <div className="w-1/3">
-                    <label className="text-[11px] text-neutral-400 block mb-1">Quantity</label>
-                    <input
+                    <label htmlFor="technician-quantity" className="text-[11px] text-neutral-400 block mb-1">Quantity</label>
+                    <input id="technician-quantity"
                       type="number"
                       min={1}
                       value={partQty}
@@ -899,21 +902,21 @@ export const TechnicianDashboard: React.FC = () => {
       {/* MODAL: REQUEST EXTRA WORK APPROVAL */}
       {showAddWorkModal && selectedJob && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div ref={addWorkDialogRef} role="dialog" aria-modal="true" aria-labelledby="addWork-dialog-title" tabIndex={-1} className="bg-[#141416] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-amber-400" />
-                <h3 className="font-bold text-lg text-white">Request Customer Approval</h3>
+                <h3 id="addWork-dialog-title" className="font-bold text-lg text-white">Request Customer Approval</h3>
               </div>
-              <button onClick={() => setShowAddWorkModal(false)} className="text-neutral-400 hover:text-white">
+              <button aria-label="Close" onClick={() => setShowAddWorkModal(false)} className="text-neutral-400 hover:text-white">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleRequestAdditionalWork} className="space-y-4 text-xs">
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Discovered Defect / Work</label>
-                <textarea
+                <label htmlFor="technician-discovered-defect-work" className="block font-tech text-neutral-400 mb-1">Discovered Defect / Work</label>
+                <textarea id="technician-discovered-defect-work"
                   rows={2}
                   required
                   value={addWorkDesc}
@@ -925,8 +928,8 @@ export const TechnicianDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Spare Parts Cost (₹)</label>
-                  <input
+                  <label htmlFor="technician-spare-parts-cost" className="block font-tech text-neutral-400 mb-1">Spare Parts Cost (₹)</label>
+                  <input id="technician-spare-parts-cost"
                     type="number"
                     value={addWorkPartsCost}
                     onChange={(e) => setAddWorkPartsCost(Number(e.target.value))}
@@ -934,8 +937,8 @@ export const TechnicianDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Labour Charge (₹)</label>
-                  <input
+                  <label htmlFor="technician-labour-charge" className="block font-tech text-neutral-400 mb-1">Labour Charge (₹)</label>
+                  <input id="technician-labour-charge"
                     type="number"
                     value={addWorkLabourCost}
                     onChange={(e) => setAddWorkLabourCost(Number(e.target.value))}

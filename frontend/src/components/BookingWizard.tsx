@@ -29,6 +29,7 @@ import { BookingService } from '../services/bookingService';
 import { AuthService } from '../services/authService';
 import { BRAND_INFO } from '../data/automotiveData';
 import { whatsappLinkFor } from '../config/brand';
+import { clickableProps } from './a11y';
 
 interface BookingWizardProps {
   initialServiceId?: string;
@@ -320,7 +321,9 @@ END:VCALENDAR`;
                 onClick={() => {
                   if (s.num < step) setStep(s.num);
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-tech tracking-wider cursor-pointer transition-colors ${
+                {...(s.num < step ? clickableProps(() => setStep(s.num)) : {})}
+                aria-current={step === s.num ? 'step' : undefined}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-tech tracking-wider cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
                   step === s.num
                     ? 'bg-[#ff5500] text-white font-bold'
                     : s.num < step
@@ -375,15 +378,15 @@ END:VCALENDAR`;
 
               {/* Brands Grid */}
               <div>
-                <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                <span id="wizard-brand-label" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                   1. Brand
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                </span>
+                <div role="group" aria-labelledby="wizard-brand-label" className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                   {VEHICLE_DATABASE.map((b) => (
                     <button
                       key={b.name}
                       type="button"
-                      onClick={() => handleBrandChange(b.name)}
+                      onClick={() => handleBrandChange(b.name)} aria-pressed={selectedBrand === b.name}
                       className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between h-20 ${
                         selectedBrand === b.name
                           ? 'bg-[#ff5500]/15 border-[#ff5500] text-white shadow-lg shadow-[#ff5500]/20'
@@ -401,15 +404,15 @@ END:VCALENDAR`;
 
               {/* Models Grid */}
               <div>
-                <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                <span id="wizard-model-label" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                   2. Model ({selectedBrand})
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                </span>
+                <div role="group" aria-labelledby="wizard-model-label" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
                   {currentModels.map((m) => (
                     <button
                       key={m.name}
                       type="button"
-                      onClick={() => handleModelChange(m.name)}
+                      onClick={() => handleModelChange(m.name)} aria-pressed={selectedModel === m.name}
                       className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
                         selectedModel === m.name
                           ? 'bg-white/10 border-white/30 text-white shadow'
@@ -428,10 +431,10 @@ END:VCALENDAR`;
               {/* Variants & Fuel Types */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                  <label htmlFor="wizard-3-trim-powertrain-variant" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                     3. Trim / Powertrain Variant
                   </label>
-                  <select
+                  <select id="wizard-3-trim-powertrain-variant"
                     value={selectedVariant}
                     onChange={(e) => setSelectedVariant(e.target.value)}
                     className="w-full bg-[#171719] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-[#ff5500] focus:outline-none"
@@ -445,15 +448,15 @@ END:VCALENDAR`;
                 </div>
 
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                  <span id="wizard-fuel-label" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                     4. Fuel Type
-                  </label>
-                  <div className="flex flex-wrap gap-2">
+                  </span>
+                  <div role="group" aria-labelledby="wizard-fuel-label" className="flex flex-wrap gap-2">
                     {(['Petrol', 'Diesel', 'Hybrid', 'Electric', 'CNG'] as FuelType[]).map((f) => (
                       <button
                         key={f}
                         type="button"
-                        onClick={() => setFuelType(f)}
+                        onClick={() => setFuelType(f)} aria-pressed={fuelType === f}
                         className={`px-3.5 py-2.5 rounded-xl border text-xs font-tech uppercase tracking-wider transition-colors ${
                           fuelType === f
                             ? 'bg-[#ff5500] border-[#ff5500] text-white font-bold'
@@ -469,10 +472,10 @@ END:VCALENDAR`;
 
               {/* Registration Number Field */}
               <div>
-                <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                <label htmlFor="wizard-5-vehicle-registration-number-" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                   5. Vehicle Registration Number (Optional / Can add later)
                 </label>
-                <input
+                <input id="wizard-5-vehicle-registration-number-"
                   type="text"
                   placeholder="e.g. MH 12 AB 1234"
                   value={regNumber}
@@ -536,7 +539,8 @@ END:VCALENDAR`;
                     <div
                       key={service.id}
                       onClick={() => setSelectedServiceId(service.id)}
-                      className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between relative overflow-hidden ${
+                      {...clickableProps(() => setSelectedServiceId(service.id), isSelected)}
+                      className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
                         isSelected
                           ? 'bg-[#ff5500]/10 border-[#ff5500] ring-1 ring-[#ff5500]'
                           : 'bg-[#171719] border-white/5 hover:border-white/20'
@@ -629,7 +633,8 @@ END:VCALENDAR`;
                     <div
                       key={addon.id}
                       onClick={() => toggleAddon(addon.id)}
-                      className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
+                      {...clickableProps(() => toggleAddon(addon.id), isChecked)}
+                      className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
                         isChecked
                           ? 'bg-[#ff5500]/10 border-[#ff5500]'
                           : 'bg-[#171719] border-white/5 hover:border-white/15'
@@ -686,15 +691,15 @@ END:VCALENDAR`;
 
               {/* Available Dates Horizontal Scroll */}
               <div>
-                <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                <span id="wizard-date-label" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                   Select Date (Next 14 Days)
-                </label>
-                <div className="flex gap-2.5 overflow-x-auto pb-2">
+                </span>
+                <div role="group" aria-labelledby="wizard-date-label" className="flex gap-2.5 overflow-x-auto pb-2">
                   {availableDates.map((d) => (
                     <button
                       key={d.iso}
                       type="button"
-                      onClick={() => setSelectedDate(d.iso)}
+                      onClick={() => setSelectedDate(d.iso)} aria-pressed={selectedDate === d.iso}
                       className={`min-w-[76px] p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center shrink-0 ${
                         selectedDate === d.iso
                           ? 'bg-[#ff5500] border-[#ff5500] text-white shadow-lg shadow-[#ff5500]/25'
@@ -712,14 +717,14 @@ END:VCALENDAR`;
               {/* Time Slots */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-tech uppercase tracking-wider text-neutral-300">
+                  <span id="wizard-time-label" className="text-xs font-tech uppercase tracking-wider text-neutral-300">
                     Preferred Workshop Arrival Time
-                  </label>
+                  </span>
                   <span className="text-[10px] font-mono text-neutral-400">
                     Max 6 Service Bays / Slot
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                <div role="group" aria-labelledby="wizard-time-label" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
                   {TIME_SLOTS.map((slot) => {
                     const avail = slotAvailability[slot] || { availableCount: 6, isFull: false };
                     const isSelected = selectedTimeSlot === slot;
@@ -728,7 +733,7 @@ END:VCALENDAR`;
                         key={slot}
                         type="button"
                         disabled={avail.isFull}
-                        onClick={() => setSelectedTimeSlot(slot)}
+                        onClick={() => setSelectedTimeSlot(slot)} aria-pressed={isSelected}
                         className={`p-3 rounded-xl border text-xs font-tech tracking-wider transition-all text-center flex flex-col items-center justify-center gap-1 ${
                           avail.isFull
                             ? 'bg-red-950/20 border-red-500/20 text-neutral-500 cursor-not-allowed opacity-60'
@@ -757,10 +762,10 @@ END:VCALENDAR`;
 
               {/* Pickup & Drop options */}
               <div>
-                <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                <span id="wizard-transfer-label" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                   Vehicle Transfer Method
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                </span>
+                <div role="group" aria-labelledby="wizard-transfer-label" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     {
                       id: 'garage_drop',
@@ -784,7 +789,8 @@ END:VCALENDAR`;
                     <div
                       key={opt.id}
                       onClick={() => setPickupDrop(opt.id as any)}
-                      className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                      {...clickableProps(() => setPickupDrop(opt.id as any), pickupDrop === opt.id)}
+                      className={`p-4 rounded-xl border cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
                         pickupDrop === opt.id
                           ? 'bg-[#ff5500]/10 border-[#ff5500]'
                           : 'bg-[#171719] border-white/5 hover:border-white/15'
@@ -805,11 +811,11 @@ END:VCALENDAR`;
               {/* Pickup Address (if pickup requested) */}
               {pickupDrop !== 'garage_drop' && (
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1">
+                  <label htmlFor="wizard-pune-pickup-return-address" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-[#ff5500]" />
                     Pune Pickup & Return Address
                   </label>
-                  <textarea
+                  <textarea id="wizard-pune-pickup-return-address"
                     rows={2}
                     value={pickupAddress}
                     onChange={(e) => setPickupAddress(e.target.value)}
@@ -842,10 +848,10 @@ END:VCALENDAR`;
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                  <label htmlFor="wizard-full-name" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                     Full Name
                   </label>
-                  <input
+                  <input id="wizard-full-name"
                     type="text"
                     required
                     value={customerName}
@@ -857,10 +863,10 @@ END:VCALENDAR`;
                 </div>
 
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                  <label htmlFor="wizard-phone-number-whatsapp-updates" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                     Phone Number (WhatsApp updates)
                   </label>
-                  <input
+                  <input id="wizard-phone-number-whatsapp-updates"
                     type="tel"
                     required
                     value={customerPhone}
@@ -872,10 +878,10 @@ END:VCALENDAR`;
                 </div>
 
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                  <label htmlFor="wizard-email-address-for-invoices-rep" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                     Email Address (For Invoices & Reports)
                   </label>
-                  <input
+                  <input id="wizard-email-address-for-invoices-rep"
                     type="email"
                     required
                     value={customerEmail}
@@ -887,10 +893,10 @@ END:VCALENDAR`;
                 </div>
 
                 <div>
-                  <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                  <label htmlFor="wizard-vehicle-reg-number" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                     Vehicle Reg Number
                   </label>
-                  <input
+                  <input id="wizard-vehicle-reg-number"
                     type="text"
                     value={regNumber}
                     onChange={(e) => setRegNumber(e.target.value.toUpperCase())}
@@ -900,10 +906,10 @@ END:VCALENDAR`;
               </div>
 
               <div>
-                <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
+                <label htmlFor="wizard-special-concerns-diagnostics-r" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2">
                   Special Concerns / Diagnostics Requests
                 </label>
-                <textarea
+                <textarea id="wizard-special-concerns-diagnostics-r"
                   rows={3}
                   value={additionalNotes}
                   onChange={(e) => setAdditionalNotes(e.target.value)}
@@ -1010,12 +1016,12 @@ END:VCALENDAR`;
 
                   {/* Coupon Form */}
                   <form onSubmit={handleApplyCoupon} className="p-4 rounded-xl bg-[#171719] border border-white/10">
-                    <label className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                    <label htmlFor="wizard-promotional-coupon-code" className="block text-xs font-tech uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                       <Tag className="w-3.5 h-3.5 text-[#ff5500]" />
                       Promotional Coupon Code
                     </label>
                     <div className="flex gap-2">
-                      <input
+                      <input id="wizard-promotional-coupon-code"
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}

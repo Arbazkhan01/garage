@@ -101,12 +101,12 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleLogin} className="space-y-4 text-xs">
             {/* Identifier */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+              <label htmlFor="login-email-address-or-registered-mo" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Email Address or Registered Mobile
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
+                <input id="login-email-address-or-registered-mo"
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
@@ -119,7 +119,7 @@ export const LoginPage: React.FC = () => {
             {/* Password */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+                <label htmlFor="login-password" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                   Password
                 </label>
                 <Link
@@ -132,6 +132,7 @@ export const LoginPage: React.FC = () => {
               <div className="relative">
                 <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -152,6 +153,8 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
+              aria-busy={isLoading}
+              aria-label={isLoading ? 'Signing in' : undefined}
               className="w-full py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {isLoading ? (

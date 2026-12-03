@@ -106,12 +106,12 @@ export const RegisterPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {/* Name */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+              <label htmlFor="register-full-legal-name" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Full Legal Name
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
+                <input id="register-full-legal-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -123,12 +123,12 @@ export const RegisterPage: React.FC = () => {
 
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+              <label htmlFor="register-email-address" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
+                <input id="register-email-address"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -140,12 +140,12 @@ export const RegisterPage: React.FC = () => {
 
             {/* Phone */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+              <label htmlFor="register-mobile-number-sms-whatsapp-upd" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Mobile Number (SMS & WhatsApp updates)
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
+                <input id="register-mobile-number-sms-whatsapp-upd"
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -157,12 +157,12 @@ export const RegisterPage: React.FC = () => {
 
             {/* Password */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+              <label htmlFor="register-create-password" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Create Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
+                <input id="register-create-password"
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -181,12 +181,12 @@ export const RegisterPage: React.FC = () => {
 
             {/* Confirm Password */}
             <div className="space-y-1.5">
-              <label className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
+              <label htmlFor="register-confirm-password" className="block font-tech uppercase tracking-wider text-neutral-400 text-xs">
                 Confirm Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
+                <input id="register-confirm-password"
                   type={showPassword ? 'text' : 'password'}
                   value={formData.confirmPassword}
                   onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
@@ -213,6 +213,8 @@ export const RegisterPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
+              aria-busy={isLoading}
+              aria-label={isLoading ? 'Creating account' : undefined}
               className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5500] to-[#ff7700] hover:from-[#ff6611] text-white font-tech font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {isLoading ? (

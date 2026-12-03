@@ -118,8 +118,8 @@ export const ContactPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-5 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-neutral-400 mb-2">Your Name</label>
-                  <input
+                  <label htmlFor="contact-your-name" className="block text-neutral-400 mb-2">Your Name</label>
+                  <input id="contact-your-name"
                     type="text"
                     required
                     value={name}
@@ -129,8 +129,8 @@ export const ContactPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-neutral-400 mb-2">Phone Number</label>
-                  <input
+                  <label htmlFor="contact-phone-number" className="block text-neutral-400 mb-2">Phone Number</label>
+                  <input id="contact-phone-number"
                     type="tel"
                     required
                     value={phone}
@@ -142,8 +142,8 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-neutral-400 mb-2">Message / Vehicle Model / Issue</label>
-                <textarea
+                <label htmlFor="contact-message-vehicle-model-issue" className="block text-neutral-400 mb-2">Message / Vehicle Model / Issue</label>
+                <textarea id="contact-message-vehicle-model-issue"
                   rows={4}
                   required
                   value={message}

@@ -283,11 +283,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     {/* Customer Info row */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
-                        <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                        <label htmlFor="booking-full-name" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                           <User className="w-3.5 h-3.5 text-[#ff5500]" />
                           Full Name *
                         </label>
-                        <input
+                        <input id="booking-full-name"
                           type="text"
                           value={formData.fullName}
                           onChange={(e) => {
@@ -307,11 +307,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                        <label htmlFor="booking-phone-number" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                           <Phone className="w-3.5 h-3.5 text-[#ff5500]" />
                           Phone Number *
                         </label>
-                        <input
+                        <input id="booking-phone-number"
                           type="tel"
                           value={formData.phone}
                           onChange={(e) => {
@@ -334,11 +334,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     {/* Vehicle Info row */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
-                        <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                        <label htmlFor="booking-vehicle-brand" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                           <Car className="w-3.5 h-3.5 text-[#ff5500]" />
                           Vehicle Brand *
                         </label>
-                        <select
+                        <select id="booking-vehicle-brand"
                           value={formData.vehicleBrand}
                           onChange={(e) => setFormData({ ...formData, vehicleBrand: e.target.value })}
                           className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
@@ -352,11 +352,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                        <label htmlFor="booking-vehicle-model-year" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                           <Car className="w-3.5 h-3.5 text-[#ff5500]" />
                           Vehicle Model & Year *
                         </label>
-                        <input
+                        <input id="booking-vehicle-model-year"
                           type="text"
                           value={formData.vehicleModel}
                           onChange={(e) => {
@@ -378,11 +378,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
                     {/* Service Required */}
                     <div>
-                      <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                      <label htmlFor="booking-service-required" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                         <Wrench className="w-3.5 h-3.5 text-[#ff5500]" />
                         Service Required *
                       </label>
-                      <select
+                      <select id="booking-service-required"
                         value={formData.serviceRequired}
                         onChange={(e) => setFormData({ ...formData, serviceRequired: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
@@ -404,11 +404,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     {/* Preferred Date & Time */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
-                        <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                        <label htmlFor="booking-preferred-date" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-[#ff5500]" />
                           Preferred Date *
                         </label>
-                        <input
+                        <input id="booking-preferred-date"
                           type="date"
                           min={tomorrowStr}
                           value={formData.preferredDate}
@@ -428,11 +428,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                        <label htmlFor="booking-preferred-time" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#ff5500]" />
                           Preferred Time *
                         </label>
-                        <select
+                        <select id="booking-preferred-time"
                           value={formData.preferredTime}
                           onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
                           className="w-full px-4 py-3 rounded-xl bg-[#1c1c1f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#ff5500] focus:ring-1 focus:ring-[#ff5500] transition-colors"
@@ -448,11 +448,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
                     {/* Additional Notes */}
                     <div>
-                      <label className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
+                      <label htmlFor="booking-additional-notes-symptoms-opti" className="block text-xs font-tech font-bold uppercase tracking-wider text-neutral-300 mb-2 flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5 text-[#ff5500]" />
                         Additional Notes / Symptoms (Optional)
                       </label>
-                      <textarea
+                      <textarea id="booking-additional-notes-symptoms-opti"
                         rows={3}
                         value={formData.additionalNotes}
                         onChange={(e) => setFormData({ ...formData, additionalNotes: e.target.value })}

@@ -65,6 +65,7 @@ import { ServiceStateMachine, LIFECYCLE_STAGES } from '../services/serviceStateM
 import { InvoiceService } from '../services/invoiceService';
 import { ServiceHistoryService } from '../services/serviceHistoryService';
 import { BRAND_INFO } from '../data/automotiveData';
+import { useDialogA11y } from './a11y';
 
 type HistoryRow = ServiceHistoryRecord & {
   vehicleRegNumber: string;
@@ -99,7 +100,9 @@ export const AdminDashboard: React.FC = () => {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [serviceHistory, setServiceHistory] = useState<HistoryRow[]>([]);
   const [selectedJobCard, setSelectedJobCard] = useState<JobCard | null>(null);
+  const jobCardDialogRef = useDialogA11y<HTMLDivElement>(selectedJobCard !== null, () => setSelectedJobCard(null));
   const [selectedHistoryRecord, setSelectedHistoryRecord] = useState<HistoryRow | null>(null);
+  const historyDialogRef = useDialogA11y<HTMLDivElement>(selectedHistoryRecord !== null, () => setSelectedHistoryRecord(null));
 
   // Search & Filter
   const [searchQuery, setSearchQuery] = useState('');
@@ -114,6 +117,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Create Coupon Modal
   const [showCouponModal, setShowCouponModal] = useState(false);
+  const couponDialogRef = useDialogA11y<HTMLDivElement>(showCouponModal, () => setShowCouponModal(false));
   const [newCouponCode, setNewCouponCode] = useState('');
   const [newCouponDiscount, setNewCouponDiscount] = useState(10);
   const [newCouponType, setNewCouponType] = useState<'percentage' | 'flat'>('percentage');
@@ -121,6 +125,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Add Part Modal
   const [showAddPartModal, setShowAddPartModal] = useState(false);
+  const addPartDialogRef = useDialogA11y<HTMLDivElement>(showAddPartModal, () => setShowAddPartModal(false));
   const [newPartSku, setNewPartSku] = useState('');
   const [newPartName, setNewPartName] = useState('');
   const [newPartCategory, setNewPartCategory] = useState<'brakes' | 'filters' | 'fluids' | 'suspension' | 'electrical' | 'engine' | 'tyres'>('fluids');
@@ -133,6 +138,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Assign Driver Modal
   const [driverModalRequest, setDriverModalRequest] = useState<PickupDropRequest | null>(null);
+  const driverDialogRef = useDialogA11y<HTMLDivElement>(driverModalRequest !== null, () => setDriverModalRequest(null));
   const [driverName, setDriverName] = useState('');
   const [driverPhone, setDriverPhone] = useState('');
 
@@ -1091,8 +1097,8 @@ export const AdminDashboard: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Brand</label>
-                  <select
+                  <label htmlFor="admin-brand" className="block font-tech text-neutral-400 mb-1">Brand</label>
+                  <select id="admin-brand"
                     value={calcBrand}
                     onChange={(e) => {
                       setCalcBrand(e.target.value);
@@ -1110,8 +1116,8 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Model</label>
-                  <select
+                  <label htmlFor="admin-model" className="block font-tech text-neutral-400 mb-1">Model</label>
+                  <select id="admin-model"
                     value={calcModel}
                     onChange={(e) => setCalcModel(e.target.value)}
                     className="w-full bg-[#141416] border border-white/10 rounded-xl p-3 text-white"
@@ -1125,8 +1131,8 @@ export const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Service Package</label>
-                  <select
+                  <label htmlFor="admin-service-package" className="block font-tech text-neutral-400 mb-1">Service Package</label>
+                  <select id="admin-service-package"
                     value={calcService}
                     onChange={(e) => setCalcService(e.target.value)}
                     className="w-full bg-[#141416] border border-white/10 rounded-xl p-3 text-white"
@@ -1648,20 +1654,20 @@ export const AdminDashboard: React.FC = () => {
       {/* JOB CARD DETAILS MODAL */}
       {selectedJobCard && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div ref={jobCardDialogRef} role="dialog" aria-modal="true" aria-labelledby="jobCard-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start border-b border-white/10 pb-4">
               <div>
                 <span className="text-xs text-[#ff5500] font-semibold block">
                   Official Workshop Job Order
                 </span>
-                <h3 className="text-2xl font-mono font-semibold text-white">
+                <h3 id="jobCard-dialog-title" className="text-2xl font-mono font-semibold text-white">
                   Job Card #{selectedJobCard.jobCardNumber}
                 </h3>
                 <p className="text-xs text-neutral-400 mt-1">
                   Linked to Service Booking ID: <strong className="text-white font-mono">{selectedJobCard.bookingId}</strong>
                 </p>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() => setSelectedJobCard(null)}
                 className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white"
               >
@@ -1790,20 +1796,20 @@ export const AdminDashboard: React.FC = () => {
       {/* SERVICE HISTORY RECORD INSPECTION MODAL */}
       {selectedHistoryRecord && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div ref={historyDialogRef} role="dialog" aria-modal="true" aria-labelledby="history-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start border-b border-white/10 pb-4">
               <div>
                 <span className="text-xs text-[#ff5500] font-semibold block">
                   Certified Archival Service Record
                 </span>
-                <h3 className="text-2xl font-mono font-semibold text-white">
+                <h3 id="history-dialog-title" className="text-2xl font-mono font-semibold text-white">
                   {selectedHistoryRecord.id}
                 </h3>
                 <p className="text-xs text-neutral-400 mt-1">
                   Delivered on <strong className="text-white">{selectedHistoryRecord.date}</strong>
                 </p>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() => setSelectedHistoryRecord(null)}
                 className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white"
               >
@@ -1888,13 +1894,13 @@ export const AdminDashboard: React.FC = () => {
       {/* ADD OEM PART MODAL */}
       {showAddPartModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+          <div ref={addPartDialogRef} role="dialog" aria-modal="true" aria-labelledby="addPart-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-[#ff5500]" />
-                <h3 className="font-bold text-lg text-white">Add OEM Spares to Workshop Inventory</h3>
+                <h3 id="addPart-dialog-title" className="font-bold text-lg text-white">Add OEM Spares to Workshop Inventory</h3>
               </div>
-              <button onClick={() => setShowAddPartModal(false)} className="text-neutral-400 hover:text-white">
+              <button aria-label="Close" onClick={() => setShowAddPartModal(false)} className="text-neutral-400 hover:text-white">
                 ✕
               </button>
             </div>
@@ -1902,8 +1908,8 @@ export const AdminDashboard: React.FC = () => {
             <form onSubmit={handleCreatePart} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Part SKU / Code</label>
-                  <input
+                  <label htmlFor="admin-part-sku-code" className="block font-tech text-neutral-400 mb-1">Part SKU / Code</label>
+                  <input id="admin-part-sku-code"
                     type="text"
                     required
                     placeholder="e.g. BRK-PAD-004"
@@ -1913,8 +1919,8 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Category</label>
-                  <select
+                  <label htmlFor="admin-category" className="block font-tech text-neutral-400 mb-1">Category</label>
+                  <select id="admin-category"
                     value={newPartCategory}
                     onChange={(e) => setNewPartCategory(e.target.value as any)}
                     className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-tech"
@@ -1931,8 +1937,8 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Part Full Description</label>
-                <input
+                <label htmlFor="admin-part-full-description" className="block font-tech text-neutral-400 mb-1">Part Full Description</label>
+                <input id="admin-part-full-description"
                   type="text"
                   required
                   placeholder="e.g. Motul 8100 X-cess Gen2 5W-40 Fully Synthetic Engine Oil"
@@ -1944,8 +1950,8 @@ export const AdminDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Brand / OEM Manufacturer</label>
-                  <input
+                  <label htmlFor="admin-brand-oem-manufacturer" className="block font-tech text-neutral-400 mb-1">Brand / OEM Manufacturer</label>
+                  <input id="admin-brand-oem-manufacturer"
                     type="text"
                     value={newPartBrand}
                     onChange={(e) => setNewPartBrand(e.target.value)}
@@ -1953,8 +1959,8 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Bin / Shelf Location</label>
-                  <input
+                  <label htmlFor="admin-bin-shelf-location" className="block font-tech text-neutral-400 mb-1">Bin / Shelf Location</label>
+                  <input id="admin-bin-shelf-location"
                     type="text"
                     value={newPartLocation}
                     onChange={(e) => setNewPartLocation(e.target.value)}
@@ -1965,8 +1971,8 @@ export const AdminDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Initial Qty</label>
-                  <input
+                  <label htmlFor="admin-initial-qty" className="block font-tech text-neutral-400 mb-1">Initial Qty</label>
+                  <input id="admin-initial-qty"
                     type="number"
                     min="1"
                     value={newPartStock}
@@ -1975,8 +1981,8 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Min Threshold</label>
-                  <input
+                  <label htmlFor="admin-min-threshold" className="block font-tech text-neutral-400 mb-1">Min Threshold</label>
+                  <input id="admin-min-threshold"
                     type="number"
                     min="1"
                     value={newPartMin}
@@ -1985,8 +1991,8 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Unit Cost (₹)</label>
-                  <input
+                  <label htmlFor="admin-unit-cost" className="block font-tech text-neutral-400 mb-1">Unit Cost (₹)</label>
+                  <input id="admin-unit-cost"
                     type="number"
                     value={newPartCost}
                     onChange={(e) => setNewPartCost(Number(e.target.value))}
@@ -1994,8 +2000,8 @@ export const AdminDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Sell Price (₹)</label>
-                  <input
+                  <label htmlFor="admin-sell-price" className="block font-tech text-neutral-400 mb-1">Sell Price (₹)</label>
+                  <input id="admin-sell-price"
                     type="number"
                     value={newPartPrice}
                     onChange={(e) => setNewPartPrice(Number(e.target.value))}
@@ -2027,13 +2033,13 @@ export const AdminDashboard: React.FC = () => {
       {/* ASSIGN CHAUFFEUR / DRIVER MODAL */}
       {driverModalRequest && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div ref={driverDialogRef} role="dialog" aria-modal="true" aria-labelledby="driver-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <Truck className="w-5 h-5 text-[#ff5500]" />
-                <h3 className="font-bold text-lg text-white">Assign Valet Chauffeur</h3>
+                <h3 id="driver-dialog-title" className="font-bold text-lg text-white">Assign Valet Chauffeur</h3>
               </div>
-              <button onClick={() => setDriverModalRequest(null)} className="text-neutral-400 hover:text-white">
+              <button aria-label="Close" onClick={() => setDriverModalRequest(null)} className="text-neutral-400 hover:text-white">
                 ✕
               </button>
             </div>
@@ -2049,8 +2055,8 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Chauffeur / Driver Name</label>
-                <input
+                <label htmlFor="admin-chauffeur-driver-name" className="block font-tech text-neutral-400 mb-1">Chauffeur / Driver Name</label>
+                <input id="admin-chauffeur-driver-name"
                   type="text"
                   required
                   value={driverName}
@@ -2061,8 +2067,8 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Driver Phone Number</label>
-                <input
+                <label htmlFor="admin-driver-phone-number" className="block font-tech text-neutral-400 mb-1">Driver Phone Number</label>
+                <input id="admin-driver-phone-number"
                   type="text"
                   required
                   value={driverPhone}
@@ -2095,10 +2101,10 @@ export const AdminDashboard: React.FC = () => {
       {/* CREATE COUPON MODAL */}
       {showCouponModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+          <div ref={couponDialogRef} role="dialog" aria-modal="true" aria-labelledby="coupon-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
-              <h3 className="font-bold text-lg text-white">Create New Workshop Coupon</h3>
-              <button
+              <h3 id="coupon-dialog-title" className="font-bold text-lg text-white">Create New Workshop Coupon</h3>
+              <button aria-label="Close"
                 onClick={() => setShowCouponModal(false)}
                 className="text-neutral-400 hover:text-white"
               >
@@ -2108,8 +2114,8 @@ export const AdminDashboard: React.FC = () => {
 
             <form onSubmit={handleCreateCoupon} className="space-y-4 text-xs">
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Coupon Code</label>
-                <input
+                <label htmlFor="admin-coupon-code" className="block font-tech text-neutral-400 mb-1">Coupon Code</label>
+                <input id="admin-coupon-code"
                   type="text"
                   required
                   placeholder="e.g. FESTIVE20"
@@ -2121,8 +2127,8 @@ export const AdminDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Discount Type</label>
-                  <select
+                  <label htmlFor="admin-discount-type" className="block font-tech text-neutral-400 mb-1">Discount Type</label>
+                  <select id="admin-discount-type"
                     value={newCouponType}
                     onChange={(e) => setNewCouponType(e.target.value as any)}
                     className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
@@ -2132,8 +2138,8 @@ export const AdminDashboard: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-tech text-neutral-400 mb-1">Discount Value</label>
-                  <input
+                  <label htmlFor="admin-discount-value" className="block font-tech text-neutral-400 mb-1">Discount Value</label>
+                  <input id="admin-discount-value"
                     type="number"
                     required
                     value={newCouponDiscount}
@@ -2144,8 +2150,8 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-tech text-neutral-400 mb-1">Min Order Value (INR)</label>
-                <input
+                <label htmlFor="admin-min-order-value-inr" className="block font-tech text-neutral-400 mb-1">Min Order Value (INR)</label>
+                <input id="admin-min-order-value-inr"
                   type="number"
                   value={newCouponMin}
                   onChange={(e) => setNewCouponMin(Number(e.target.value))}
