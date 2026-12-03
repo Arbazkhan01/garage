@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import AuditLog, Notification, Technician, User
+from ..permissions import ADMIN, ROLES, STAFF, has_permission
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -69,7 +70,7 @@ def log_action(
             id=new_id("log"),
             user_id=user_id,
             user_name=user_name,
-            user_role=role if role in ("customer", "admin", "technician") else "admin",
+            user_role=role if role in ROLES else ADMIN,
             action=action,
             entity=entity or action.split("_")[-1].title(),
             entity_id=entity_id,
@@ -111,6 +112,11 @@ def notify_user(
     )
 
 
-def notify_admins(db: Session, title: str, message: str, type_: str = "info", link: str | None = None) -> None:
-    for admin_id in db.scalars(select(User.id).where(User.role == "admin", User.is_active.is_(True))):
-        notify_user(db, admin_id, title, message, type_, link)
+def notify_admins(
+    db: Session, title: str, message: str, type_: str = "info", link: str | None = None, *, permission: str | None = None
+) -> None:
+    """Notify every active owner, plus staff holding `permission` (the people who can act on it)."""
+    roles = (ADMIN, STAFF) if permission else (ADMIN,)
+    for user in db.scalars(select(User).where(User.role.in_(roles), User.is_active.is_(True))):
+        if user.role == ADMIN or has_permission(user, permission):
+            notify_user(db, user.id, title, message, type_, link)

@@ -7,7 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..deps import get_optional_user, require_admin
+from ..deps import get_optional_user, require_admin, require_permission
+from ..permissions import has_permission
 from ..models import ActiveOffer, Addon, CatalogService, Coupon, Review, ServicePackage, Setting, User, VehicleBrand
 from ..schemas import CouponIn, CouponValidateIn, PricingQuoteIn, ReviewIn
 from ..services import pricing
@@ -72,44 +73,44 @@ def validate_coupon(body: CouponValidateIn, db: Session = Depends(get_db)):
 
 @router.get("/coupons")
 def list_coupons(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
-    """Admins see every coupon; everyone else only currently valid ones."""
+    """Staff with coupons.manage see every coupon; everyone else only currently valid ones."""
     q = select(Coupon).order_by(Coupon.code)
-    if user is None or user.role != "admin":
+    if not has_permission(user, "coupons.manage"):
         q = q.where(Coupon.active.is_(True), Coupon.valid_until >= date.today().isoformat())
     return serialize_many(db.scalars(q))
 
 
 @router.post("/coupons", status_code=status.HTTP_201_CREATED)
-def create_coupon(body: CouponIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def create_coupon(body: CouponIn, admin: User = Depends(require_permission("coupons.manage")), db: Session = Depends(get_db)):
     code = body.code.strip().upper()
     if db.get(Coupon, code):
         raise HTTPException(status.HTTP_409_CONFLICT, "Coupon code already exists")
     coupon = Coupon(**{**body.model_dump(), "code": code})
     db.add(coupon)
-    log_action(db, "admin", admin.name, "CREATE_COUPON", f"Coupon {code} created.", user_id=admin.id, entity="Coupon", entity_id=code)
+    log_action(db, admin.role, admin.name, "CREATE_COUPON", f"Coupon {code} created.", user_id=admin.id, entity="Coupon", entity_id=code)
     db.commit()
     return serialize(coupon)
 
 
 @router.put("/coupons/{code}")
-def update_coupon(code: str, body: CouponIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def update_coupon(code: str, body: CouponIn, admin: User = Depends(require_permission("coupons.manage")), db: Session = Depends(get_db)):
     coupon = db.get(Coupon, code.upper())
     if coupon is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Coupon not found")
     for field, value in body.model_dump(exclude={"code"}).items():
         setattr(coupon, field, value)
-    log_action(db, "admin", admin.name, "UPDATE_COUPON", f"Coupon {coupon.code} updated.", user_id=admin.id, entity="Coupon", entity_id=coupon.code)
+    log_action(db, admin.role, admin.name, "UPDATE_COUPON", f"Coupon {coupon.code} updated.", user_id=admin.id, entity="Coupon", entity_id=coupon.code)
     db.commit()
     return serialize(coupon)
 
 
 @router.delete("/coupons/{code}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_coupon(code: str, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def delete_coupon(code: str, admin: User = Depends(require_permission("coupons.manage")), db: Session = Depends(get_db)):
     coupon = db.get(Coupon, code.upper())
     if coupon is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Coupon not found")
     db.delete(coupon)
-    log_action(db, "admin", admin.name, "DELETE_COUPON", f"Coupon {code.upper()} deleted.", user_id=admin.id, entity="Coupon", entity_id=code.upper())
+    log_action(db, admin.role, admin.name, "DELETE_COUPON", f"Coupon {code.upper()} deleted.", user_id=admin.id, entity="Coupon", entity_id=code.upper())
     db.commit()
 
 
@@ -121,7 +122,7 @@ def list_reviews(
     db: Session = Depends(get_db),
 ):
     q = select(Review).order_by(Review.date.desc(), Review.id)
-    if not (include_pending and user and user.role == "admin"):
+    if not (include_pending and has_permission(user, "reviews.manage")):
         q = q.where(Review.approved.is_(True))
     return serialize_many(db.scalars(q))
 
@@ -141,7 +142,7 @@ def submit_review(body: ReviewIn, user: User | None = Depends(get_optional_user)
 
 
 @router.patch("/reviews/{review_id}")
-def moderate_review(review_id: str, approved: bool, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def moderate_review(review_id: str, approved: bool, admin: User = Depends(require_permission("reviews.manage")), db: Session = Depends(get_db)):
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")
@@ -151,7 +152,7 @@ def moderate_review(review_id: str, approved: bool, admin: User = Depends(requir
 
 
 @router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_review(review_id: str, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def delete_review(review_id: str, admin: User = Depends(require_permission("reviews.manage")), db: Session = Depends(get_db)):
     review = db.get(Review, review_id)
     if review is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Review not found")

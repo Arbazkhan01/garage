@@ -4,7 +4,7 @@ import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceSta
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { navigate, technicians, jobCards, searchQuery, setSearchQuery, statusFilter, setStatusFilter, handleConvertToJobCard, handleStatusChange, handleAssignTechnician, handleAssignBay, filteredBookings } = m;
+  const { allowed, navigate, technicians, jobCards, searchQuery, setSearchQuery, statusFilter, setStatusFilter, handleConvertToJobCard, handleStatusChange, handleAssignTechnician, handleAssignBay, filteredBookings } = m;
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       {/* Controls: Search & Status Filter */}
@@ -81,6 +81,7 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                   <select
                     value={b.bayNumber || 'Bay 01'}
                     onChange={(e) => handleAssignBay(b.id, e.target.value)}
+                    disabled={!allowed.bookings}
                     aria-label={`Bay for booking ${b.id}`}
                     className="bg-black/60 border border-white/10 rounded px-2 py-1 text-white font-tech text-[11px]"
                   >
@@ -98,6 +99,7 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                   <select
                     value={b.technicianId || 'tech-1'}
                     onChange={(e) => handleAssignTechnician(b.id, e.target.value)}
+                    disabled={!allowed.bookings}
                     aria-label={`Technician for booking ${b.id}`}
                     className="bg-black/60 border border-white/10 rounded px-2 py-1 text-white font-tech text-[11px]"
                   >
@@ -114,6 +116,7 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                   <select
                     value={ServiceStateMachine.normalizeStatus(b.status)}
                     onChange={(e) => handleStatusChange(b.id, e.target.value as ServiceStatus)}
+                    disabled={!allowed.bookings && !allowed.jobCards}
                     aria-label={`Status of booking ${b.id}`}
                     className={`max-w-[170px] border rounded px-2 py-1 text-[11px] font-tech font-semibold ${
                       ServiceStateMachine.normalizeStatus(b.status) === 'COMPLETED'
@@ -144,13 +147,13 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
 
                 <td className="py-3.5 px-3">
                   <div className="flex items-center justify-end gap-1.5">
-                    <button
+                    {(allowed.bookings || jobCards.some((j) => j.bookingId === b.id)) && <button
                       onClick={() => handleConvertToJobCard(b)}
                       className="px-2.5 py-1 rounded-lg bg-[#ff5500]/15 hover:bg-[#ff5500]/25 text-[#ff5500] hover:text-white border border-[#ff5500]/30 font-tech text-[11px] font-bold transition-colors whitespace-nowrap"
                       title="Generate workshop job card"
                     >
                       {jobCards.some((j) => j.bookingId === b.id) ? 'Job Card ✓' : '+ Job Card'}
-                    </button>
+                    </button>}
                     <button
                       onClick={() => navigate(`/service/${b.id}`)}
                       className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white"

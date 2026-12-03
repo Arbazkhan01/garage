@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -7,19 +8,26 @@ from sqlalchemy import text
 
 from . import models  # noqa: F401  (register tables on Base.metadata)
 from .config import get_settings
-from .database import Base, SessionLocal, engine
-from .routers import auth, bookings, catalog, contact, inventory, invoices, job_cards, notifications, vehicles, workshop
+from .database import SessionLocal, engine
+from .migrations import schema_status
+from .routers import auth, bookings, catalog, contact, inventory, invoices, job_cards, notifications, staff, vehicles, workshop
 from .services.common import ServiceError
 
 settings = get_settings()
+logger = logging.getLogger("uvicorn.error")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     if not settings.debug and (settings.jwt_secret == "change-me-in-production" or len(settings.jwt_secret) < 32):
         raise RuntimeError("Set JWT_SECRET to a random string of at least 32 characters when DEBUG=false")
-    # Creates missing tables only; use scripts/seed.py --reset to rebuild with demo data.
-    Base.metadata.create_all(bind=engine)
+    # The schema is owned by Alembic (backend/alembic). Refuse to serve a DB that is behind the code
+    # in production; in development only warn, so a fresh checkout still starts.
+    problem = schema_status(engine)
+    if problem:
+        if not settings.debug:
+            raise RuntimeError(problem)
+        logger.warning(problem)
     yield
 
 
@@ -51,5 +59,5 @@ def health():
     return {"status": "ok"}
 
 
-for module in (auth, catalog, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications):
+for module in (auth, catalog, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications, staff):
     app.include_router(module.router)

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..deps import get_optional_user, require_admin
+from ..deps import get_optional_user, require_permission
 from ..models import ContactMessage, User
 from ..ratelimit import rate_limit
 from ..schemas import ContactIn, ContactStatusIn
@@ -30,12 +30,12 @@ def send_message(body: ContactIn, user: User | None = Depends(get_optional_user)
     )
     db.add(msg)
     preview = body.message if len(body.message) <= 140 else body.message[:137] + "..."
-    notify_admins(db, f"New enquiry from {body.name}", f"{body.phone}: {preview}", "info", "/admin")
+    notify_admins(db, f"New enquiry from {body.name}", f"{body.phone}: {preview}", "info", "/admin", permission="enquiries.manage")
     db.commit()
     return {**_RECEIVED, "id": msg.id}
 
 
-@router.get("", dependencies=[Depends(require_admin)])
+@router.get("", dependencies=[Depends(require_permission("enquiries.manage"))])
 def list_messages(status_: str | None = Query(default=None, alias="status"), db: Session = Depends(get_db)):
     q = select(ContactMessage).order_by(ContactMessage.created_at.desc())
     if status_:
@@ -43,7 +43,7 @@ def list_messages(status_: str | None = Query(default=None, alias="status"), db:
     return serialize_many(db.scalars(q.limit(500)))
 
 
-@router.patch("/{message_id}", dependencies=[Depends(require_admin)])
+@router.patch("/{message_id}", dependencies=[Depends(require_permission("enquiries.manage"))])
 def update_status(message_id: str, body: ContactStatusIn, db: Session = Depends(get_db)):
     msg = db.get(ContactMessage, message_id)
     if msg is None:

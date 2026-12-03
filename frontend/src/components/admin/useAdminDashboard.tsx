@@ -15,6 +15,8 @@ import { ServiceHistoryService } from '../../services/serviceHistoryService';
 import { ContactService } from '../../services/contactService';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { useDialogA11y } from '../a11y';
+import { AuthService } from '../../services/authService';
+import { can } from '../../services/permissions';
 
 export type HistoryRow = ServiceHistoryRecord & {
   vehicleRegNumber: string;
@@ -356,7 +358,18 @@ export function useAdminDashboard() {
   }, [calcBrand, calcModel, calcService]);
 
 
+  // What the signed-in owner/staff member may change (tabs hide or disable the other controls).
+  const me = AuthService.getCurrentUser();
+  const allowed = {
+    bookings: can(me, 'bookings.manage'),
+    jobCards: can(me, 'jobcards.manage'),
+    pickup: can(me, 'pickup.manage'),
+    inventory: can(me, 'inventory.manage'),
+    workshop: can(me, 'workshop.manage'),
+  };
+
   return {
+    allowed,
     navigate,
     activeTab,
     setActiveTab,

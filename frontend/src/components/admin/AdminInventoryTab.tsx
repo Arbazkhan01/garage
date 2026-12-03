@@ -2,18 +2,18 @@ import { Plus, Package, AlertTriangle } from 'lucide-react';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminInventoryTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { inventoryParts, setShowAddPartModal, handleAdjustPartStock } = m;
+  const { allowed, inventoryParts, setShowAddPartModal, handleAdjustPartStock } = m;
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="sr-only">Parts & stock</h2>
-        <button
+        {allowed.inventory && <button
           onClick={() => setShowAddPartModal(true)}
           className="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>Add part</span>
-        </button>
+        </button>}
       </div>
 
       {/* Low Stock Warning Banner */}
@@ -84,7 +84,7 @@ export const AdminInventoryTab = ({ m }: { m: AdminDashboardModel }) => {
                   </td>
                   <td className="py-3.5 px-3 font-mono text-neutral-400">{part.warehouseLocation}</td>
                   <td className="py-3.5 px-3 text-center">
-                    <div className="flex items-center justify-center gap-1">
+                    {allowed.inventory ? <div className="flex items-center justify-center gap-1">
                       <button
                         onClick={() => handleAdjustPartStock(part.id, -1)}
                         className="w-7 h-7 rounded bg-white/5 hover:bg-white/10 text-white font-mono font-bold border border-white/10"
@@ -106,7 +106,7 @@ export const AdminInventoryTab = ({ m }: { m: AdminDashboardModel }) => {
                       >
                         +10
                       </button>
-                    </div>
+                    </div> : <span className="text-neutral-600">View only</span>}
                   </td>
                 </tr>
               );

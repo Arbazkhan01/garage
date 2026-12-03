@@ -27,12 +27,30 @@ CREATE DATABASE caronmechanic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 Create tables and load demo data, then run:
 
 ```bash
-python -m scripts.seed                       # tables + demo data (skips if the DB already has users)
+python -m scripts.seed                       # alembic upgrade head + demo data (skips seeding if the DB has users)
 uvicorn app.main:app --reload --port 8000    # http://localhost:8000/docs  (Swagger UI)
 ```
 
 `python -m scripts.seed --reset` **drops every table** and re-seeds. Demo logins (password `password123`):
 `vikram@torqx.com` (customer), `admin@torqx.com`, `rahul@torqx.com` (technician).
+
+## Database migrations (Alembic)
+
+The schema is owned by the migrations in `alembic/versions/`. The API never creates tables itself: on startup
+it checks that the DB is at the latest migration, refuses to start when it isn't and `DEBUG=false`, and only logs
+a warning in development.
+
+```bash
+alembic upgrade head                          # apply pending migrations (run on every deploy)
+alembic revision --autogenerate -m "add x"    # after editing app/models.py; review the file before committing
+```
+
+**Existing database created before Alembic was added** (tables already there, no `alembic_version` table):
+back it up, then run `alembic stamp 0001_baseline` **once**. That only records the version; it changes no data.
+After that, `alembic upgrade head` as usual.
+
+`pytest` builds its SQLite DB through the migrations, and `tests/test_migrations.py` fails if `models.py` and the
+migrations ever disagree.
 
 ## Tests
 
@@ -60,7 +78,8 @@ backend/
 │   └── routers/           # HTTP endpoints, one file per domain
 ├── scripts/
 │   ├── export_seed_data.mts   # frontend TS demo data -> seed_data/seed.json
-│   └── seed.py                # create tables + load seed.json
+│   └── seed.py                # alembic upgrade head + load seed.json
+├── alembic/               # migrations (versions/0001_baseline = schema before Alembic)
 ├── seed_data/seed.json    # generated demo data
 └── tests/
 ```
@@ -151,7 +170,6 @@ looks like the proxy's IP and shares one limit. `RATE_LIMIT_ENABLED=false` turns
 
 ## Known gaps
 
-- No migrations yet (`create_all` only). Add Alembic before changing the schema on a live database.
 - No email/SMS/WhatsApp, no real payment gateway. Rate limits are in-memory (per process).
 - Technician/admin accounts can only be created via seed or SQL; there is no admin "create staff user" endpoint yet.
 - Not yet run against a live MySQL server in this repo's setup: the schema compiles for MySQL and the suite passes on

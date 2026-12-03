@@ -7,7 +7,7 @@ Column names are snake_case; the API serialises them to camelCase to match front
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -29,12 +29,19 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(190), unique=True, index=True)
     phone: Mapped[str] = mapped_column(String(32), index=True, default="")
-    role: Mapped[str] = mapped_column(String(20), default="customer", index=True)  # customer|admin|technician
+    role: Mapped[str] = mapped_column(String(20), default="customer", index=True)  # see app/permissions.py ROLES
+    # Only used when role == "staff": the permission keys from app/permissions.py. NULL = none.
+    permissions: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     avatar: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     member_since: Mapped[str] = mapped_column(String(64), default="")
     password_hash: Mapped[str] = mapped_column(String(100))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Set when the owner creates the account or resets its password: only /auth/me and change-password work until then.
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("0"))
+    # Stored in every token; bumping it logs the user out everywhere (password change/reset, deactivation).
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

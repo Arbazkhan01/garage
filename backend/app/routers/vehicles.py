@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import ServiceHistory, User, Vehicle
+from ..permissions import VIEW_ALL_VEHICLES, VIEW_SERVICE_HISTORY, has_permission
 from ..schemas import VehicleIn
 from ..services.common import new_id
 from ..utils import serialize, serialize_many
@@ -14,19 +15,19 @@ router = APIRouter(prefix="/api", tags=["vehicles"])
 
 def _own_vehicle(db: Session, user: User, vehicle_id: str) -> Vehicle:
     vehicle = db.get(Vehicle, vehicle_id)
-    if vehicle is None or (user.role != "admin" and vehicle.user_id != user.id):
+    if vehicle is None or (vehicle.user_id != user.id and not has_permission(user, *VIEW_ALL_VEHICLES)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Vehicle not found")
     return vehicle
 
 
 @router.get("/vehicles")
 def list_vehicles(
-    user_id: str | None = Query(default=None, alias="userId", description="Admin only"),
+    user_id: str | None = Query(default=None, alias="userId", description="Back office only"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     q = select(Vehicle).order_by(Vehicle.created_at.desc())
-    if user.role == "admin":
+    if has_permission(user, *VIEW_ALL_VEHICLES):
         if user_id:
             q = q.where(Vehicle.user_id == user_id)
     else:
@@ -68,7 +69,7 @@ def service_history(
     db: Session = Depends(get_db),
 ):
     q = select(ServiceHistory).order_by(ServiceHistory.date.desc())
-    if user.role != "admin":
+    if not has_permission(user, *VIEW_SERVICE_HISTORY):
         my_regs = select(func.upper(Vehicle.reg_number)).where(Vehicle.user_id == user.id)
         q = q.where((func.lower(ServiceHistory.customer_email) == user.email.lower()) | func.upper(ServiceHistory.vehicle_reg).in_(my_regs))
     if vehicle_reg:

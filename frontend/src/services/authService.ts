@@ -7,7 +7,7 @@ const USER_CACHE_KEY = 'torqx_current_user';
 type AuthResult = { success: boolean; user?: UserProfile; error?: string };
 
 // Demo accounts seeded by the backend (python -m scripts.seed). Only used by the dev role switcher.
-const DEMO_LOGINS: Record<UserRole, string> = {
+const DEMO_LOGINS: Partial<Record<UserRole, string>> = {
   customer: 'vikram@torqx.com',
   admin: 'admin@torqx.com',
   technician: 'rahul@torqx.com'
@@ -53,7 +53,7 @@ export class AuthService {
   private static async applySession(profile: UserProfile): Promise<void> {
     this.user = profile;
     localStorage.setItem(USER_CACHE_KEY, JSON.stringify(profile));
-    DataStore.setRole(profile.role);
+    DataStore.setUser(profile);
     await DataStore.refresh();
     this.notify(profile);
   }
@@ -120,13 +120,33 @@ export class AuthService {
     }
   }
 
+  /**
+   * Replace the password (also the first-login step for accounts the owner created). The server signs out
+   * every other session and returns a fresh token for this one.
+   */
+  public static async changePassword(currentPassword: string, newPassword: string): Promise<AuthResult> {
+    try {
+      const res = await Api.post<{ accessToken: string; user: UserProfile }>('/api/auth/change-password', {
+        currentPassword,
+        newPassword
+      });
+      Api.setToken(res.accessToken);
+      await this.applySession(res.user);
+      return { success: true, user: res.user };
+    } catch (err) {
+      return { success: false, error: errorMessage(err) };
+    }
+  }
+
   public static logout(): void {
     this.clearSession();
   }
 
   // Development/Test helper only (rendered only when import.meta.env.DEV): signs in as a seeded demo account.
   public static async devSwitchUser(role: UserRole): Promise<UserProfile | null> {
-    const res = await this.authenticate(DEMO_LOGINS[role], DEMO_PASSWORD);
+    const email = DEMO_LOGINS[role];
+    if (!email) return null;
+    const res = await this.authenticate(email, DEMO_PASSWORD);
     return res.user ?? null;
   }
 

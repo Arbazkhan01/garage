@@ -10,16 +10,25 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}"
 os.environ["DEBUG"] = "true"
 
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.migrations import upgrade_to_head  # noqa: E402
 from scripts.seed import seed  # noqa: E402
+
+
+def reset_schema():
+    """Fresh DB built by the Alembic migrations (so every test run also exercises them)."""
+    Base.metadata.drop_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
+    upgrade_to_head()
 
 
 @pytest.fixture(scope="module")
 def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    reset_schema()
     with SessionLocal() as db:
         seed(db)
     with TestClient(app) as c:

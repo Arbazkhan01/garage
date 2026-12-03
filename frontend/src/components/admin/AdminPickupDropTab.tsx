@@ -3,7 +3,7 @@ import { BRAND_INFO } from '../../data/automotiveData';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminPickupDropTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { pickupRequests, setDriverModalRequest, handleAdvancePickupStatus } = m;
+  const { allowed, pickupRequests, setDriverModalRequest, handleAdvancePickupStatus } = m;
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -49,13 +49,15 @@ export const AdminPickupDropTab = ({ m }: { m: AdminDashboardModel }) => {
                       <span className="text-white font-bold block">{req.driverName}</span>
                       <span className="text-[11px] font-mono text-neutral-400">{req.driverPhone}</span>
                     </div>
-                  ) : (
+                  ) : allowed.pickup ? (
                     <button
                       onClick={() => setDriverModalRequest(req)}
                       className="px-2 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 font-tech text-[11px] font-bold"
                     >
                       + Assign Driver
                     </button>
+                  ) : (
+                    <span className="text-neutral-500">Not assigned</span>
                   )}
                 </td>
                 <td className="py-3.5 px-3">
@@ -64,7 +66,7 @@ export const AdminPickupDropTab = ({ m }: { m: AdminDashboardModel }) => {
                   </span>
                 </td>
                 <td className="py-3.5 px-3 text-center">
-                  <div className="flex items-center justify-center gap-1">
+                  {allowed.pickup && <div className="flex items-center justify-center gap-1">
                     <button
                       onClick={() => setDriverModalRequest(req)}
                       className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-neutral-300 font-tech text-[11px] border border-white/10"
@@ -89,7 +91,7 @@ export const AdminPickupDropTab = ({ m }: { m: AdminDashboardModel }) => {
                         Advance ➔
                       </button>
                     )}
-                  </div>
+                  </div>}
                 </td>
               </tr>
             ))}

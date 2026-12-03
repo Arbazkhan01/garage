@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, CheckCircle, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { AuthService } from '../services/authService';
+import { homePath } from '../services/permissions';
 import { BRAND_INFO } from '../data/automotiveData';
 
 export const LoginPage: React.FC = () => {
@@ -42,19 +43,13 @@ export const LoginPage: React.FC = () => {
 
     // Determine destination strictly by the user's stored RBAC role
     setTimeout(() => {
+      const user = result.user!;
       const from = (location.state as any)?.from?.pathname;
-      if (from && !from.includes('/login')) {
+      if (from && !from.includes('/login') && !user.mustChangePassword) {
         navigate(from, { replace: true });
         return;
       }
-
-      if (result.user?.role === 'admin') {
-        navigate('/admin', { replace: true });
-      } else if (result.user?.role === 'technician') {
-        navigate('/technician', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      navigate(homePath(user), { replace: true });
     }, 500);
   };
 

@@ -173,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
               </button>
             )}
 
-            {currentUser?.role === 'admin' && (
+            {(currentUser?.role === 'admin' || currentUser?.role === 'staff') && (
               <button
                 onClick={() => handleNavigation('/admin')}
                 className={`px-2.5 xl:px-3 py-1.5 text-xs font-semibold tracking-wider rounded-full uppercase font-tech transition-colors whitespace-nowrap ${
@@ -296,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
                 </button>
               )}
 
-              {currentUser?.role === 'admin' && (
+              {(currentUser?.role === 'admin' || currentUser?.role === 'staff') && (
                 <button
                   onClick={() => handleNavigation('/admin')}
                   className="flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-tech uppercase tracking-wider text-amber-400 hover:bg-white/5 transition-colors text-left"

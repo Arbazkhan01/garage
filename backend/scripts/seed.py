@@ -1,6 +1,6 @@
 """Create tables and load the demo data exported from the frontend.
 
-    python -m scripts.seed            # create tables, seed only if the database is empty
+    python -m scripts.seed            # apply migrations (alembic upgrade head), seed only if empty
     python -m scripts.seed --reset    # DROP every table first, then re-seed (destroys data!)
 
 Regenerate seed_data/seed.json after editing frontend/src/data/*:
@@ -13,12 +13,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import DateTime, inspect, select
+from sqlalchemy import DateTime, inspect, select, text
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import models as m  # noqa: E402
 from app.database import Base, SessionLocal, engine  # noqa: E402
+from app.migrations import current_revision, upgrade_to_head  # noqa: E402
 from app.security import hash_password  # noqa: E402
 from app.utils import parse_dt, to_camel  # noqa: E402
 
@@ -157,7 +158,11 @@ def main() -> None:
     if args.reset:
         print("Dropping all tables...")
         Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
+    elif inspect(engine).has_table("users") and current_revision(engine) is None:
+        sys.exit("Tables exist but have no migration history. Run `alembic stamp 0001_baseline` once, then re-run this.")
+    upgrade_to_head()  # creates the tables, or applies any pending migrations
 
     with SessionLocal() as db:
         if db.scalar(select(m.User.id).limit(1)) is not None:

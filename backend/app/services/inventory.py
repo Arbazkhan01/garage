@@ -26,6 +26,7 @@ def reserve_stock(db: Session, part_id: str, quantity: int) -> InventoryPart:
             "Stock Allocation Blocked",
             f'Job requested {quantity}x "{part.name}" but only {max(0, free)} units available in warehouse. Stock procurement needed.',
             "warning",
+            permission="inventory.manage",
         )
         # keep the notification even though the request fails
         db.commit()
@@ -50,6 +51,7 @@ def _warn_if_low(db: Session, part: InventoryPart, title: str, extra: str = "") 
             title,
             f'Part "{part.name}" is at {part.stock_quantity} units (Min threshold: {part.min_stock}). {extra}'.strip(),
             "warning",
+            permission="inventory.manage",
         )
 
 

@@ -2,7 +2,7 @@ import { FileText, Eye } from 'lucide-react';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminJobCardsTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { setActiveTab, jobCards, setSelectedJobCard, handleUpdateJobCardStatus } = m;
+  const { allowed, setActiveTab, jobCards, setSelectedJobCard, handleUpdateJobCardStatus } = m;
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -79,6 +79,7 @@ export const AdminJobCardsTab = ({ m }: { m: AdminDashboardModel }) => {
                       <select
                         value={jc.jobStatus}
                         onChange={(e) => handleUpdateJobCardStatus(jc.id, e.target.value)}
+                        disabled={!allowed.jobCards}
                         className="bg-black/60 border border-white/10 rounded px-2 py-1 text-white font-tech text-[11px] font-bold"
                       >
                         <option value="OPEN">Open</option>

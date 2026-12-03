@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..database import get_db
 from ..deps import get_current_user
-from ..models import User
+from ..models import User, utcnow
+from ..permissions import serialize_user
 from ..ratelimit import rate_limit
 from ..schemas import (
     ChangePasswordIn,
@@ -19,7 +20,6 @@ from ..schemas import (
 )
 from ..security import create_token, decode_token, hash_password, verify_password
 from ..services.common import log_action, new_id
-from ..utils import serialize
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 settings = get_settings()
@@ -41,7 +41,8 @@ def _find_by_identifier(db: Session, identifier: str) -> User | None:
 
 
 def _token_response(user: User) -> dict:
-    return {"accessToken": create_token(user.id, role=user.role), "tokenType": "bearer", "user": serialize(user)}
+    token = create_token(user.id, role=user.role, ver=user.token_version or 0)
+    return {"accessToken": token, "tokenType": "bearer", "user": serialize_user(user)}
 
 
 @router.post("/login", dependencies=[Depends(rate_limit("login", 10, 60)), Depends(rate_limit("login-hourly", 50, 3600))])
@@ -50,6 +51,8 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
     ok = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
     if not user or not ok or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email/phone or password")
+    user.last_login_at = utcnow()
+    db.commit()
     return _token_response(user)
 
 
@@ -75,7 +78,7 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
 
 @router.get("/me")
 def me(user: User = Depends(get_current_user)):
-    return serialize(user)
+    return serialize_user(user)
 
 
 @router.patch("/me")
@@ -83,16 +86,21 @@ def update_me(body: ProfileUpdateIn, user: User = Depends(get_current_user), db:
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(user, field, value)
     db.commit()
-    return serialize(user)
+    return serialize_user(user)
 
 
 @router.post("/change-password", dependencies=[Depends(rate_limit("change-password", 10, 900))])
 def change_password(body: ChangePasswordIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Changing the password signs out every other session; the response carries this session's new token."""
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Current password is incorrect")
+    if body.new_password == body.current_password:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Choose a password different from the current one")
     user.password_hash = hash_password(body.new_password)
+    user.must_change_password = False
+    user.token_version = (user.token_version or 0) + 1
     db.commit()
-    return {"message": "Password updated"}
+    return {"message": "Password updated", **_token_response(user)}
 
 
 @router.post("/forgot-password", dependencies=[Depends(rate_limit("forgot-password", 5, 900))])
@@ -102,7 +110,7 @@ def forgot_password(body: ForgotPasswordIn, db: Session = Depends(get_db)):
     user = _find_by_identifier(db, body.identifier)
     response: dict = {"message": "If an account exists, a password reset link has been sent."}
     if user and settings.debug:
-        response["resetToken"] = create_token(user.id, purpose="reset", expires_minutes=30)
+        response["resetToken"] = create_token(user.id, purpose="reset", expires_minutes=30, ver=user.token_version or 0)
     return response
 
 
@@ -110,8 +118,11 @@ def forgot_password(body: ForgotPasswordIn, db: Session = Depends(get_db)):
 def reset_password(body: ResetPasswordIn, db: Session = Depends(get_db)):
     payload = decode_token(body.token, purpose="reset")
     user = db.get(User, payload["sub"]) if payload else None
-    if user is None:
+    # A reset link works once: using it bumps token_version, which the link was signed with.
+    if user is None or payload.get("ver", 0) != (user.token_version or 0):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Reset link is invalid or has expired")
     user.password_hash = hash_password(body.new_password)
+    user.must_change_password = False
+    user.token_version = (user.token_version or 0) + 1  # sign out every existing session
     db.commit()
     return {"message": "Password has been reset"}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { AuthService } from '../services/authService';
 import { UserRole } from '../types';
+import { homePath } from '../services/permissions';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -35,20 +36,16 @@ export const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Accounts created by the owner must replace their temporary password before using any portal.
+  if (user.mustChangePassword) {
+    return <Navigate to="/set-password" replace />;
+  }
+
   const allowed = Array.isArray(allowedRole) ? allowedRole.includes(user.role) : user.role === allowedRole;
 
   if (!allowed) {
-    // Redirect customer to /dashboard, technician to /technician, admin to /admin
-    if (user.role === 'customer') {
-      return <Navigate to="/dashboard" replace />;
-    }
-    if (user.role === 'technician') {
-      return <Navigate to="/technician" replace />;
-    }
-    if (user.role === 'admin') {
-      return <Navigate to="/admin" replace />;
-    }
-    return <Navigate to="/login" replace />;
+    // Send everyone to their own portal (customer /dashboard, technician /technician, owner & staff /admin).
+    return <Navigate to={homePath(user)} replace />;
   }
 
   return <>{children}</>;

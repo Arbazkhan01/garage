@@ -39,7 +39,9 @@ Backend (run inside `backend/`, venv active; needs MySQL, see `backend/.env.exam
 
 ```bash
 pip install -r requirements.txt
-python -m scripts.seed                      # create tables + demo data (--reset drops everything!)
+python -m scripts.seed                      # alembic upgrade head + demo data (--reset drops everything!)
+alembic upgrade head                        # apply schema migrations (every deploy)
+alembic revision --autogenerate -m "..."    # after changing app/models.py; tests/test_migrations.py fails if you forget
 uvicorn app.main:app --reload --port 8000   # API + Swagger at /docs
 pytest -q                                   # uses a temp SQLite DB, never touches MySQL
 ```
@@ -67,6 +69,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | Per-page title/description/noindex | `PAGE_META` in `frontend/src/components/RouteMeta.tsx` |
 | Public/prerendered pages, service & area landing pages, sitemap list | `frontend/src/config/seoRoutes.ts` (pages in `frontend/src/components/seo/`) |
 | Marketing photos | Originals in `frontend/images-src/`, run `npm run images`; use `responsiveImage()` from `frontend/src/config/images.ts` in `<img>` |
+| Roles, permission keys, presets | `backend/app/permissions.py` (mirror the keys in `Permission` in `frontend/src/types.ts` and `frontend/src/services/permissions.ts`) |
 | API rate limits | `backend/app/ratelimit.py` + `dependencies=[Depends(rate_limit(...))]` on routes |
 
 ## Conventions
@@ -83,6 +86,8 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 
 ## Gotchas
 
+- **Roles & permissions**: `admin` = owner (everything), `staff` = office account limited to the keys in `users.permissions`, `technician` = only assigned jobs, `customer`. Guard routes with `require_permission("x.manage")` (`deps.py`), never `role == "admin"`; only staff accounts and site settings stay `require_admin`. Access rules in `access.py` must name every role and deny the rest. `tests/test_staff.py::test_staff_without_permissions_is_denied_everywhere` checks every endpoint, so new endpoints need a guard (or an entry in its allow-list if they are public/self-service).
+- **Schema changes go through Alembic** (`backend/alembic/versions/`). The API never creates tables; it refuses to start with `DEBUG=false` if the DB is behind.
 - **Auth**: real JWT login against the backend. Demo accounts (password `password123`) come from `python -m scripts.seed`; logged-out visitors are guests (no default user).
 - **Status strings are messy**: `ServiceStatus` accepts both `UPPER_CASE` and `lower_case` variants. Use `ServiceStateMachine.normalizeStatus()` before comparing.
 - **Prerendering**: `npm run build` renders the pages in `PRERENDER_PATHS` to static HTML (`scripts/prerender.mjs` via `src/entry-server.tsx`) and the browser hydrates them. Components on those pages must render the same on server and client: no `window`/`localStorage`/`Date.now()` during render (use `useEffect`). Those pages render without waiting for `AuthService.initialize()`. `App` has no router of its own (`main.tsx` adds `BrowserRouter`).

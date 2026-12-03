@@ -42,6 +42,50 @@ class ChangePasswordIn(CamelModel):
     new_password: str = Field(min_length=6, max_length=72)
 
 
+# ------------------------------------------------------------------ staff accounts (owner only)
+StaffRole = Literal["admin", "staff", "technician"]
+StaffPassword = Field(min_length=8, max_length=72, description="Temporary password; the user must change it on first login")
+
+
+def _check_permission_keys(keys: list[str]) -> list[str]:
+    from .permissions import clean_permissions  # local import: permissions imports models
+
+    return clean_permissions(keys)
+
+
+class StaffCreateIn(CamelModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=5, max_length=190, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    phone: str = Field(min_length=7, max_length=32)
+    role: StaffRole
+    permissions: list[str] = Field(default_factory=list, description="Only used for role 'staff'")
+    password: str = StaffPassword
+    specialization: Optional[str] = Field(default=None, max_length=255, description="Technicians only")
+    experience_years: Optional[int] = Field(default=None, ge=0, le=60, description="Technicians only")
+
+    @field_validator("permissions")
+    @classmethod
+    def _valid(cls, v: list[str]) -> list[str]:
+        return _check_permission_keys(v)
+
+
+class StaffUpdateIn(CamelModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    phone: Optional[str] = Field(default=None, min_length=7, max_length=32)
+    role: Optional[StaffRole] = None
+    permissions: Optional[list[str]] = None
+    is_active: Optional[bool] = None
+
+    @field_validator("permissions")
+    @classmethod
+    def _valid(cls, v: Optional[list[str]]) -> Optional[list[str]]:
+        return None if v is None else _check_permission_keys(v)
+
+
+class StaffPasswordIn(CamelModel):
+    password: str = StaffPassword
+
+
 class ForgotPasswordIn(CamelModel):
     identifier: str
 

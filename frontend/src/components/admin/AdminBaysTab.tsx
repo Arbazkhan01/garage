@@ -3,7 +3,7 @@ import { BRAND_INFO } from '../../data/automotiveData';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminBaysTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { navigate, bays, handleToggleBayStatus } = m;
+  const { allowed, navigate, bays, handleToggleBayStatus } = m;
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -30,13 +30,14 @@ export const AdminBaysTab = ({ m }: { m: AdminDashboardModel }) => {
                 </span>
                 <button
                   onClick={() => handleToggleBayStatus(bay.id)}
+                  disabled={!allowed.workshop}
                   className={`text-[11px] font-tech font-bold px-2.5 py-0.5 rounded-full ${
                     bay.status === 'occupied'
                       ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                       : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                   }`}
                 >
-                  {bay.status === 'occupied' ? 'Occupied' : 'Available'} · toggle
+                  {bay.status === 'occupied' ? 'Occupied' : 'Available'}{allowed.workshop && ' · toggle'}
                 </button>
               </div>
 

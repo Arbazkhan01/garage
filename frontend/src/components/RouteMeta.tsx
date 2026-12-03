@@ -50,6 +50,7 @@ const PAGE_META: Record<string, PageMeta> = {
   '/login': { title: `Login | ${N}`, description: DEFAULT_META.description, noindex: true },
   '/register': { title: `Create Account | ${N}`, description: DEFAULT_META.description, noindex: true },
   '/forgot-password': { title: `Reset Password | ${N}`, description: DEFAULT_META.description, noindex: true },
+  '/set-password': { title: `Set Password | ${N}`, description: DEFAULT_META.description, noindex: true },
 };
 
 const PRIVATE_PREFIXES: [string, string][] = [

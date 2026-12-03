@@ -295,7 +295,25 @@ export interface NotificationItem {
   link?: string;
 }
 
-export type UserRole = 'customer' | 'admin' | 'technician';
+/** admin = owner (everything); staff = office account limited by `permissions`. */
+export type UserRole = 'customer' | 'admin' | 'staff' | 'technician';
+
+/** Keep in sync with PERMISSIONS in backend/app/permissions.py. */
+export type Permission =
+  | 'bookings.manage'
+  | 'jobcards.manage'
+  | 'pickup.manage'
+  | 'enquiries.manage'
+  | 'inventory.view'
+  | 'inventory.manage'
+  | 'invoices.view'
+  | 'invoices.manage'
+  | 'pricing.manage'
+  | 'coupons.manage'
+  | 'reviews.manage'
+  | 'workshop.manage'
+  | 'reports.view'
+  | 'audit.view';
 
 export interface UserProfile {
   id: string;
@@ -306,6 +324,33 @@ export interface UserProfile {
   address?: string;
   avatar?: string;
   memberSince: string;
+  /** Effective permissions (owners: all of them). Empty for customers and technicians. */
+  permissions?: Permission[];
+  /** True until the user replaces the temporary password the owner gave them. */
+  mustChangePassword?: boolean;
+}
+
+/** A row of the owner's "Staff & access" screen (GET /api/admin/staff). */
+export interface StaffAccount extends UserProfile {
+  isActive: boolean;
+  /** The keys the owner ticked (staff role only); `permissions` adds the implied ones. */
+  grantedPermissions: Permission[];
+  lastLoginAt?: string;
+  createdAt?: string;
+  technicianId?: string | null;
+}
+
+export interface PermissionInfo {
+  key: Permission;
+  label: string;
+  description: string;
+}
+
+export interface PermissionPreset {
+  id: string;
+  label: string;
+  description: string;
+  permissions: Permission[];
 }
 
 export interface ReviewItem {

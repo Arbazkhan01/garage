@@ -37,6 +37,7 @@ const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ d
 const LoginPage = lazy(() => import('./components/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./components/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import('./components/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const SetPasswordPage = lazy(() => import('./components/SetPasswordPage').then(m => ({ default: m.SetPasswordPage })));
 const TrackBookingPage = lazy(() => import('./components/TrackBookingPage').then(m => ({ default: m.TrackBookingPage })));
 const ServiceDetailPage = lazy(() => import('./components/seo/ServiceDetailPage').then(m => ({ default: m.ServiceDetailPage })));
 const AreaPage = lazy(() => import('./components/seo/AreaPage').then(m => ({ default: m.AreaPage })));
@@ -242,7 +243,7 @@ return (
           <Route
             path="/admin/*"
             element={
-              <RoleProtectedRoute allowedRole="admin">
+              <RoleProtectedRoute allowedRole={['admin', 'staff']}>
                 <AdminDashboard />
               </RoleProtectedRoute>
             }
@@ -264,6 +265,7 @@ return (
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/set-password" element={<SetPasswordPage />} />
           <Route path="/track" element={<TrackBookingPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

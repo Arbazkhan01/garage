@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..access import can_view_job_card, forbid, technician_for_user, user_booking_ids
+from ..access import can_modify_job_card, can_view_job_card, forbid, job_card_scope
 from ..database import get_db
-from ..deps import get_current_user, require_admin, require_staff
+from ..deps import get_current_user, require_permission, require_technician_or
 from ..models import JobCard, QualityCheck, User
+from ..permissions import CUSTOMER, VIEW_JOB_CARDS, has_permission
 from ..schemas import (
     AdditionalWorkIn,
     AdditionalWorkRespondIn,
@@ -35,12 +36,13 @@ def _get(db: Session, user: User, ref: str) -> JobCard:
 
 
 def _tech_can_modify(db: Session, user: User, jc: JobCard) -> None:
-    """Admins may modify any job; technicians only the ones assigned to them."""
-    if user.role == "admin":
-        return
-    tech = technician_for_user(db, user)
-    if tech is None or jc.assigned_technician_id != tech.id:
+    """Back office with jobcards.manage may modify any job; technicians only the ones assigned to them."""
+    if not can_modify_job_card(db, user, jc):
         raise forbid()
+
+
+# Gate for job-card work: technicians (then limited to their own jobs) or back office with jobcards.manage.
+_worker = require_technician_or("jobcards.manage")
 
 
 @router.get("")
@@ -50,11 +52,9 @@ def list_job_cards(
     db: Session = Depends(get_db),
 ):
     q = select(JobCard).order_by(JobCard.created_at.desc())
-    if user.role == "technician":
-        tech = technician_for_user(db, user)
-        q = q.where(JobCard.assigned_technician_id == (tech.id if tech else "__none__"))
-    elif user.role == "customer":
-        q = q.where((func.lower(JobCard.customer_email) == user.email.lower()) | JobCard.booking_id.in_(user_booking_ids(user)))
+    scope = job_card_scope(db, user)
+    if scope is not None:
+        q = q.where(scope)
     if job_status:
         q = q.where(JobCard.job_status == normalize_status(job_status))
     return serialize_many(db.scalars(q))
@@ -66,13 +66,13 @@ def get_job_card(ref: str, user: User = Depends(get_current_user), db: Session =
 
 
 @router.get("/{ref}/quality-checks")
-def quality_checks(ref: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def quality_checks(ref: str, staff: User = Depends(require_technician_or(*VIEW_JOB_CARDS)), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     return serialize_many(db.scalars(select(QualityCheck).where(QualityCheck.job_card_id == jc.id).order_by(QualityCheck.timestamp.desc())))
 
 
 @router.post("/{ref}/status")
-def set_status(ref: str, body: JobStatusIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def set_status(ref: str, body: JobStatusIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     if not is_known_status(body.status) and body.status.upper() != "OPEN":
@@ -91,7 +91,7 @@ def set_status(ref: str, body: JobStatusIn, staff: User = Depends(require_staff)
 
 
 @router.post("/{ref}/complete")
-def complete(ref: str, body: CompleteIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def complete(ref: str, body: CompleteIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     if jc.job_status in ("COMPLETED", "CANCELLED", "READY_FOR_DELIVERY", "OUT_FOR_DELIVERY"):
@@ -102,7 +102,7 @@ def complete(ref: str, body: CompleteIn, staff: User = Depends(require_staff), d
 
 
 @router.post("/{ref}/parts", status_code=status.HTTP_201_CREATED)
-def add_part(ref: str, body: JobPartIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def add_part(ref: str, body: JobPartIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     jobcards.add_part(db, jc, body.inventory_part_id, body.quantity, body.unit_price)
@@ -111,7 +111,7 @@ def add_part(ref: str, body: JobPartIn, staff: User = Depends(require_staff), db
 
 
 @router.delete("/{ref}/parts/{part_item_id}")
-def remove_part(ref: str, part_item_id: str, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def remove_part(ref: str, part_item_id: str, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     jobcards.remove_part(db, jc, part_item_id)
@@ -120,7 +120,7 @@ def remove_part(ref: str, part_item_id: str, staff: User = Depends(require_staff
 
 
 @router.post("/{ref}/labour", status_code=status.HTTP_201_CREATED)
-def add_labour(ref: str, body: JobLabourIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def add_labour(ref: str, body: JobLabourIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     jobcards.add_labour(jc, body.description, body.hours, body.rate_per_hour)
@@ -129,7 +129,7 @@ def add_labour(ref: str, body: JobLabourIn, staff: User = Depends(require_staff)
 
 
 @router.post("/{ref}/additional-work", status_code=status.HTTP_201_CREATED)
-def request_additional_work(ref: str, body: AdditionalWorkIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def request_additional_work(ref: str, body: AdditionalWorkIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     jobcards.request_additional_work(db, jc, body.description, body.parts_cost, body.labour_cost)
@@ -141,8 +141,8 @@ def request_additional_work(ref: str, body: AdditionalWorkIn, staff: User = Depe
 def respond_additional_work(
     ref: str, work_id: str, body: AdditionalWorkRespondIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
-    """The customer (job owner) or an admin on their behalf approves/rejects extra work."""
-    if user.role == "technician":
+    """The customer (job owner) or the back office on their behalf approves/rejects extra work."""
+    if user.role != CUSTOMER and not has_permission(user, *VIEW_JOB_CARDS):
         raise forbid()
     jc = _get(db, user, ref)
     jobcards.respond_additional_work(db, jc, work_id, body.decision)
@@ -151,7 +151,7 @@ def respond_additional_work(
 
 
 @router.post("/{ref}/diagnosis")
-def add_diagnosis(ref: str, body: DiagnosisIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def add_diagnosis(ref: str, body: DiagnosisIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     jobcards.add_diagnosis(jc, body.diagnosis, body.notes)
@@ -160,7 +160,7 @@ def add_diagnosis(ref: str, body: DiagnosisIn, staff: User = Depends(require_sta
 
 
 @router.post("/{ref}/photos", status_code=status.HTTP_201_CREATED)
-def add_photo(ref: str, body: PhotoIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def add_photo(ref: str, body: PhotoIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     jobcards.add_photo(jc, body.url)
@@ -169,7 +169,7 @@ def add_photo(ref: str, body: PhotoIn, staff: User = Depends(require_staff), db:
 
 
 @router.post("/{ref}/quality-check")
-def quality_check(ref: str, body: QualityCheckIn, staff: User = Depends(require_staff), db: Session = Depends(get_db)):
+def quality_check(ref: str, body: QualityCheckIn, staff: User = Depends(_worker), db: Session = Depends(get_db)):
     jc = _get(db, staff, ref)
     _tech_can_modify(db, staff, jc)
     if jc.job_status not in ("QUALITY_CHECK", "WORK_IN_PROGRESS", "PARTS_RESERVED"):
@@ -180,7 +180,7 @@ def quality_check(ref: str, body: QualityCheckIn, staff: User = Depends(require_
 
 
 @router.post("/{ref}/deliver")
-def deliver(ref: str, body: DeliverIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def deliver(ref: str, body: DeliverIn, admin: User = Depends(require_permission("jobcards.manage")), db: Session = Depends(get_db)):
     jc = _get(db, admin, ref)
     message = jobcards.deliver_vehicle(db, jc, body.delivery_type, body.driver_name, admin.name)
     db.commit()
@@ -188,7 +188,7 @@ def deliver(ref: str, body: DeliverIn, admin: User = Depends(require_admin), db:
 
 
 @router.post("/{ref}/cancel")
-def cancel(ref: str, body: CancelIn, admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+def cancel(ref: str, body: CancelIn, admin: User = Depends(require_permission("jobcards.manage")), db: Session = Depends(get_db)):
     jc = _get(db, admin, ref)
     jobcards.cancel_job(db, jc, body.reason, admin.name)
     db.commit()

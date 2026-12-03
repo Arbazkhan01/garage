@@ -3,7 +3,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..deps import get_current_user, require_admin
+from ..deps import get_current_user, require_admin, require_permission
 from ..models import AuditLog, Notification, User
 from ..utils import serialize, serialize_many
 
@@ -50,7 +50,7 @@ def audit_logs(
     action: str | None = None,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
-    admin: User = Depends(require_admin),
+    admin: User = Depends(require_permission("audit.view")),
     db: Session = Depends(get_db),
 ):
     q = select(AuditLog).order_by(AuditLog.timestamp.desc())
