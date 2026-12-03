@@ -4,6 +4,7 @@ import { Eye, X, ZoomIn, CheckCircle2, ArrowLeft, ArrowRight, Shield } from 'luc
 import { GALLERY_PROJECTS } from '../data/automotiveData';
 import { GalleryProject } from '../types';
 import { clickableProps, useDialogA11y } from './a11y';
+import { responsiveImage } from '../config/images';
 
 export const GallerySection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<GalleryProject | null>(null);
@@ -87,7 +88,7 @@ export const GallerySection: React.FC = () => {
               aria-label={`View project: ${project.title}`}
             >
               <img
-                src={project.image}
+                {...responsiveImage(project.image, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')}
                 alt={project.title}
                 className="w-full h-full object-cover object-center filter brightness-[0.8] contrast-[1.08] transform group-hover:scale-108 transition-transform duration-700 ease-out"
                 loading="lazy"
@@ -181,7 +182,7 @@ export const GallerySection: React.FC = () => {
                 {/* Large Project Image */}
                 <div className="relative h-72 sm:h-96 w-full bg-black">
                   <img
-                    src={selectedProject.image}
+                    {...responsiveImage(selectedProject.image, '(min-width: 768px) 768px, 100vw')}
                     alt={selectedProject.title}
                     className="w-full h-full object-cover filter brightness-[0.9]"
                   />

@@ -5,16 +5,11 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminBaysTab = ({ m }: { m: AdminDashboardModel }) => {
   const { navigate, bays, handleToggleBayStatus } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex justify-between items-center border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-xl font-bold text-white">Workshop Bays Floorplan ({BRAND_INFO.area} Facility)</h3>
-          <p className="text-xs text-neutral-400">
-            Live status of all 6 dedicated hydraulic lift & diagnostic bays.
-          </p>
-        </div>
-        <span className="text-xs font-tech text-neutral-400">
-          Occupied: {bays.filter((b) => b.status === 'occupied').length} / {bays.length}
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Workshop bays</h2>
+        <span className="text-xs text-neutral-400 tabular-nums">
+          {bays.filter((b) => b.status === 'occupied').length} of {bays.length} bays occupied
         </span>
       </div>
 
@@ -22,7 +17,7 @@ export const AdminBaysTab = ({ m }: { m: AdminDashboardModel }) => {
         {bays.map((bay) => (
           <div
             key={bay.id}
-            className={`p-6 rounded-2xl border transition-all flex flex-col justify-between space-y-4 ${
+            className={`p-6 rounded-xl border transition-all flex flex-col justify-between space-y-4 ${
               bay.status === 'occupied'
                 ? 'bg-[#1c1c1c] border-[#ff5500]/40 shadow-lg'
                 : 'bg-black/30 border-white/10 opacity-70'
@@ -45,7 +40,7 @@ export const AdminBaysTab = ({ m }: { m: AdminDashboardModel }) => {
                 </button>
               </div>
 
-              <h4 className="font-semibold text-lg text-white">{bay.name}</h4>
+              <h3 className="font-semibold text-lg text-white">{bay.name}</h3>
 
               {bay.status === 'occupied' ? (
                 <div className="mt-3 p-3 rounded-xl bg-black/40 border border-white/5 space-y-1 text-xs">

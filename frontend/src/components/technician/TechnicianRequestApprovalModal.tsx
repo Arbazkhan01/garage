@@ -6,7 +6,7 @@ export const TechnicianRequestApprovalModal = ({ m }: { m: TechnicianDashboardMo
   if (!(showAddWorkModal && selectedJob)) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={addWorkDialogRef} role="dialog" aria-modal="true" aria-labelledby="addWork-dialog-title" tabIndex={-1} className="bg-[#141416] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div ref={addWorkDialogRef} role="dialog" aria-modal="true" aria-labelledby="addWork-dialog-title" tabIndex={-1} className="bg-[#141416] border border-amber-500/40 rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
         <div className="flex justify-between items-center border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-amber-400" />

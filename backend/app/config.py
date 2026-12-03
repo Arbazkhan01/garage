@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
     debug: bool = True
 
+    # Rate limiting of login/register/password reset/guest booking/tracking (see app/ratelimit.py).
+    rate_limit_enabled: bool = True
+    # true only when running behind a reverse proxy (nginx, load balancer) that sets X-Forwarded-For.
+    trust_proxy_headers: bool = False
+
     @model_validator(mode="after")
     def _build_database_url(self) -> "Settings":
         if not self.database_url:

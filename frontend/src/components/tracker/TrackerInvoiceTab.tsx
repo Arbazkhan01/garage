@@ -6,11 +6,11 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
   const { invoice, setShowPaymentModal, invoicePaid, remainingBalance, activeTab } = m;
   if (!(activeTab === 'invoice' && invoice)) return null;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold text-white">Official Tax Invoice</h3>
+            <h2 className="font-tech text-base font-semibold text-white">Invoice</h2>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[11px] font-tech font-bold ${
                 invoicePaid
@@ -18,7 +18,7 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
                   : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
               }`}
             >
-              {invoicePaid ? 'PAID IN FULL' : 'PAYMENT PENDING'}
+              {invoicePaid ? 'Paid' : 'Payment due'}
             </span>
           </div>
           <p className="text-xs text-neutral-400 mt-1">
@@ -28,18 +28,18 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
           >
             <Printer className="w-4 h-4" />
-            <span>Print Invoice</span>
+            <span>Print</span>
           </button>
           {!invoicePaid && (
             <button
               onClick={() => setShowPaymentModal(true)}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors"
             >
               <CreditCard className="w-4 h-4" />
-              <span>Pay Online (UPI / Card)</span>
+              <span>Pay online</span>
             </button>
           )}
         </div>
@@ -67,11 +67,11 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 text-neutral-400 font-tech">
-              <th className="py-3 px-2">Description</th>
-              <th className="py-3 px-2 text-center">Qty</th>
-              <th className="py-3 px-2 text-right">Rate (INR)</th>
-              <th className="py-3 px-2 text-right">Amount (INR)</th>
+            <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+              <th scope="col" className="py-2.5 px-2 font-medium">Description</th>
+              <th scope="col" className="py-2.5 px-2 font-medium text-center">Qty</th>
+              <th scope="col" className="py-2.5 px-2 font-medium text-right">Rate (INR)</th>
+              <th scope="col" className="py-2.5 px-2 font-medium text-right">Amount (INR)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -123,31 +123,31 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
 
       {/* Payment CTA Banner */}
       {!invoicePaid ? (
-        <div className="p-5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-5 rounded-xl bg-amber-500/[0.06] border border-amber-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h4 className="text-white font-bold text-sm flex items-center gap-2">
+            <h3 className="text-white font-semibold text-sm flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Instant Payment Settlement (Mock Engine)</span>
-            </h4>
+            </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
               Choose between Instant UPI QR code, Credit/Debit Card, or Net Banking. Receipt with QR verification is generated automatically.
             </p>
           </div>
           <button
             onClick={() => setShowPaymentModal(true)}
-            className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors shrink-0"
+            className="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors shrink-0"
           >
             Pay Balance ₹{remainingBalance.toLocaleString('en-IN')}
           </button>
         </div>
       ) : (
-        <div className="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-white font-bold text-sm">Invoice Settled in Full</h4>
+              <h3 className="text-white font-semibold text-sm">Invoice Settled in Full</h3>
               <p className="text-xs text-neutral-400">
                 Payment verified. {invoice?.transactionId && <>Transaction Ref: <strong className="font-mono text-emerald-400">{invoice.transactionId}</strong> • </>}12 Months Warranty Active.
               </p>
@@ -155,7 +155,7 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
           </div>
           <button
             onClick={() => window.print()}
-            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors flex items-center gap-1.5"
           >
             <Download className="w-4 h-4" />
             <span>Save PDF Receipt</span>

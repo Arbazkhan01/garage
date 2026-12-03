@@ -14,7 +14,7 @@ import { WizardConfirmation } from './booking/WizardConfirmation';
 
 export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId }) => {
   const m = useBookingWizard({ initialServiceId });
-  const { step, setStep, stepError, setStepError, validateStep, createdBookingId, priceBreakdown, handleConfirmBooking } = m;
+  const { step, setStep, stepError, setStepError, validateStep, createdBookingId, priceBreakdown, handleConfirmBooking, isSubmitting } = m;
 
   return (
     <div className="w-full max-w-5xl mx-auto bg-[#111111] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-neutral-200">
@@ -157,9 +157,11 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({ initialServiceId }
                   handleConfirmBooking();
                 }
               }}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/25 transition-all"
+              disabled={step === 6 && isSubmitting}
+              aria-busy={step === 6 && isSubmitting}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] disabled:opacity-60 disabled:cursor-wait text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/25 transition-all"
             >
-              <span>{step === 6 ? 'Confirm Booking' : 'Continue'}</span>
+              <span>{step === 6 ? (isSubmitting ? 'Confirming…' : 'Confirm Booking') : 'Continue'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

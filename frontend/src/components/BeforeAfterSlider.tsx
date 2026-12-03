@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, MoveHorizontal, CheckCircle2 } from 'lucide-react';
 import { BEFORE_AFTER_ITEMS, BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage } from '../config/images';
 
 export const BeforeAfterSlider: React.FC = () => {
   const [activeItemIndex, setActiveItemIndex] = useState(0);
@@ -101,7 +102,8 @@ export const BeforeAfterSlider: React.FC = () => {
           >
             {/* AFTER Image (Full background) */}
             <img
-              src={activeItem.afterImg}
+              {...responsiveImage(activeItem.afterImg, '(min-width: 1024px) 60vw, 100vw')}
+              loading="lazy"
               alt={activeItem.afterLabel}
               className="absolute inset-0 w-full h-full object-cover filter brightness-[0.9] contrast-[1.05]"
               draggable={false}
@@ -113,7 +115,8 @@ export const BeforeAfterSlider: React.FC = () => {
               style={{ width: `${sliderPosition}%` }}
             >
               <img
-                src={activeItem.beforeImg}
+                {...responsiveImage(activeItem.beforeImg, '(min-width: 1024px) 60vw, 100vw')}
+                loading="lazy"
                 alt={activeItem.beforeLabel}
                 className="absolute inset-0 w-full h-full object-cover filter brightness-[0.75] sepia-[0.15]"
                 style={{

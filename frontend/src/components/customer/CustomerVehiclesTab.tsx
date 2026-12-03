@@ -5,19 +5,14 @@ export const CustomerVehiclesTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, vehicles, setShowAddVehicleModal, handleDeleteVehicle } = m;
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="text-xl font-bold text-white">Registered Garage Fleet</h3>
-          <p className="text-xs text-neutral-400">
-            Manage your vehicles, track service due intervals, and schedule bookings.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">My garage</h2>
         <button
           onClick={() => setShowAddVehicleModal(true)}
-          className="px-4 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs flex items-center gap-1.5 shadow"
+          className="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Vehicle</span>
+          <span>Add vehicle</span>
         </button>
       </div>
 
@@ -25,7 +20,7 @@ export const CustomerVehiclesTab = ({ m }: { m: CustomerDashboardModel }) => {
         {vehicles.map((v) => (
           <div
             key={v.id}
-            className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-white/20 transition-all"
+            className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 flex flex-col justify-between space-y-4 hover:border-white/20 transition-all"
           >
             <div>
               <div className="flex justify-between items-start mb-2">
@@ -41,7 +36,7 @@ export const CustomerVehiclesTab = ({ m }: { m: CustomerDashboardModel }) => {
                 </button>
               </div>
 
-              <h4 className="text-lg font-bold text-white">{v.brand} {v.model}</h4>
+              <h3 className="text-base font-semibold text-white">{v.brand} {v.model}</h3>
               <p className="text-xs text-neutral-400">{v.variant}</p>
 
               <div className="mt-4 space-y-2 text-xs text-neutral-300">

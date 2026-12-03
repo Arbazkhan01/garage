@@ -3,7 +3,7 @@ import { type BookingWizardModel } from './useBookingWizard';
 
 /** Itemised price card with total and confirm button. */
 export const WizardPriceSummary = ({ m }: { m: BookingWizardModel }) => {
-  const { bookingError, priceBreakdown, handleConfirmBooking } = m;
+  const { bookingError, priceBreakdown, handleConfirmBooking, isSubmitting } = m;
   return (
     <div className="p-5 rounded-xl bg-gradient-to-b from-[#1c1c1f] to-[#141416] border border-white/10 flex flex-col justify-between">
       <div>
@@ -105,10 +105,12 @@ export const WizardPriceSummary = ({ m }: { m: BookingWizardModel }) => {
         <button
           type="button"
           onClick={handleConfirmBooking}
-          className="w-full py-3.5 px-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/30 transition-all flex items-center justify-center gap-2"
+          disabled={isSubmitting}
+          aria-busy={isSubmitting}
+          className="w-full py-3.5 px-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] disabled:opacity-60 disabled:cursor-wait text-white font-tech font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#ff5500]/30 transition-all flex items-center justify-center gap-2"
         >
           <CheckCircle2 className="w-4 h-4" />
-          <span>Confirm & Reserve Slot</span>
+          <span>{isSubmitting ? 'Confirming…' : 'Confirm & Reserve Slot'}</span>
         </button>
       </div>
     </div>

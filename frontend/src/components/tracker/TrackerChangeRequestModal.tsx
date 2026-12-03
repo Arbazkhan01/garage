@@ -11,7 +11,7 @@ export const TrackerChangeRequestModal = ({ m }: { m: ServiceTrackerModel }) => 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-[#141416] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+        className="bg-[#141416] border border-white/15 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl"
       >
         <div className="flex justify-between items-start">
           <div>
@@ -42,7 +42,7 @@ export const TrackerChangeRequestModal = ({ m }: { m: ServiceTrackerModel }) => 
               <button
                 type="button"
                 onClick={() => setShowChangeModal(false)}
-                className="px-4 py-2 rounded-xl bg-white/5 text-neutral-400 text-xs font-tech"
+                className="px-4 py-2 rounded-lg bg-white/5 text-neutral-400 text-xs font-tech"
               >
                 Cancel
               </button>

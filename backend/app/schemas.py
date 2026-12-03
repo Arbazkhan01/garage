@@ -1,7 +1,7 @@
 """Request bodies. All use camelCase JSON to match the frontend types (snake_case also accepted)."""
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .utils import to_camel
 
@@ -300,3 +300,44 @@ class TechnicianUpdateIn(CamelModel):
 
 class BayUpdateIn(CamelModel):
     status: Literal["empty", "occupied", "maintenance"]
+
+
+# ------------------------------------------------------------------ contact form
+ContactStatus = Literal["new", "contacted", "closed"]
+
+
+class ContactIn(CamelModel):
+    name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=7, max_length=32)
+    email: str = Field(default="", max_length=190)
+    message: str = Field(min_length=5, max_length=2000)
+    # Honeypot: hidden on the page, so only bots fill it in. Filled -> accepted but silently dropped.
+    website: str = Field(default="", max_length=500)
+
+    @field_validator("name", "message")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 2:
+            raise ValueError("is too short")
+        return v
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        v = v.strip()
+        if not 10 <= sum(c.isdigit() for c in v) <= 15:
+            raise ValueError("enter a valid phone number (10 to 15 digits)")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        v = v.strip()
+        if v and ("@" not in v or "." not in v.split("@")[-1] or " " in v):
+            raise ValueError("enter a valid email address or leave it empty")
+        return v.lower()
+
+
+class ContactStatusIn(CamelModel):
+    status: ContactStatus

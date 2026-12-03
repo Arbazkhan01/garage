@@ -6,7 +6,7 @@ import { JobCard } from '../../types';
 export const TechnicianJobApprovals = ({ m, job: selectedJob }: { m: TechnicianDashboardModel; job: JobCard }) => {
   const { setShowAddWorkModal } = m;
   return (
-    <div className="bg-[#141416] border border-amber-500/30 rounded-2xl p-6 space-y-4">
+    <div className="bg-[#141416] border border-amber-500/30 rounded-xl p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <AlertTriangle className="w-5 h-5 text-amber-400" />

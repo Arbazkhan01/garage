@@ -3,21 +3,14 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminReviewsTab = ({ m }: { m: AdminDashboardModel }) => {
   const { reviews, handleToggleReview } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex justify-between items-center border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-xl font-bold text-white">Customer Reviews Moderation</h3>
-          <p className="text-xs text-neutral-400">
-            Approve verified customer feedback before it displays on the homepage.
-          </p>
-        </div>
-      </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <h2 className="sr-only">Reviews</h2>
 
       <div className="space-y-4">
         {reviews.map((r) => (
           <div
             key={r.id}
-            className="p-5 rounded-xl bg-black/40 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="p-4 sm:p-5 rounded-lg bg-black/30 border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">

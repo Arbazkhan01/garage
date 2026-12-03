@@ -4,10 +4,7 @@ export const TechnicianPartsTab = ({ m }: { m: TechnicianDashboardModel }) => {
   const { inventory } = m;
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Workshop Parts Requisition Catalog</h2>
-        <span className="text-xs text-neutral-400">Direct warehouse reserve & issue</span>
-      </div>
+      <h2 className="sr-only">Parts catalogue</h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {inventory.map((item) => (
@@ -24,7 +21,7 @@ export const TechnicianPartsTab = ({ m }: { m: TechnicianDashboardModel }) => {
                 Stock: {item.stockQuantity}
               </span>
             </div>
-            <h4 className="text-white font-bold text-sm">{item.name}</h4>
+            <h3 className="text-white font-semibold text-sm">{item.name}</h3>
             <p className="text-[11px] text-neutral-400">Category: {item.category}</p>
             <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
               <span className="font-mono text-white">₹{item.sellingPrice.toLocaleString('en-IN')}</span>

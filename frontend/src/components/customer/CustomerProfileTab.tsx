@@ -4,13 +4,8 @@ import { type CustomerDashboardModel } from './useCustomerDashboard';
 export const CustomerProfileTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { currentUser } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-2xl space-y-6">
-      <div>
-        <h3 className="text-xl font-bold text-white">Owner Profile Details</h3>
-        <p className="text-xs text-neutral-400">
-          Keep your contact and doorstep delivery address updated.
-        </p>
-      </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 max-w-2xl space-y-6">
+      <h2 className="sr-only">Profile</h2>
 
       <div className="space-y-4">
         <div>
@@ -18,7 +13,7 @@ export const CustomerProfileTab = ({ m }: { m: CustomerDashboardModel }) => {
           <input id="customer-full-name"
             type="text"
             defaultValue={currentUser.name}
-            className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:border-[#ff5500]/60 focus:outline-none"
           />
         </div>
         <div>
@@ -26,7 +21,7 @@ export const CustomerProfileTab = ({ m }: { m: CustomerDashboardModel }) => {
           <input id="customer-email-address"
             type="email"
             defaultValue={currentUser.email}
-            className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:border-[#ff5500]/60 focus:outline-none"
           />
         </div>
         <div>
@@ -42,7 +37,7 @@ export const CustomerProfileTab = ({ m }: { m: CustomerDashboardModel }) => {
           <textarea id="customer-default-pickup-address"
             rows={3}
             defaultValue={currentUser.address}
-            className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-white/40 focus:outline-none"
+            className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:border-[#ff5500]/60 focus:outline-none"
           />
         </div>
         <button

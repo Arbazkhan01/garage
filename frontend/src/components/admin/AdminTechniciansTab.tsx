@@ -3,31 +3,24 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminTechniciansTab = ({ m }: { m: AdminDashboardModel }) => {
   const { technicians } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex justify-between items-center border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-xl font-bold text-white">Certified Master Technicians</h3>
-          <p className="text-xs text-neutral-400">
-            Roster of diagnostic leads, VAG specialists, and certified detailing artisans.
-          </p>
-        </div>
-      </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <h2 className="sr-only">Technicians</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {technicians.map((t) => (
           <div
             key={t.id}
-            className="p-6 rounded-2xl bg-black/40 border border-white/10 space-y-4 flex flex-col justify-between"
+            className="p-4 sm:p-5 rounded-lg bg-black/30 border border-white/[0.06] space-y-4 flex flex-col justify-between"
           >
             <div className="space-y-3">
               <div className="flex items-center gap-4">
                 <img
                   src={t.avatar}
                   alt={t.name}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-white/10 shadow"
+                  className="w-14 h-14 rounded-xl object-cover border-2 border-white/10 shadow"
                 />
                 <div>
-                  <h4 className="font-bold text-base text-white">{t.name}</h4>
+                  <h3 className="font-semibold text-base text-white">{t.name}</h3>
                   <span className="text-xs font-tech text-[#ff5500] block">{t.role}</span>
                   <span className="text-xs text-amber-400 font-tech">★ {t.rating} Rating</span>
                 </div>

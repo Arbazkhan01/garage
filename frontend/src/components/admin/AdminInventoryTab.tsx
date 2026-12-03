@@ -4,23 +4,15 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminInventoryTab = ({ m }: { m: AdminDashboardModel }) => {
   const { inventoryParts, setShowAddPartModal, handleAdjustPartStock } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Package className="w-5 h-5 text-[#ff5500]" />
-            <h3 className="text-xl font-bold text-white">Parts & Inventory Management</h3>
-          </div>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Real-time stock tracking, OEM spares catalog, reorder threshold alerts, and bin locations.
-          </p>
-        </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Parts & stock</h2>
         <button
           onClick={() => setShowAddPartModal(true)}
-          className="px-4 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
+          className="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Add OEM Part</span>
+          <span>Add part</span>
         </button>
       </div>
 
@@ -30,7 +22,7 @@ export const AdminInventoryTab = ({ m }: { m: AdminDashboardModel }) => {
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
-              <h4 className="text-sm font-bold text-white">Critical Low Stock Warning</h4>
+              <h3 className="text-sm font-semibold text-white">Low stock</h3>
               <p className="text-xs text-neutral-300">
                 {inventoryParts.filter((p) => p.stockQuantity <= p.minStock).length} parts have fallen below workshop reorder thresholds.
               </p>
@@ -46,15 +38,15 @@ export const AdminInventoryTab = ({ m }: { m: AdminDashboardModel }) => {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 text-neutral-400 font-tech">
-              <th className="py-3 px-3">SKU & Code</th>
-              <th className="py-3 px-3">Part Name & Brand</th>
-              <th className="py-3 px-3">Category</th>
-              <th className="py-3 px-3">In Stock</th>
-              <th className="py-3 px-3">Unit Cost</th>
-              <th className="py-3 px-3">Selling Price</th>
-              <th className="py-3 px-3">Bin Location</th>
-              <th className="py-3 px-3 text-center">Quick Stock Adjust</th>
+            <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+              <th scope="col" className="py-2.5 px-3 font-medium">SKU & Code</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Part Name & Brand</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Category</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">In Stock</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Unit Cost</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Selling Price</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Bin Location</th>
+              <th scope="col" className="py-2.5 px-3 font-medium text-center">Quick Stock Adjust</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">

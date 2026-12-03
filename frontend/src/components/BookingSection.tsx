@@ -59,7 +59,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   }, [preselectedService]);
 
   // Set default minimum date to tomorrow
-  const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  // Set after mount: the home page is prerendered at build time, so a render-time date would be the build date.
+  const [tomorrowStr, setTomorrowStr] = useState<string | undefined>(undefined);
+  useEffect(() => setTomorrowStr(new Date(Date.now() + 86400000).toISOString().split('T')[0]), []);
 
   const validate = () => {
     const errs: Partial<Record<keyof BookingFormData, string>> = {};

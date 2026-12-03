@@ -8,7 +8,7 @@ export const TechnicianJobHeader = ({ m, job: selectedJob }: { m: TechnicianDash
   const { setShowAddWorkModal, handleStatusChange, handleCompleteJob } = m;
   return (
     <>
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="font-mono text-[#ff5500] text-xs font-bold">{selectedJob.jobCardNumber}</span>
@@ -46,7 +46,7 @@ export const TechnicianJobHeader = ({ m, job: selectedJob }: { m: TechnicianDash
       </div>
 
       {/* Workflow Stage Transitions */}
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-5 space-y-3">
+      <div className="bg-[#141416] border border-white/10 rounded-xl p-5 space-y-3">
         <span className="text-xs font-tech text-neutral-400 block">
           Workshop Stage Progression
         </span>

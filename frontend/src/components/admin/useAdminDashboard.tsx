@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Booking, ServiceStatus, ServiceBay, Technician, Invoice, Coupon, ReviewItem, JobCard, InventoryPart, PickupDropRequest, AuditLog, ServiceHistoryRecord } from '../../types';
+import { Booking, ServiceStatus, ServiceBay, Technician, Invoice, Coupon, ReviewItem, JobCard, InventoryPart, PickupDropRequest, AuditLog, ServiceHistoryRecord, ContactMessage, ContactMessageStatus } from '../../types';
 import { BookingService } from '../../services/bookingService';
 import { AdminService } from '../../services/adminService';
 import { DataStore } from '../../services/dataStore';
@@ -12,6 +12,7 @@ import { PickupDropService } from '../../services/pickupDropService';
 import { AuditService } from '../../services/auditService';
 import { InvoiceService } from '../../services/invoiceService';
 import { ServiceHistoryService } from '../../services/serviceHistoryService';
+import { ContactService } from '../../services/contactService';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { useDialogA11y } from '../a11y';
 
@@ -43,6 +44,7 @@ export function useAdminDashboard() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
   const [jobCards, setJobCards] = useState<JobCard[]>([]);
   const [inventoryParts, setInventoryParts] = useState<InventoryPart[]>([]);
   const [pickupRequests, setPickupRequests] = useState<PickupDropRequest[]>([]);
@@ -98,6 +100,7 @@ export function useAdminDashboard() {
     setInvoices(InvoiceService.getAllInvoices());
     setCoupons(AdminService.getCoupons());
     setReviews(AdminService.getReviews());
+    setContactMessages(ContactService.getAll());
     setJobCards(JobCardService.getAllJobCards());
     setInventoryParts(InventoryService.getAllParts());
     setPickupRequests(PickupDropService.getAllRequests());
@@ -240,6 +243,16 @@ export function useAdminDashboard() {
     }
   };
 
+  // Website enquiry follow-up
+  const handleSetEnquiryStatus = async (id: string, status: ContactMessageStatus) => {
+    try {
+      await ContactService.setStatus(id, status);
+      loadAll();
+    } catch (err) {
+      reportError(err);
+    }
+  };
+
   // Moderate review
   const handleToggleReview = async (id: string) => {
     const review = reviews.find((r) => r.id === id);
@@ -359,6 +372,7 @@ export function useAdminDashboard() {
     setCoupons,
     reviews,
     setReviews,
+    contactMessages,
     jobCards,
     setJobCards,
     inventoryParts,
@@ -440,6 +454,7 @@ export function useAdminDashboard() {
     handleAssignBay,
     handleToggleBayStatus,
     handleToggleReview,
+    handleSetEnquiryStatus,
     handleCreateCoupon,
     filteredBookings,
     filteredServiceHistory,

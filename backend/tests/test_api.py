@@ -166,7 +166,8 @@ def test_capacity_blocks_overbooking(client):
     slot = "04:00 PM - 06:00 PM"
     base = {"customerName": "Load Test", "customerPhone": "+91 98111 11111", "vehicleBrand": "Honda", "vehicleModel": "City",
             "serviceId": sid, "serviceDate": FUTURE, "serviceTime": slot}
-    codes = [client.post("/api/bookings", json=base).status_code for _ in range(7)]
+    # 7 different cars (identical repeats would be treated as one double-submitted booking)
+    codes = [client.post("/api/bookings", json={**base, "vehicleRegNumber": f"MH 12 LT {i:04d}"}).status_code for i in range(7)]
     assert codes[:6] == [201] * 6 and codes[6] == 409  # 6 bays
     avail = client.get("/api/bookings/availability", params={"date": FUTURE, "slots": slot}).json()
     assert avail[slot]["isFull"] is True
@@ -182,3 +183,82 @@ def test_password_reset(client):
     # an access token must not work as a reset token
     access = client.post("/api/auth/login", json={"identifier": "new.person@example.com", "password": "brandnew1"}).json()["accessToken"]
     assert client.post("/api/auth/reset-password", json={"token": access, "newPassword": "hacked123"}).status_code == 400
+
+
+def test_tracker_hides_personal_details_from_non_owners(client, admin, customer):
+    bid = "TORQX-2026-00482"  # seeded booking owned by vikram@torqx.com, with a quotation
+
+    def track(headers=None):
+        res = client.get(f"/api/bookings/{bid}/tracking", headers=headers or {})
+        assert res.status_code == 200, res.text
+        return res.json()
+
+    # guest: progress only
+    guest = track()
+    assert guest["restricted"] is True
+    b = guest["booking"]
+    for private in ("customerName", "customerPhone", "customerEmail", "priceBreakdown", "additionalNotes", "jobCardNumber", "driverName"):
+        assert private not in b, private
+    assert b["status"] and b["vehicleBrand"] and b["serviceName"]
+    assert b["vehicleRegNumber"].startswith("••••") and b["vehicleRegNumber"].endswith("1234")
+    assert guest["inspection"] is None and guest["quotation"] is None and guest["invoice"] is None
+    assert guest["allowedTransitions"] == []
+
+    # a different signed-in customer is treated like a guest
+    client.post("/api/auth/register", json={"name": "Other Person", "email": "other@example.com", "phone": "+91 98111 22233", "password": "password123"})
+    other = track(login(client, "other@example.com"))
+    assert other["restricted"] is True and "customerName" not in other["booking"]
+
+    # the owner and admin see everything
+    for headers in (customer, admin):
+        full = track(headers)
+        assert full["restricted"] is False
+        assert full["booking"]["customerName"] and full["booking"]["vehicleRegNumber"] == "MH 12 AB 1234"
+        assert full["quotation"] is not None
+        assert "customerPhone" not in full["booking"]
+
+
+def test_double_submit_does_not_duplicate_booking(client, admin):
+    sid = client.get("/api/services").json()[0]["id"]
+    body = {
+        "customerName": "Double Click", "customerPhone": "+91 98000 12345", "customerEmail": "double@example.com",
+        "vehicleBrand": "BMW", "vehicleModel": "3 Series", "vehicleVariant": "330i M Sport",
+        "serviceId": sid, "serviceDate": FUTURE, "serviceTime": "09:00 AM - 11:00 AM",
+    }
+    before = len(client.get("/api/bookings", headers=admin).json())
+    ids = {client.post("/api/bookings", json=body).json()["id"] for _ in range(3)}
+    assert len(ids) == 1  # three rapid identical submits -> one booking
+    assert len(client.get("/api/bookings", headers=admin).json()) == before + 1
+
+    # a genuinely different booking (another slot) is still created
+    other = client.post("/api/bookings", json={**body, "serviceTime": "02:30 PM - 04:30 PM"}).json()
+    assert other["id"] not in ids
+
+
+def test_invoice_cannot_be_paid_twice(client, admin, customer):
+    sid = client.get("/api/services").json()[0]["id"]
+    booking = client.post("/api/bookings", json={
+        "customerName": "Vikram Malhotra", "customerPhone": "+91 98221 44556", "customerEmail": "vikram@torqx.com",
+        "vehicleBrand": "Honda", "vehicleModel": "City", "vehicleRegNumber": "MH 12 PY 0001",
+        "serviceId": sid, "serviceDate": FUTURE, "serviceTime": "11:30 AM - 01:30 PM",
+    }).json()
+    inv = client.post(f"/api/invoices/from-booking/{booking['id']}", headers=admin).json()
+    # one invoice per booking: asking again returns the same invoice
+    assert client.post(f"/api/invoices/from-booking/{booking['id']}", headers=admin).json()["id"] == inv["id"]
+    total = inv["total"]
+
+    # partial payment, then the same request again (retry / double click) -> charged once
+    pay = {"method": "UPI", "amount": 1000, "transactionId": "TXN-TEST-1"}
+    first = client.post(f"/api/invoices/{inv['id']}/pay", json=pay, headers=customer).json()["invoice"]
+    again = client.post(f"/api/invoices/{inv['id']}/pay", json=pay, headers=customer).json()["invoice"]
+    assert first["paidAmount"] == again["paidAmount"] == 1000
+    assert again["paymentStatus"] == "partially_paid" and again["remainingAmount"] == total - 1000
+
+    # paying more than what is left only takes what is left
+    done = client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI", "amount": total * 5}, headers=customer).json()["invoice"]
+    assert done["paidAmount"] == total and done["remainingAmount"] == 0 and done["paymentStatus"] == "paid"
+
+    # a paid invoice can't be paid again
+    assert client.post(f"/api/invoices/{inv['id']}/pay", json={"method": "UPI"}, headers=customer).status_code == 409
+    payments = client.get(f"/api/invoices/{inv['id']}/payments", headers=customer).json()
+    assert len(payments) == 2 and sum(p["amount"] for p in payments) == total

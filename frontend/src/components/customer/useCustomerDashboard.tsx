@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { CustomerVehicle, Booking, Invoice, NotificationItem, UserProfile, JobCard, ServiceHistoryRecord } from '../../types';
 import { AuthService } from '../../services/authService';
@@ -29,7 +29,7 @@ export function useCustomerDashboard() {
     if (p.includes('/quotations')) return 'quotations';
     if (p.includes('/reminders')) return 'reminders';
     if (p.includes('/offers')) return 'offers';
-    if (p.includes('/service-history')) return 'history';
+    if (p.includes('/history')) return 'history';
     if (p.includes('/invoices')) return 'invoices';
     if (p.includes('/notifications')) return 'notifications';
     if (p.includes('/profile')) return 'profile';
@@ -179,8 +179,10 @@ export function useCustomerDashboard() {
   };
 
   // Pay invoice submit
+  const payingRef = useRef(false); // blocks a double click before the button re-renders as disabled
   const handleExecutePayment = async () => {
-    if (!payingInvoice) return;
+    if (!payingInvoice || payingRef.current || paymentSuccess) return;
+    payingRef.current = true;
     setPaymentProcessing(true);
     try {
       await InvoiceService.payInvoice(payingInvoice.id, paymentMethod);
@@ -193,6 +195,7 @@ export function useCustomerDashboard() {
     } catch (err) {
       reportError(err);
     } finally {
+      payingRef.current = false;
       setPaymentProcessing(false);
     }
   };

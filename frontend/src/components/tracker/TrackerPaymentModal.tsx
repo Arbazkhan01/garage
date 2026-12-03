@@ -13,7 +13,7 @@ export const TrackerPaymentModal = ({ m }: { m: ServiceTrackerModel }) => {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-[#141416] border border-white/15 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative"
+        className="bg-[#141416] border border-white/15 rounded-xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative"
       >
         {/* Modal Header */}
         <div className="flex justify-between items-start border-b border-white/10 pb-4">

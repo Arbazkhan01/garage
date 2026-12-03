@@ -4,18 +4,11 @@ import { type CustomerDashboardModel } from './useCustomerDashboard';
 export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, serviceHistory, jobCards } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-xl font-bold text-white">Documented Maintenance History</h3>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Official certified workshop service records with parts replaced, technicians, and warranty tags.
-          </p>
-        </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Service history</h2>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-tech font-bold">
-            {serviceHistory.length} Certified Records
-          </span>
+          <span className="text-xs text-neutral-400 tabular-nums">{serviceHistory.length} records</span>
         </div>
       </div>
 
@@ -39,7 +32,7 @@ export const CustomerHistoryTab = ({ m }: { m: CustomerDashboardModel }) => {
                     <Car className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-base text-white">{rec.vehicleName}</h4>
+                    <h3 className="font-semibold text-base text-white">{rec.vehicleName}</h3>
                     <span className="text-neutral-400 font-mono text-xs">{rec.vehicleReg}</span>
                   </div>
                 </div>

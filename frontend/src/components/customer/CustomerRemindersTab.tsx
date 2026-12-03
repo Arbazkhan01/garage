@@ -4,19 +4,11 @@ export const CustomerRemindersTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, computedReminders, setShowAddVehicleModal } = m;
   return (
     <div className="space-y-6">
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
-        <div className="border-b border-white/10 pb-5">
-          <span className="text-xs font-tech font-bold text-[#ff5500]">
-            Automated Preventive Maintenance
-          </span>
-          <h3 className="text-xl font-bold text-white mt-1">Vehicle Health & Compliance Reminders</h3>
-          <p className="text-xs text-neutral-400">
-            Track compliance certificates, warranty requirements, and maintenance intervals for your garage fleet.
-          </p>
-        </div>
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6">
+        <h2 className="sr-only">Reminders</h2>
 
         {computedReminders.length === 0 && (
-          <div className="mt-6 bg-black/30 border border-dashed border-white/15 rounded-xl p-8 text-center space-y-3">
+          <div className="bg-black/30 border border-dashed border-white/15 rounded-xl p-8 text-center space-y-3">
             <p className="text-sm text-neutral-300">No reminders yet.</p>
             <p className="text-xs text-neutral-400">
               Add your car to get service, insurance and PUC reminders before they are due.
@@ -30,7 +22,7 @@ export const CustomerRemindersTab = ({ m }: { m: CustomerDashboardModel }) => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {computedReminders.map((rem, idx) => (
             <div key={idx} className="bg-black/30 border border-white/10 rounded-xl p-5 flex flex-col justify-between hover:border-white/20 transition-colors">
               <div>
@@ -39,7 +31,7 @@ export const CustomerRemindersTab = ({ m }: { m: CustomerDashboardModel }) => {
                     <span className="text-[11px] font-tech font-bold text-[#ff5500] block">
                       {rem.vehicle}
                     </span>
-                    <h4 className="font-bold text-white text-base">{rem.title}</h4>
+                    <h3 className="font-semibold text-white text-base">{rem.title}</h3>
                   </div>
                   <span
                     className={`text-[11px] font-tech font-bold px-2 py-0.5 rounded border ${

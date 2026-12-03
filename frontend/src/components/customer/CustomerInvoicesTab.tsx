@@ -4,20 +4,13 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, invoices, setPayingInvoice } = m;
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="text-xl font-bold text-white">Invoices & Digital Receipts</h3>
-          <p className="text-xs text-neutral-400">
-            Official GST-compliant tax invoices for insurance & maintenance records.
-          </p>
-        </div>
-      </div>
+      <h2 className="sr-only">Invoices</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {invoices.map((inv) => (
           <div
             key={inv.id}
-            className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4"
+            className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 flex flex-col justify-between space-y-4"
           >
             <div>
               <div className="flex justify-between items-start mb-2">
@@ -38,7 +31,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
                 </span>
               </div>
 
-              <h4 className="font-bold text-base text-white">{inv.vehicleDetails}</h4>
+              <h3 className="font-semibold text-base text-white">{inv.vehicleDetails}</h3>
               <p className="text-xs text-neutral-400 font-mono">Reg: {inv.vehicleReg || 'MH 12 AB 1234'}</p>
 
               <div className="mt-4 pt-3 border-t border-white/5 space-y-1 text-xs">

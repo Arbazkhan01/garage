@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ShieldCheck, Cpu, Wrench, Sparkles, CheckCircle2 } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage } from '../config/images';
 
 export const AboutSection: React.FC = () => {
   return (
@@ -21,7 +22,7 @@ export const AboutSection: React.FC = () => {
 
             <div className="relative rounded-2xl overflow-hidden border border-white/12 shadow-2xl bg-neutral-900 group">
               <img
-                src="https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=1200&q=85"
+                {...responsiveImage('/images/gallery-6.webp', '(min-width: 1024px) 50vw, 100vw')}
                 alt={`${BRAND_INFO.name} workshop, ${BRAND_INFO.city}`}
                 className="w-full h-[460px] object-cover object-center filter brightness-[0.8] contrast-[1.1] transform group-hover:scale-103 transition-transform duration-700"
                 loading="lazy"

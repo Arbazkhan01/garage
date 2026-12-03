@@ -5,18 +5,8 @@ export const CustomerQuotationsTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { jobCards, handleRespondAdditionalWork } = m;
   return (
     <div className="space-y-6">
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div>
-            <span className="text-xs font-tech font-bold text-[#ff5500]">
-              Job Approvals & Additional Work
-            </span>
-            <h3 className="text-xl font-bold text-white mt-1">Authorize Additional Parts & Repairs</h3>
-            <p className="text-xs text-neutral-400">
-              During inspection, our technician may identify worn components. Review transparent pricing and approve or decline with 1-click.
-            </p>
-          </div>
-        </div>
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6">
+        <h2 className="sr-only">Quotes to approve</h2>
 
         {/* List all additional work from job cards */}
         {(() => {
@@ -33,7 +23,7 @@ export const CustomerQuotationsTab = ({ m }: { m: CustomerDashboardModel }) => {
             return (
               <div className="py-16 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto opacity-70" />
-                <h4 className="text-lg font-bold text-white">No Pending Authorizations</h4>
+                <h3 className="text-base font-semibold text-white">Nothing to approve</h3>
                 <p className="text-xs text-neutral-400 max-w-md mx-auto">
                   All work on your vehicle is currently authorized and proceeding according to the primary estimate.
                 </p>
@@ -61,7 +51,7 @@ export const CustomerQuotationsTab = ({ m }: { m: CustomerDashboardModel }) => {
                         {item.status.replace(/_/g, ' ')}
                       </span>
                     </div>
-                    <h4 className="font-bold text-white text-base">{item.description}</h4>
+                    <h3 className="font-semibold text-white text-base">{item.description}</h3>
                     <div className="flex items-center gap-4 text-xs font-mono text-neutral-300 pt-1">
                       <span>Parts: ₹{item.partsCost.toLocaleString('en-IN')}</span>
                       <span>Labour: ₹{item.labourCost.toLocaleString('en-IN')}</span>

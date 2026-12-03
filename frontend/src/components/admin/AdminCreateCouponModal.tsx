@@ -5,7 +5,7 @@ export const AdminCreateCouponModal = ({ m }: { m: AdminDashboardModel }) => {
   if (!showCouponModal) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={couponDialogRef} role="dialog" aria-modal="true" aria-labelledby="coupon-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div ref={couponDialogRef} role="dialog" aria-modal="true" aria-labelledby="coupon-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
         <div className="flex justify-between items-center border-b border-white/10 pb-3">
           <h3 id="coupon-dialog-title" className="font-bold text-lg text-white">Create New Workshop Coupon</h3>
           <button aria-label="Close"
@@ -25,7 +25,7 @@ export const AdminCreateCouponModal = ({ m }: { m: AdminDashboardModel }) => {
               placeholder="e.g. FESTIVE20"
               value={newCouponCode}
               onChange={(e) => setNewCouponCode(e.target.value.toUpperCase())}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 
@@ -35,7 +35,7 @@ export const AdminCreateCouponModal = ({ m }: { m: AdminDashboardModel }) => {
               <select id="admin-discount-type"
                 value={newCouponType}
                 onChange={(e) => setNewCouponType(e.target.value as any)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               >
                 <option value="percentage">Percentage (%)</option>
                 <option value="flat">Flat INR (₹)</option>
@@ -48,7 +48,7 @@ export const AdminCreateCouponModal = ({ m }: { m: AdminDashboardModel }) => {
                 required
                 value={newCouponDiscount}
                 onChange={(e) => setNewCouponDiscount(Number(e.target.value))}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
           </div>
@@ -59,7 +59,7 @@ export const AdminCreateCouponModal = ({ m }: { m: AdminDashboardModel }) => {
               type="number"
               value={newCouponMin}
               onChange={(e) => setNewCouponMin(Number(e.target.value))}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 

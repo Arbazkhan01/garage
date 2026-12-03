@@ -621,3 +621,17 @@ export interface PricingRule {
   active: boolean;
 }
 
+
+// Website contact form (backend: /api/contact)
+export type ContactMessageStatus = 'new' | 'contacted' | 'closed';
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  message: string;
+  status: ContactMessageStatus;
+  userId?: string;
+  createdAt: string;
+}

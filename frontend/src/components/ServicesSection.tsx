@@ -17,6 +17,9 @@ import {
 import { SERVICES_DATA } from '../data/automotiveData';
 import { ServiceItem } from '../types';
 import { useDialogA11y } from './a11y';
+import { Link } from 'react-router-dom';
+import { responsiveImage } from '../config/images';
+import { servicePath } from '../config/seoRoutes';
 
 interface ServicesSectionProps {
   onSelectService: (serviceName: string) => void;
@@ -112,7 +115,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 {/* Image header with dark overlay */}
                 <div className="relative h-44 w-full overflow-hidden bg-neutral-900">
                   <img
-                    src={service.image}
+                    {...responsiveImage(service.image, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw')}
                     alt={service.title}
                     className="w-full h-full object-cover object-center filter brightness-[0.75] contrast-[1.1] transform group-hover:scale-108 transition-transform duration-500"
                     loading="lazy"
@@ -199,7 +202,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               >
                 <div className="relative h-48 w-full">
                   <img
-                    src={selectedServiceDetail.image}
+                    {...responsiveImage(selectedServiceDetail.image, '(min-width: 768px) 768px, 100vw')}
                     alt={selectedServiceDetail.title}
                     className="w-full h-full object-cover filter brightness-[0.7]"
                   />
@@ -259,6 +262,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                     >
                       Close
                     </button>
+                    <Link
+                      to={servicePath(selectedServiceDetail.id)}
+                      className="px-4 py-2 rounded-lg text-xs font-tech uppercase text-neutral-300 hover:text-white border border-white/15"
+                    >
+                      Full details
+                    </Link>
                     <button
                       onClick={() => {
                         const name = selectedServiceDetail.title;

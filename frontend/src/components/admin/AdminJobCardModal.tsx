@@ -6,7 +6,7 @@ export const AdminJobCardModal = ({ m }: { m: AdminDashboardModel }) => {
   if (!selectedJobCard) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={jobCardDialogRef} role="dialog" aria-modal="true" aria-labelledby="jobCard-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div ref={jobCardDialogRef} role="dialog" aria-modal="true" aria-labelledby="jobCard-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-start border-b border-white/10 pb-4">
           <div>
             <span className="text-xs text-[#ff5500] font-semibold block">

@@ -1,5 +1,4 @@
 import { InspectionCategory } from '../../types';
-import { BRAND_INFO } from '../../data/automotiveData';
 import { type ServiceTrackerModel } from './useServiceTracker';
 
 export const TrackerInspectionTab = ({ m }: { m: ServiceTrackerModel }) => {
@@ -8,18 +7,15 @@ export const TrackerInspectionTab = ({ m }: { m: ServiceTrackerModel }) => {
   return (
     <div className="space-y-6">
       {/* Health Score Overview */}
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2">
-          <span className="text-xs font-tech text-[#ff5500]">
-            {BRAND_INFO.shortName} Precision Health Audit
-          </span>
-          <h3 className="text-2xl font-bold text-white">60-Point Diagnostic Inspection Report</h3>
-          <p className="text-xs text-neutral-400 max-w-xl">
-            OBD-II live ECU telemetry analysis, brake pad micrometer readings, suspension tolerance tests, and fluid spectrometry.
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h2 className="font-tech text-base font-semibold text-white">Inspection report</h2>
+          <p className="text-sm text-neutral-400 max-w-xl">
+            What your technician checked, and anything that needs attention now or soon.
           </p>
         </div>
 
-        <div className="flex items-center gap-4 bg-black/40 p-4 rounded-2xl border border-white/10">
+        <div className="flex items-center gap-4 bg-black/40 p-4 rounded-xl border border-white/10">
           <div className="relative flex items-center justify-center">
             <svg className="w-20 h-20 transform -rotate-90">
               <circle cx="40" cy="40" r="34" stroke="currentColor" strokeWidth="6" className="text-white/10" fill="transparent" />
@@ -41,9 +37,8 @@ export const TrackerInspectionTab = ({ m }: { m: ServiceTrackerModel }) => {
             </span>
           </div>
           <div>
-            <span className="text-xs font-tech text-neutral-400 block">Overall Score</span>
-            <strong className="text-sm text-emerald-400 font-bold">Factory Certified</strong>
-            <span className="text-[11px] text-neutral-500 block">Inspection Date: {inspection.date}</span>
+            <span className="text-xs text-neutral-400 block">Overall health</span>
+            <span className="text-[11px] text-neutral-500 block">Checked on {inspection.date}</span>
           </div>
         </div>
       </div>
@@ -61,9 +56,9 @@ export const TrackerInspectionTab = ({ m }: { m: ServiceTrackerModel }) => {
             : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
 
           return (
-            <div key={idx} className="bg-[#141416] border border-white/10 rounded-2xl p-5 space-y-3">
+            <div key={idx} className="bg-[#141416] border border-white/10 rounded-xl p-5 space-y-3">
               <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                <h4 className="font-bold text-sm text-white">{cat.title}</h4>
+                <h3 className="font-semibold text-sm text-white">{cat.title}</h3>
                 <span
                   className={`text-[11px] font-tech font-bold px-2 py-0.5 rounded border ${badgeClass}`}
                 >

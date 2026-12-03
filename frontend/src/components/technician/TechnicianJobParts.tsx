@@ -7,7 +7,7 @@ import { JobCard } from '../../types';
 export const TechnicianJobParts = ({ m, job: selectedJob }: { m: TechnicianDashboardModel; job: JobCard }) => {
   const { inventory, selectedPartId, setSelectedPartId, partQty, setPartQty, handleAddPartToJob } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
           <h3 className="font-bold text-white text-base">Allocated Spare Parts</h3>

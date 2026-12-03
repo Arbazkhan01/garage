@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Wrench, Award, CheckCircle2, Activity } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage } from '../config/images';
 
 export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
@@ -62,7 +63,7 @@ export const AboutPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         <div className="lg:col-span-7 relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#141416]">
           <img
-            src="https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1400&q=80"
+            {...responsiveImage('/images/service-engine-transmission.webp', '(min-width: 1024px) 50vw, 100vw')}
             alt={`${BRAND_INFO.name} workshop`}
             className="w-full h-full object-cover"
           />

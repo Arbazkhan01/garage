@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { DevelopmentRoleSwitcher } from './components/DevelopmentRoleSwitcher';
 import { ProtectedRoute, RoleProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
@@ -16,12 +16,14 @@ import { SpecialOffer } from './components/SpecialOffer';
 import { BookingSection } from './components/BookingSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { MarketingOnly, MainContent } from './components/portal/MarketingOnly';
 import { FloatingCTAs } from './components/FloatingCTAs';
 import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
 import { AuthService } from './services/authService';
 import { RouteMeta } from './components/RouteMeta';
 import { BRAND_INFO } from './data/automotiveData';
+import { isPrerenderedPath } from './config/seoRoutes';
 
 // Full platform components: loaded on demand so the home page bundle stays small
 const BookingWizard = lazy(() => import('./components/BookingWizard').then(m => ({ default: m.BookingWizard })));
@@ -36,6 +38,8 @@ const LoginPage = lazy(() => import('./components/LoginPage').then(m => ({ defau
 const RegisterPage = lazy(() => import('./components/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import('./components/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const TrackBookingPage = lazy(() => import('./components/TrackBookingPage').then(m => ({ default: m.TrackBookingPage })));
+const ServiceDetailPage = lazy(() => import('./components/seo/ServiceDetailPage').then(m => ({ default: m.ServiceDetailPage })));
+const AreaPage = lazy(() => import('./components/seo/AreaPage').then(m => ({ default: m.AreaPage })));
 
 function PageLoader() {
   return (
@@ -123,7 +127,9 @@ function StandaloneBookingPage() {
   );
 }
 
+/** The whole app, without a router: main.tsx wraps it in BrowserRouter, entry-server.tsx in StaticRouter. */
 export default function App() {
+  const { pathname } = useLocation();
   const [selectedService, setSelectedService] = useState<string>('Periodic Service');
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -178,108 +184,113 @@ export default function App() {
     }, 6000);
   };
 
-  if (!authReady) {
+  // Public marketing pages render straight away as a guest (they are prerendered to static HTML at build
+  // time); the navbar updates itself once the session is restored. Everything else waits for the session.
+  if (!authReady && !isPrerenderedPath(pathname)) {
     return (
-      <div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center text-neutral-500 text-xs font-tech uppercase tracking-widest">
-        Loading {BRAND_INFO.name}...
-      </div>
-    );
-  }
+    <div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center text-neutral-500 text-xs font-tech uppercase tracking-widest">
+      Loading {BRAND_INFO.name}...
+    </div>
+  );
+}
 
-  return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#ff5500] focus:text-white focus:text-sm focus:font-bold"
-        >
-          Skip to main content
-        </a>
+return (
+    <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#ff5500] focus:text-white focus:text-sm focus:font-bold"
+      >
+        Skip to main content
+      </a>
 
-        {/* Role switcher (dev builds only) */}
-        <DevelopmentRoleSwitcher />
+      {/* Role switcher (dev builds only) */}
+      <DevelopmentRoleSwitcher />
 
-        {/* Navbar */}
+      {/* Navbar */}
+      <MarketingOnly>
         <Navbar onBookClick={() => scrollToSection('booking')} />
+      </MarketingOnly>
 
-        <RouteMeta />
+      <RouteMeta />
 
-        <main id="main-content" tabIndex={-1} className="flex-1 pt-14 focus:outline-none">
-          <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <HomePage
-                  selectedService={selectedService}
-                  onSelectService={handleSelectServiceFromCard}
-                  onBookingSuccess={handleBookingSuccess}
-                  scrollToSection={scrollToSection}
-                />
-              }
-            />
-            <Route path="/book-service" element={<StandaloneBookingPage />} />
-            <Route path="/service/:bookingId" element={<ServiceTracker />} />
-            
-            {/* Role-protected portals */}
-            <Route
-              path="/dashboard/*"
-              element={
-                <RoleProtectedRoute allowedRole="customer">
-                  <CustomerDashboard />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/*"
-              element={
-                <RoleProtectedRoute allowedRole="admin">
-                  <AdminDashboard />
-                </RoleProtectedRoute>
-              }
-            />
-            <Route
-              path="/technician/*"
-              element={
-                <RoleProtectedRoute allowedRole="technician">
-                  <TechnicianDashboard />
-                </RoleProtectedRoute>
-              }
-            />
+      <MainContent>
+        <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                selectedService={selectedService}
+                onSelectService={handleSelectServiceFromCard}
+                onBookingSuccess={handleBookingSuccess}
+                scrollToSection={scrollToSection}
+              />
+            }
+          />
+          <Route path="/book-service" element={<StandaloneBookingPage />} />
+          <Route path="/service/:bookingId" element={<ServiceTracker />} />
+          
+          {/* Role-protected portals */}
+          <Route
+            path="/dashboard/*"
+            element={
+              <RoleProtectedRoute allowedRole="customer">
+                <CustomerDashboard />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/*"
+            element={
+              <RoleProtectedRoute allowedRole="admin">
+                <AdminDashboard />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/technician/*"
+            element={
+              <RoleProtectedRoute allowedRole="technician">
+                <TechnicianDashboard />
+              </RoleProtectedRoute>
+            }
+          />
 
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/track" element={<TrackBookingPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          </Suspense>
-        </main>
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
+          <Route path="/car-service/:areaSlug" element={<AreaPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/track" element={<TrackBookingPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        </Suspense>
+      </MainContent>
 
-        {/* Footer */}
-        <Footer
-          onOpenLegal={(type) => setLegalModalType(type)}
-          onSelectService={handleSelectServiceFromCard}
-        />
+      {/* Footer */}
+      <MarketingOnly>
+        <Footer onOpenLegal={(type) => setLegalModalType(type)} />
+      </MarketingOnly>
 
-        {/* WhatsApp button, scroll-to-top, mobile bar */}
+      {/* WhatsApp button, scroll-to-top, mobile bar */}
+      <MarketingOnly>
         <FloatingCTAs onBookClick={() => scrollToSection('booking')} />
+      </MarketingOnly>
 
-        {/* Privacy / terms modal */}
-        <LegalModal
-          type={legalModalType}
-          onClose={() => setLegalModalType(null)}
-        />
+      {/* Privacy / terms modal */}
+      <LegalModal
+        type={legalModalType}
+        onClose={() => setLegalModalType(null)}
+      />
 
-        {/* Toast */}
-        <Toast
-          message={toastMessage}
-          onClose={() => setToastMessage(null)}
-        />
-      </div>
-    </BrowserRouter>
+      {/* Toast */}
+      <Toast
+        message={toastMessage}
+        onClose={() => setToastMessage(null)}
+      />
+    </div>
   );
 }

@@ -4,20 +4,15 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminCouponsTab = ({ m }: { m: AdminDashboardModel }) => {
   const { coupons, setShowCouponModal } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex justify-between items-center border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-xl font-bold text-white">Coupons & Promotional Offers</h3>
-          <p className="text-xs text-neutral-400">
-            Manage discounts applied at booking checkout.
-          </p>
-        </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Coupons</h2>
         <button
           onClick={() => setShowCouponModal(true)}
-          className="px-4 py-2 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
+          className="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Create Coupon</span>
+          <span>New coupon</span>
         </button>
       </div>
 
@@ -25,7 +20,7 @@ export const AdminCouponsTab = ({ m }: { m: AdminDashboardModel }) => {
         {coupons.map((c) => (
           <div
             key={c.code}
-            className="p-5 rounded-xl bg-black/40 border border-white/10 flex flex-col justify-between space-y-3"
+            className="p-4 sm:p-5 rounded-lg bg-black/30 border border-white/[0.06] flex flex-col justify-between space-y-3"
           >
             <div>
               <div className="flex justify-between items-center mb-1">

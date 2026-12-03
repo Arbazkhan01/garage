@@ -5,33 +5,23 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminPickupDropTab = ({ m }: { m: AdminDashboardModel }) => {
   const { pickupRequests, setDriverModalRequest, handleAdvancePickupStatus } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Truck className="w-5 h-5 text-[#ff5500]" />
-            <h3 className="text-xl font-bold text-white">Valet Pickup & Doorstep Delivery Logistics</h3>
-          </div>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Real-time pickup & drop dispatch across {BRAND_INFO.city} ({BRAND_INFO.serviceAreas.filter((a) => a !== BRAND_INFO.city).join(', ')}).
-          </p>
-        </div>
-        <span className="text-xs font-mono px-3 py-1 rounded bg-white/5 text-neutral-300 border border-white/10">
-          Total Dispatches: {pickupRequests.length}
-        </span>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Pickup & drop</h2>
+        <span className="text-xs text-neutral-400 tabular-nums">{pickupRequests.length} requests</span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 text-neutral-400 font-tech">
-              <th className="py-3 px-3">Request ID</th>
-              <th className="py-3 px-3">Vehicle Details</th>
-              <th className="py-3 px-3">Customer & Location</th>
-              <th className="py-3 px-3">Date & Slot</th>
-              <th className="py-3 px-3">Assigned Driver</th>
-              <th className="py-3 px-3">Pipeline Status</th>
-              <th className="py-3 px-3 text-center">Action</th>
+            <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+              <th scope="col" className="py-2.5 px-3 font-medium">Request ID</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Vehicle Details</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Customer & Location</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Date & Slot</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Assigned Driver</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Pipeline Status</th>
+              <th scope="col" className="py-2.5 px-3 font-medium text-center">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">

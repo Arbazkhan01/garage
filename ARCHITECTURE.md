@@ -79,6 +79,8 @@ garage/
 |---|---|---|
 | `/` | `HomePage` (composed in App.tsx) | Public |
 | `/services` | `ServicesPage` | Public |
+| `/services/:serviceId` | `seo/ServiceDetailPage` (one per `SERVICES_DATA` item) | Public, prerendered |
+| `/car-service/:areaSlug` | `seo/AreaPage` (one per `serviceAreas` in `site.config.ts`) | Public, prerendered |
 | `/about` | `AboutPage` | Public |
 | `/contact` | `ContactPage` | Public |
 | `/book-service` | `BookingWizard` (inside `StandaloneBookingPage`) | Public |
@@ -89,6 +91,8 @@ garage/
 | `/admin/*` | `AdminDashboard` | role `admin` |
 | `/technician/*` | `TechnicianDashboard` | role `technician` |
 | `*` | redirect to `/` | |
+
+**Prerendering.** `npm run build` also renders `/`, `/services`, `/about`, `/contact` and every service/area page (`PRERENDER_PATHS` in `config/seoRoutes.ts`) to static HTML with per-page meta tags (`src/entry-server.tsx` + `scripts/prerender.mjs`). `main.tsx` hydrates that HTML; other routes start from the empty shell `dist/app.html`. Prerendered pages render as a guest straight away; other routes wait for `AuthService.initialize()`.
 
 `RoleProtectedRoute` (`components/ProtectedRoute.tsx`) sends unauthenticated users to `/login`. A logged-in user with the wrong role is sent to their own portal.
 

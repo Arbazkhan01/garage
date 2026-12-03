@@ -45,3 +45,12 @@ def tech(client):
 @pytest.fixture(scope="module")
 def customer(client):
     return login(client, "vikram@torqx.com")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    # Every test client shares one IP ("testclient"); start each test with empty rate-limit counters.
+    from app.ratelimit import limiter
+
+    limiter.reset()
+    yield

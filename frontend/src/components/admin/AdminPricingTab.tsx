@@ -6,19 +6,15 @@ export const AdminPricingTab = ({ m }: { m: AdminDashboardModel }) => {
   const { calcBrand, setCalcBrand, calcModel, setCalcModel, calcService, setCalcService, calculatedTestPrice } = m;
   return (
     <div className="space-y-6">
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-        <div>
-          <h3 className="text-xl font-bold text-white">Dynamic Pricing Engine & Matrix</h3>
-          <p className="text-xs text-neutral-400">
-            Rule: Category Base (Economy / Premium / Luxury) × Trim Multiplier + Parts Ratio + Labour + Addons + 18% GST.
-          </p>
-        </div>
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+        <h2 className="sr-only">Pricing</h2>
+        <p className="text-xs text-neutral-400">
+          Price = segment base (Economy / Premium / Luxury) × trim multiplier + parts + labour + add-ons + 18% GST.
+        </p>
 
         {/* Live Pricing Test Sandbox */}
-        <div className="p-6 rounded-2xl bg-black/40 border border-white/10 space-y-4">
-          <h4 className="font-semibold text-sm text-[#ff5500]">
-            Interactive Pricing Simulator
-          </h4>
+        <div className="p-4 sm:p-5 rounded-lg bg-black/30 border border-white/[0.06] space-y-4">
+          <h3 className="font-tech text-sm font-semibold text-white">Price calculator</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
@@ -96,13 +92,13 @@ export const AdminPricingTab = ({ m }: { m: AdminDashboardModel }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-neutral-400 font-tech">
-                <th className="py-3 px-3">Service</th>
-                <th className="py-3 px-3">Category</th>
-                <th className="py-3 px-3 text-right">Economy Base</th>
-                <th className="py-3 px-3 text-right">Premium Base</th>
-                <th className="py-3 px-3 text-right">Luxury Base</th>
-                <th className="py-3 px-3 text-center">Inspection Dependent</th>
+              <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+                <th scope="col" className="py-2.5 px-3 font-medium">Service</th>
+                <th scope="col" className="py-2.5 px-3 font-medium">Category</th>
+                <th scope="col" className="py-2.5 px-3 font-medium text-right">Economy Base</th>
+                <th scope="col" className="py-2.5 px-3 font-medium text-right">Premium Base</th>
+                <th scope="col" className="py-2.5 px-3 font-medium text-right">Luxury Base</th>
+                <th scope="col" className="py-2.5 px-3 font-medium text-center">Inspection Dependent</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">

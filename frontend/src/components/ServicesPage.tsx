@@ -1,9 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Clock, CheckCircle2, ChevronRight, Search, Car } from 'lucide-react';
 import { COMPREHENSIVE_SERVICES } from '../data/pricingData';
 import { VEHICLE_DATABASE } from '../data/vehicleData';
 import { PricingService } from '../services/pricingService';
+import { SERVICES_DATA } from '../data/automotiveData';
+import { servicePath } from '../config/seoRoutes';
+import { AreaLinks } from './seo/LocalCta';
 
 export const ServicesPage: React.FC = () => {
   const navigate = useNavigate();
@@ -162,6 +165,25 @@ export const ServicesPage: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Links to the per-service landing pages */}
+      <nav aria-label="Service details" className="mt-16">
+        <h2 className="text-lg text-white mb-4">Learn more about each service</h2>
+        <ul className="flex flex-wrap gap-2">
+          {SERVICES_DATA.map((s) => (
+            <li key={s.id}>
+              <Link
+                to={servicePath(s.id)}
+                className="inline-block px-4 py-2 rounded-full border border-white/15 text-sm text-neutral-300 hover:text-white hover:border-white/40 transition-colors"
+              >
+                {s.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <AreaLinks />
     </div>
   );
 };

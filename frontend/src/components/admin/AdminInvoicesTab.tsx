@@ -3,27 +3,20 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
   const { navigate, invoices } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex justify-between items-center border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-xl font-bold text-white">All Issued GST Invoices</h3>
-          <p className="text-xs text-neutral-400">
-            Official billing registers and payment collection status.
-          </p>
-        </div>
-      </div>
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <h2 className="sr-only">Invoices</h2>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 text-neutral-400 font-tech">
-              <th className="py-3 px-3">Invoice Number</th>
-              <th className="py-3 px-3">Date</th>
-              <th className="py-3 px-3">Customer Name</th>
-              <th className="py-3 px-3">Vehicle Details</th>
-              <th className="py-3 px-3">Status</th>
-              <th className="py-3 px-3 text-right">Amount (INR)</th>
-              <th className="py-3 px-3 text-center">Action</th>
+            <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+              <th scope="col" className="py-2.5 px-3 font-medium">Invoice Number</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Date</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Customer Name</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Vehicle Details</th>
+              <th scope="col" className="py-2.5 px-3 font-medium">Status</th>
+              <th scope="col" className="py-2.5 px-3 font-medium text-right">Amount (INR)</th>
+              <th scope="col" className="py-2.5 px-3 font-medium text-center">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">

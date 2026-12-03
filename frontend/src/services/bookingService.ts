@@ -9,6 +9,8 @@ export interface TrackingData {
   technician?: Technician;
   invoice?: Invoice;
   allowedTransitions: string[];
+  /** True when the viewer is not the owner or staff: only progress is returned, personal details are hidden. */
+  restricted?: boolean;
 }
 
 export type CreateBookingParams = {

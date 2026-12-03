@@ -6,10 +6,7 @@ export const TechnicianJobsTab = ({ m }: { m: TechnicianDashboardModel }) => {
   const { jobCards, selectedJob, handleSelectJob } = m;
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Technician Job Queue</h2>
-        <span className="text-xs text-neutral-400">Select any job card to begin diagnostic or execution</span>
-      </div>
+      <h2 className="sr-only">Job queue</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {jobCards.map((job) => {
@@ -19,7 +16,7 @@ export const TechnicianJobsTab = ({ m }: { m: TechnicianDashboardModel }) => {
               key={job.id}
               onClick={() => handleSelectJob(job)}
               {...clickableProps(() => handleSelectJob(job), isSelected)}
-              className={`p-5 rounded-2xl border transition-all cursor-pointer space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
+              className={`p-5 rounded-xl border transition-all cursor-pointer space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500] ${
                 isSelected
                   ? 'bg-[#ff5500]/5 border-[#ff5500]/50'
                   : 'bg-[#141416] border-white/10 hover:border-white/20'

@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Gauge, Phone, Mail, MapPin, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { BRAND_INFO, SERVICES_DATA } from '../data/automotiveData';
+import { AREA_PAGES, servicePath } from '../config/seoRoutes';
 
 interface FooterProps {
   onOpenLegal: (type: 'privacy' | 'terms') => void;
-  onSelectService: (serviceName: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
+  // Set after mount so a page prerendered in one year doesn't keep showing it.
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+
   return (
     <footer className="relative bg-[#080808] border-t border-white/10 text-neutral-400 pt-16 pb-28 lg:pb-12 overflow-hidden">
       {/* Top ambient highlight */}
@@ -87,15 +92,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
               Specialized Services
             </h4>
             <ul className="space-y-0.5 text-xs font-tech">
-              {SERVICES_DATA.slice(0, 6).map((s) => (
+              {SERVICES_DATA.map((s) => (
                 <li key={s.id}>
-                  <button
-                    onClick={() => onSelectService(s.title)}
+                  <Link
+                    to={servicePath(s.id)}
                     className="hover:text-[#ff5500] text-left transition-colors flex items-center justify-between w-full py-1.5"
                   >
                     <span>{s.title}</span>
                     <ArrowUpRight className="w-3 h-3 text-neutral-600" />
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -139,30 +144,20 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal, onSelectService }) 
 
         </div>
 
-        {/* Natural SEO Keywords Strip */}
-        <div className="py-6 border-b border-white/6 text-[11px] font-tech text-neutral-400 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-neutral-400">Target Specialties:</span>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-neutral-400">
-            <span>car service in Pune</span>
-            <span>•</span>
-            <span>car repair Pune</span>
-            <span>•</span>
-            <span>automobile service center Pune</span>
-            <span>•</span>
-            <span>car maintenance Pune</span>
-            <span>•</span>
-            <span>car detailing Pune</span>
-            <span>•</span>
-            <span>car diagnostics Pune</span>
-            <span>•</span>
-            <span>German car specialist Baner</span>
-          </div>
-        </div>
+        {/* Area landing pages */}
+        <nav aria-label="Areas we serve" className="py-6 border-b border-white/6 text-[11px] font-tech text-neutral-400 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-neutral-300">Areas we serve:</span>
+          {AREA_PAGES.map((a) => (
+            <Link key={a.slug} to={a.path} className="hover:text-white transition-colors">
+              Car service in {a.name}
+            </Link>
+          ))}
+        </nav>
 
         {/* Bottom copyright and legal */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-tech">
           <div>
-            © {new Date().getFullYear()} {BRAND_INFO.name}. All rights reserved.
+            © {year ?? ''} {BRAND_INFO.name}. All rights reserved.
           </div>
 
           <div className="flex items-center gap-6">

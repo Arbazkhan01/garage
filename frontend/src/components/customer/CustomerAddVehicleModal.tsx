@@ -6,7 +6,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
   if (!showAddVehicleModal) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={addVehicleDialogRef} role="dialog" aria-modal="true" aria-labelledby="addVehicle-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div ref={addVehicleDialogRef} role="dialog" aria-modal="true" aria-labelledby="addVehicle-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
         <div className="flex justify-between items-center border-b border-white/10 pb-3">
           <h3 id="addVehicle-dialog-title" className="font-bold text-lg text-white">Add Vehicle to Garage</h3>
           <button aria-label="Close"
@@ -29,7 +29,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
                   setNewModel(b.models[0].name);
                 }
               }}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             >
               {VEHICLE_DATABASE.map((b) => (
                 <option key={b.name} value={b.name}>
@@ -46,7 +46,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
               required
               value={newModel}
               onChange={(e) => setNewModel(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 
@@ -57,7 +57,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
               required
               value={newVariant}
               onChange={(e) => setNewVariant(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 
@@ -69,7 +69,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
               placeholder="MH 12 AB 1234"
               value={newReg}
               onChange={(e) => setNewReg(e.target.value.toUpperCase())}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 
@@ -79,7 +79,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
               <select id="customer-fuel-type"
                 value={newFuel}
                 onChange={(e) => setNewFuel(e.target.value as any)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               >
                 <option value="Petrol">Petrol</option>
                 <option value="Diesel">Diesel</option>
@@ -94,7 +94,7 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
                 type="number"
                 value={newKm}
                 onChange={(e) => setNewKm(Number(e.target.value))}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
           </div>

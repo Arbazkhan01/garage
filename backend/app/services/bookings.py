@@ -1,4 +1,6 @@
 """Bookings, slot capacity and check-in (port of frontend/src/services/bookingService.ts)."""
+from datetime import timedelta
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -10,6 +12,9 @@ from .state_machine import TERMINAL, can_transition, normalize_status
 
 DEFAULT_BAY_NAMES = [f"Bay {i:02d}" for i in range(1, 7)]
 ACTIVE_EXCLUDED = ("COMPLETED", "CANCELLED", "completed", "cancelled")
+# An identical booking sent again within this window is a double-submit (double click, network retry):
+# return the first booking instead of creating another.
+DUPLICATE_WINDOW = timedelta(minutes=2)
 
 
 def get_booking(db: Session, booking_id: str) -> Booking:
@@ -58,6 +63,28 @@ def create_booking(db: Session, payload, user: User | None) -> Booking:
     # Serialise concurrent bookings: lock bay rows so two requests can't take the last slot.
     db.execute(select(ServiceBay.id).with_for_update()).all()
 
+    email = (payload.customer_email or (user.email if user else f"{payload.customer_name.lower().replace(' ', '.')}@guest.torqx.local")).lower()
+    reg = payload.vehicle_reg_number or None
+    duplicate = db.scalar(
+        select(Booking)
+        .where(
+            Booking.customer_email == email,
+            Booking.customer_phone == payload.customer_phone,
+            Booking.vehicle_brand == payload.vehicle_brand,
+            Booking.vehicle_model == payload.vehicle_model,
+            (Booking.vehicle_reg_number == reg) if reg else Booking.vehicle_reg_number.is_(None),
+            Booking.service_id == payload.service_id,
+            Booking.service_date == payload.service_date,
+            Booking.service_time == payload.service_time,
+            Booking.status.notin_(("CANCELLED", "cancelled")),
+            Booking.created_at >= utcnow() - DUPLICATE_WINDOW,
+        )
+        .order_by(Booking.created_at)
+        .limit(1)
+    )
+    if duplicate is not None:
+        return duplicate
+
     capacity = bay_capacity(db, payload.service_date, payload.service_time)
     if capacity["isFull"]:
         raise ServiceError(
@@ -77,19 +104,17 @@ def create_booking(db: Session, payload, user: User | None) -> Booking:
     )
 
     bay = capacity["availableBayNames"][0] if capacity["availableBayNames"] else "Bay 01"
-    email = payload.customer_email or (user.email if user else f"{payload.customer_name.lower().replace(' ', '.')}@guest.torqx.local")
-
     booking = Booking(
         id=next_booking_id(db),
         user_id=user.id if user else None,
         customer_name=payload.customer_name,
         customer_phone=payload.customer_phone,
-        customer_email=email.lower(),
+        customer_email=email,
         customer_address=payload.customer_address or (user.address if user else None) or "Pune, Maharashtra",
         vehicle_brand=payload.vehicle_brand,
         vehicle_model=payload.vehicle_model,
         vehicle_variant=payload.vehicle_variant or "Standard",
-        vehicle_reg_number=payload.vehicle_reg_number,
+        vehicle_reg_number=reg,
         fuel_type=payload.fuel_type,
         service_id=service.id,
         service_name=service.title,

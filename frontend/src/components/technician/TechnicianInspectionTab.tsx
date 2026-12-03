@@ -5,31 +5,26 @@ export const TechnicianInspectionTab = ({ m }: { m: TechnicianDashboardModel }) 
   const { selectedJob, dviCategories, setDviCategories, dviSaved, handleSaveDvi, healthScore } = m;
   return (
     <div className="space-y-6">
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-tech font-bold text-[#ff5500]">
-              Standard 13-Point DVI Protocol
-            </span>
-            <span className="text-neutral-500">•</span>
-            <span className="text-xs text-neutral-300">
-              Target: {selectedJob?.vehicleBrand} {selectedJob?.vehicleModel} ({selectedJob?.vehicleRegNumber})
+            <span className="text-xs text-neutral-400">
+              {selectedJob
+                ? `${selectedJob.vehicleBrand} ${selectedJob.vehicleModel} · ${selectedJob.vehicleRegNumber}`
+                : 'No job selected: pick one from your queue first'}
             </span>
           </div>
-          <h2 className="text-2xl font-bold text-white mt-1">
-            Vehicle Health Score: <span className="font-mono text-[#ff5500]">{healthScore}%</span>
+          <h2 className="font-tech text-xl font-semibold text-white mt-1">
+            Health score <span className="tabular-nums text-[#ff5500]">{healthScore}%</span>
           </h2>
-          <p className="text-xs text-neutral-400">
-            Calibrated diagnostics checklist delivered straight to customer portal.
-          </p>
         </div>
 
         <button
           onClick={handleSaveDvi}
-          className="px-6 py-3 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold transition-colors text-xs flex items-center gap-2"
+          className="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
         >
           <Check className="w-4 h-4" />
-          <span>{dviSaved ? 'Report Dispatched to Customer!' : 'Dispatch Customer Health Report'}</span>
+          <span>{dviSaved ? 'Report sent to customer' : 'Send report to customer'}</span>
         </button>
       </div>
 

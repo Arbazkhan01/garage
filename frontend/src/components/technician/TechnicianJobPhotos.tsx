@@ -6,7 +6,7 @@ import { JobCard } from '../../types';
 export const TechnicianJobPhotos = ({ m, job: selectedJob }: { m: TechnicianDashboardModel; job: JobCard }) => {
   const { photoUrlInput, setPhotoUrlInput, handleAddPhoto } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-4">
       <h3 className="font-bold text-white text-base">Repair Documentation & Photos</h3>
       <div className="flex items-center gap-2">
         <input

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Booking, ServiceStatus, InspectionReport, Quotation, Technician, Invoice, ServiceLifecycleStatus } from '../../types';
 import { BookingService } from '../../services/bookingService';
@@ -23,6 +23,7 @@ export function useServiceTracker() {
   const [quotation, setQuotation] = useState<Quotation | undefined>(undefined);
   const [technician, setTechnician] = useState<Technician | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
+  const [restricted, setRestricted] = useState(false);
   const currentUser = AuthService.getCurrentUser();
   const isStaff = currentUser?.role === 'admin' || currentUser?.role === 'technician';
   const [activeTab, setActiveTab] = useState<'timeline' | 'inspection' | 'quotation' | 'invoice'>('timeline');
@@ -57,6 +58,7 @@ export function useServiceTracker() {
     try {
       const t = await BookingService.fetchTracking(currentId);
       setBooking(t.booking);
+      setRestricted(!!t.restricted);
       setInspection(t.inspection ?? undefined);
       setQuotation(t.quotation ?? undefined);
       setTechnician(t.technician ?? undefined);
@@ -152,9 +154,12 @@ export function useServiceTracker() {
     }
   };
 
-  // Payment (simulated by the server; no real gateway)
+  // Payment (simulated by the server; no real gateway). The ref stops a double click from sending two
+  // payments before the button re-renders as disabled; the server also locks the invoice while paying.
+  const payingRef = useRef(false);
   const handleExecutePayment = async () => {
-    if (!invoice || !booking) return;
+    if (!invoice || !booking || payingRef.current || paymentSuccess) return;
+    payingRef.current = true;
     setIsProcessingPayment(true);
 
     const amountToPay = paymentMode === 'full' ? (invoice.remainingAmount ?? invoice.total) : customPayAmount;
@@ -174,6 +179,7 @@ export function useServiceTracker() {
     } catch (err) {
       reportError(err);
     } finally {
+      payingRef.current = false;
       setIsProcessingPayment(false);
     }
   };
@@ -203,6 +209,7 @@ export function useServiceTracker() {
     setTechnician,
     isLoading,
     setIsLoading,
+    restricted,
     currentUser,
     isStaff,
     activeTab,

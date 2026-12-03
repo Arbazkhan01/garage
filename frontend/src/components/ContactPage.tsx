@@ -1,24 +1,9 @@
-import React, { useState } from 'react';
-import { MapPin, Phone, Mail, Clock, MessageSquare, CheckCircle2 } from 'lucide-react';
+import React from 'react';
+import { MapPin, Phone, Mail, Clock, MessageSquare } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { ContactForm } from './ContactForm';
 
 export const ContactPage: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [message, setMessage] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setName('');
-      setPhone('');
-      setMessage('');
-      setSubmitted(false);
-    }, 4000);
-  };
-
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-28">
       <header className="max-w-2xl mb-16">
@@ -104,63 +89,11 @@ export const ContactPage: React.FC = () => {
           <div>
             <h3 className="text-2xl font-semibold text-white">Send us a direct message</h3>
             <p className="text-sm text-neutral-400 mt-2">
-              Our lead technical advisor will respond within 30 minutes during business hours.
+              Tell us about your car and we will call you back during opening hours.
             </p>
           </div>
 
-          {submitted ? (
-            <div className="p-6 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-center space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-              <h4 className="font-bold text-white text-base">Inquiry Dispatched Successfully</h4>
-              <p className="text-xs">Thank you! An engineer has been assigned to your query.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="contact-your-name" className="block text-neutral-400 mb-2">Your Name</label>
-                  <input id="contact-your-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Vikram Malhotra"
-                    className="w-full bg-transparent border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white focus:border-white/50 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="contact-phone-number" className="block text-neutral-400 mb-2">Phone Number</label>
-                  <input id="contact-phone-number"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98221 44556"
-                    className="w-full bg-transparent border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white font-mono focus:border-white/50 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="contact-message-vehicle-model-issue" className="block text-neutral-400 mb-2">Message / Vehicle Model / Issue</label>
-                <textarea id="contact-message-vehicle-model-issue"
-                  rows={4}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe your vehicle model, symptoms, or service package of interest..."
-                  className="w-full bg-transparent border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white focus:border-white/50 focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="px-7 py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors"
-              >
-                Send message
-              </button>
-            </form>
-          )}
+          <ContactForm />
         </div>
       </div>
     </div>

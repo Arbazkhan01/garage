@@ -7,7 +7,7 @@ export const CustomerPayInvoiceModal = ({ m }: { m: CustomerDashboardModel }) =>
   if (!payingInvoice) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={payInvoiceDialogRef} role="dialog" aria-modal="true" aria-labelledby="payInvoice-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div ref={payInvoiceDialogRef} role="dialog" aria-modal="true" aria-labelledby="payInvoice-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/10 rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
         <div className="flex justify-between items-center border-b border-white/10 pb-3">
           <h3 id="payInvoice-dialog-title" className="font-bold text-lg text-white">Instant Payment Checkout</h3>
           <button aria-label="Close"

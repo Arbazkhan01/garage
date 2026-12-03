@@ -12,6 +12,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage } from '../config/images';
 
 export const ContactSection: React.FC = () => {
   return (
@@ -178,7 +179,8 @@ export const ContactSection: React.FC = () => {
               {/* Decorative map background (used when no map.embedUrl is set) */}
               <div className="absolute inset-0 z-0">
                 <img
-                  src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1400&q=80"
+                  {...responsiveImage('/images/contact-map.webp', '(min-width: 1024px) 50vw, 100vw')}
+                  loading="lazy"
                   alt="City Map Aerial Night View"
                   className="w-full h-full object-cover filter brightness-[0.25] contrast-[1.4] saturate-50"
                 />

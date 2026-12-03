@@ -4,9 +4,9 @@
  */
 import type { Plugin } from 'vite';
 import { BRAND } from './src/config/brand';
+import { SITEMAP_PATHS } from './src/config/seoRoutes';
 
-const PUBLIC_PATHS = ['/', '/services', '/book-service', '/about', '/contact', '/track'];
-const PRIVATE_PATHS = ['/admin', '/technician', '/dashboard', '/service/', '/login', '/register', '/forgot-password'];
+const PRIVATE_PATHS = ['/app.html', '/admin', '/technician', '/dashboard', '/service/', '/login', '/register', '/forgot-password'];
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -54,7 +54,7 @@ const sitemapXml = () =>
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...PUBLIC_PATHS.map((p) => `  <url><loc>${esc(BRAND.siteUrl + p)}</loc></url>`),
+    ...SITEMAP_PATHS.map((p) => `  <url><loc>${esc(BRAND.siteUrl + p)}</loc></url>`),
     '</urlset>',
     '',
   ].join('\n');
@@ -65,8 +65,13 @@ export function siteConfigPlugin(): Plugin {
     '/sitemap.xml': { type: 'application/xml', body: sitemapXml },
   };
 
+  let ssrBuild = false;
+
   return {
     name: 'site-config',
+    configResolved(config) {
+      ssrBuild = !!config.build.ssr;
+    },
     transformIndexHtml(html) {
       const tokens: Record<string, string> = {
         SITE_NAME: BRAND.name,
@@ -89,6 +94,7 @@ export function siteConfigPlugin(): Plugin {
       });
     },
     generateBundle() {
+      if (ssrBuild) return; // the prerender's server bundle doesn't need robots/sitemap
       for (const [path, file] of Object.entries(generated)) {
         this.emitFile({ type: 'asset', fileName: path.slice(1), source: file.body() });
       }

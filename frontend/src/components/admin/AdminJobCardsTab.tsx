@@ -4,26 +4,18 @@ import { type AdminDashboardModel } from './useAdminDashboard';
 export const AdminJobCardsTab = ({ m }: { m: AdminDashboardModel }) => {
   const { setActiveTab, jobCards, setSelectedJobCard, handleUpdateJobCardStatus } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#ff5500]" />
-            <h3 className="text-xl font-bold text-white">Workshop Job Cards & Work Orders</h3>
-          </div>
-          <p className="text-xs text-neutral-400 mt-0.5">
-            Manage live technician execution, parts requisition, and customer additional work approvals.
-          </p>
-        </div>
-        <span className="text-xs font-mono px-3 py-1 rounded bg-amber-400/10 text-amber-400 border border-amber-400/20 font-bold">
-          Total Active: {jobCards.filter((j) => j.jobStatus !== 'COMPLETED' && j.jobStatus !== 'CANCELLED').length} Cards
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Job cards</h2>
+        <span className="text-xs text-neutral-400 tabular-nums">
+          {jobCards.filter((j) => j.jobStatus !== 'COMPLETED' && j.jobStatus !== 'CANCELLED').length} open of {jobCards.length}
         </span>
       </div>
 
       {jobCards.length === 0 ? (
         <div className="py-16 text-center space-y-3">
           <FileText className="w-12 h-12 text-neutral-500 mx-auto" />
-          <h4 className="text-lg font-bold text-white">No Job Cards Generated Yet</h4>
+          <h3 className="text-base font-semibold text-white">No job cards yet</h3>
           <p className="text-xs text-neutral-400 max-w-md mx-auto">
             Go to the "Bookings" tab and click "+ Job Card" on any booking to generate a full workshop work order.
           </p>
@@ -38,15 +30,15 @@ export const AdminJobCardsTab = ({ m }: { m: AdminDashboardModel }) => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-neutral-400 font-tech">
-                <th className="py-3 px-3">Job Card #</th>
-                <th className="py-3 px-3">Customer & Contact</th>
-                <th className="py-3 px-3">Vehicle</th>
-                <th className="py-3 px-3">Assigned Tech</th>
-                <th className="py-3 px-3">Bay</th>
-                <th className="py-3 px-3">Status Pipeline</th>
-                <th className="py-3 px-3 text-right">Parts + Labour</th>
-                <th className="py-3 px-3 text-center">Action</th>
+              <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+                <th scope="col" className="py-2.5 px-3 font-medium">Job Card #</th>
+                <th scope="col" className="py-2.5 px-3 font-medium">Customer & Contact</th>
+                <th scope="col" className="py-2.5 px-3 font-medium">Vehicle</th>
+                <th scope="col" className="py-2.5 px-3 font-medium">Assigned Tech</th>
+                <th scope="col" className="py-2.5 px-3 font-medium">Bay</th>
+                <th scope="col" className="py-2.5 px-3 font-medium">Status Pipeline</th>
+                <th scope="col" className="py-2.5 px-3 font-medium text-right">Parts + Labour</th>
+                <th scope="col" className="py-2.5 px-3 font-medium text-center">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">

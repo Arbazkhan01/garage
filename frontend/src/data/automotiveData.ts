@@ -41,7 +41,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '4 - 8 Hours',
     priceEstimate: 'From ₹4,499',
     iconName: 'Wrench',
-    image: 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-engine-transmission.webp',
     features: [
       'Digital bore-scope valve inspection',
       'ECU timing & fuel rail calibration',
@@ -58,7 +58,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '2 - 3 Hours',
     priceEstimate: 'From ₹3,199',
     iconName: 'CalendarCheck',
-    image: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-periodic-service.webp',
     features: [
       'Full synthetic OEM-spec oil replacement',
       'Filter renewal (Air, Oil, AC pollen)',
@@ -75,7 +75,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '1.5 - 3 Hours',
     priceEstimate: 'From ₹2,499',
     iconName: 'Disc',
-    image: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-brake-service.webp',
     features: [
       'Ceramic and semi-metallic pad options',
       'Rotor runout & disc thickness micrometer test',
@@ -92,7 +92,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '2 - 4 Hours',
     priceEstimate: 'From ₹2,199',
     iconName: 'Wind',
-    image: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-ac-climate.webp',
     features: [
       'Precision vacuum leak detection',
       'Refrigerant & PAG compressor oil recharge',
@@ -109,7 +109,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '45 - 60 Mins',
     priceEstimate: 'From ₹999',
     iconName: 'Gauge',
-    image: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-wheel-alignment.webp',
     features: [
       'Computerized 3D camera sensor alignment',
       'Camber, caster & toe angle zero-tolerance adjustment',
@@ -126,7 +126,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '1 - 2 Hours',
     priceEstimate: 'From ₹1,499',
     iconName: 'Cpu',
-    image: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-computer-diagnostics.webp',
     features: [
       'Full ECU system scan (Engine, TCM, BCM, SRS)',
       'Live graphing of sensor signals & fuel trims',
@@ -143,7 +143,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '45 - 90 Mins',
     priceEstimate: 'From ₹1,299',
     iconName: 'Zap',
-    image: 'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-battery-electrical.webp',
     features: [
       'Digital CCA (Cold Cranking Amps) health audit',
       'Alternator ripple & diode rectifier check',
@@ -160,7 +160,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     duration: '1 - 2 Days',
     priceEstimate: 'From ₹4,999',
     iconName: 'Sparkles',
-    image: 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=800&q=80',
+    image: '/images/service-detailing.webp',
     features: [
       'Multi-stage rotary compound swirl removal',
       '9H Graphene/Ceramic protective paint shield',
@@ -266,7 +266,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     title: 'Porsche 911 Carrera S — Flat-6 Engine Overhaul & Calibration',
     carModel: 'Porsche 911 (992) Carrera S',
     category: 'Engine Work',
-    image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/gallery-1.webp',
     aspect: 'wide',
     description: 'Complete powertrain de-carbonization, twin-turbo oil feed pipe replacements, and dyno-matched throttle synchronization.',
     workDone: ['Carbon cleaning on intake valves', 'Motul 300V Motorsport Synthetic oil service', 'Bosch direct fuel injector testing', 'Transmission dual-clutch fluid renewal']
@@ -276,7 +276,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     title: 'BMW M4 Competition — Carbon Ceramic Brake Upgrade',
     carModel: 'BMW M4 Competition (G82)',
     category: 'Brake Service',
-    image: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/service-wheel-alignment.webp',
     aspect: 'tall',
     description: 'Track-ready carbon-ceramic rotor installation, Endless high-temp pads, and stainless braided brake lines with race fluid flush.',
     workDone: ['Rotor runout tolerance dial calibration', 'Brembo 6-piston caliper rebuilding', 'Motul RBF 660 brake fluid flush', 'Bed-in heat cycle test drive']
@@ -286,7 +286,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     title: 'Mercedes-AMG E63s — Advanced ECU Diagnostics & Fault Isolation',
     carModel: 'Mercedes-AMG E63s 4MATIC+',
     category: 'Diagnostics',
-    image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/gallery-3.webp',
     aspect: 'square',
     description: 'Intermittent boost pressure drop diagnosis using high-speed telemetry logger. Repaired wastegate actuator wiring harness.',
     workDone: ['CAN-bus optical signal verification', 'Turbine actuator PWM calibration', 'Wastegate solenoid replacement', 'Adaptive fuel trim reset']
@@ -296,7 +296,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     title: 'Audi RS5 Sportback — 9H Ceramic Coating & Paint Correction',
     carModel: 'Audi RS5 Sportback',
     category: 'Detailing',
-    image: 'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/gallery-4.webp',
     aspect: 'tall',
     description: '3-stage rotary paint restoration removing micro-scratches followed by dual-layer ceramic shield and hydrophobic glass protection.',
     workDone: ['Clay bar decontamination', 'Rupes Bigfoot 3-stage polishing', 'Gtechniq Crystal Serum Ultra 9H coat', 'Alloy wheel rim face ceramic heat seal']
@@ -306,7 +306,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     title: 'Precision Climate Control Servicing on Range Rover Velar',
     carModel: 'Range Rover Velar D300',
     category: 'AC & Climate',
-    image: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/gallery-5.webp',
     aspect: 'square',
     description: 'Dual evaporator vacuum leak repair, compressor clutch replacement, and medical-grade ultrasonic cabin deodorization.',
     workDone: ['Digital helium leak detection', 'HVAC expansion valve renewal', 'OEM cabin particulate HEPA filters', 'Ozone HVAC sterilization']
@@ -316,7 +316,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
     title: `Clean Room Workshop Bays — ${BRAND.shortName} ${BRAND.city} Facility`,
     carModel: 'Workshop Interior & Lift Bays',
     category: 'Workshop Facility',
-    image: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/gallery-6.webp',
     aspect: 'wide',
     description: 'Our state-of-the-art facility featuring Italian hydraulic lifts, dust-free pneumatic air systems, and dedicated diagnostic stations.',
     workDone: ['Dual post electro-hydraulic hoists', 'Snap-on wireless diagnostic towers', 'Epoxy non-slip clean-room flooring', 'Eco-friendly closed oil collection']
@@ -329,8 +329,8 @@ export const BEFORE_AFTER_ITEMS: BeforeAfterItem[] = [
     title: 'Interior Ceramic Rejuvenation',
     carModel: 'Mercedes-Benz S-Class',
     description: 'From stained Nappa leather & neglected carpets to showroom-grade matte leather conditioning and sanitized fabrics.',
-    beforeImg: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80',
-    afterImg: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80',
+    beforeImg: '/images/service-ac-climate.webp',
+    afterImg: '/images/interior-after.webp',
     beforeLabel: 'Before: Stained & Oxidized',
     afterLabel: `After: ${BRAND.shortName} Precision Detailed`
   },
@@ -339,8 +339,8 @@ export const BEFORE_AFTER_ITEMS: BeforeAfterItem[] = [
     title: 'Optical Polycarbonate Headlight Restoration',
     carModel: 'BMW 5 Series (F10)',
     description: 'Oxidized yellowed UV haze completely wet-sanded and treated with 2K UV-cured optical lacquer for 100% light output.',
-    beforeImg: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=1200&q=80',
-    afterImg: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80',
+    beforeImg: '/images/service-computer-diagnostics.webp',
+    afterImg: '/images/hero.webp',
     beforeLabel: 'Before: Cloudy & Dim',
     afterLabel: 'After: Crystal Clear 2K Restored'
   },
@@ -349,8 +349,8 @@ export const BEFORE_AFTER_ITEMS: BeforeAfterItem[] = [
     title: 'Brembo Caliper & Rotor Restoration',
     carModel: 'Audi S4 Quattro',
     description: 'Corroded rotors and brake dust baked into calipers restored with zinc-coated slotted rotors and heat-cured finish.',
-    beforeImg: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&w=1200&q=80',
-    afterImg: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
+    beforeImg: '/images/service-brake-service.webp',
+    afterImg: '/images/service-wheel-alignment.webp',
     beforeLabel: 'Before: Corroded & Worn',
     afterLabel: 'After: Track-Spec Overhauled'
   }
@@ -365,7 +365,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     rating: 5,
     quote: 'Excellent service and completely transparent pricing. They diagnosed the gearbox shudder issue quickly and explained everything before starting the repair. The car now drives like it just left the showroom!',
     serviceType: 'Transmission & Periodic Service',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80'
+    avatar: '/images/avatar-1.webp'
   },
   {
     id: 't-2',
@@ -375,7 +375,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     rating: 5,
     quote: 'Finding trusted technicians in Pune who understand AMG dynamics is tough. ' + BRAND.shortName + ' provided video updates of the brake caliper overhaul and rotor micrometer measurements. Unmatched professionalism and genuine parts.',
     serviceType: 'Brake Overhaul & Fluid Flush',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80'
+    avatar: '/images/avatar-2.webp'
   },
   {
     id: 't-3',
@@ -385,7 +385,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     rating: 5,
     quote: 'Authorized dealerships gave an estimate that was exorbitant with a 3-week waiting time. ' + BRAND.shortName + ' pinpointed the AC compressor solenoid issue via OBD diagnostics in 30 minutes, fixed it on the same day for half the cost.',
     serviceType: 'AC Diagnostics & Compressor',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80'
+    avatar: '/images/avatar-3.webp'
   },
   {
     id: 't-4',
@@ -395,7 +395,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     rating: 5,
     quote: 'The 9H ceramic coating and interior leather care exceeded my expectations. The optical clarity of the paint under sun inspection is flawless. Their pickup and drop service was prompt and courteous.',
     serviceType: 'Ceramic Coating & Detailing',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80'
+    avatar: '/images/avatar-4.webp'
   },
   {
     id: 't-5',
@@ -405,7 +405,7 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
     rating: 5,
     quote: 'Finally a garage with genuine enthusiasm for performance cars! Clean workshop, calibrated tools, and zero nonsense upselling. Will definitely recommend them to every auto enthusiast in Pune.',
     serviceType: 'Stage 1 Inspection & Diagnostics',
-    avatar: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=160&q=80'
+    avatar: '/images/avatar-5.webp'
   }
 ];
 

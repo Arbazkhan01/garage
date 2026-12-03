@@ -13,7 +13,8 @@ import {
   ServiceBay,
   ServiceHistoryRecord,
   Technician,
-  UserRole
+  UserRole,
+  ContactMessage
 } from '../types';
 import { Api } from './apiClient';
 
@@ -38,6 +39,7 @@ class Store {
   vehicles: CustomerVehicle[] = [];
   coupons: Coupon[] = [];
   reviews: ReviewItem[] = [];
+  contactMessages: ContactMessage[] = [];
 
   private role: UserRole | null = null;
   private listeners = new Set<() => void>();
@@ -72,6 +74,7 @@ class Store {
     this.vehicles = [];
     this.coupons = [];
     this.reviews = [];
+    this.contactMessages = [];
     this.emit();
   }
 
@@ -116,6 +119,7 @@ class Store {
       jobs.bays = Api.get('/api/bays');
       jobs.auditLogs = Api.get('/api/audit-logs', { limit: 200 });
       jobs.reviews = Api.get('/api/reviews', { include_pending: true });
+      jobs.contactMessages = Api.get('/api/contact');
     }
 
     const keys = Object.keys(jobs);

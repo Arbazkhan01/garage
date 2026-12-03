@@ -126,6 +126,16 @@ def create_from_job_card(db: Session, jc: JobCard) -> Invoice:
 def pay_invoice(
     db: Session, invoice: Invoice, method: str, amount: int | None, transaction_id: str | None, payer_name: str
 ) -> Invoice:
+    # Lock the invoice row and re-read it: two simultaneous "Pay" requests (double click, retry)
+    # are handled one after the other, so the second sees the first payment and can't charge twice.
+    db.refresh(invoice, with_for_update=True)
+
+    # Same transaction id sent again (client retry) -> already recorded, don't charge again.
+    if transaction_id and db.scalar(
+        select(Payment.id).where(Payment.invoice_id == invoice.id, Payment.transaction_id == transaction_id)
+    ):
+        return invoice
+
     remaining = invoice.remaining_amount if invoice.remaining_amount is not None else invoice.total - (invoice.paid_amount or 0)
     if remaining <= 0 or invoice.payment_status.lower() == "paid":
         raise ServiceError("Invoice is already fully paid", 409)

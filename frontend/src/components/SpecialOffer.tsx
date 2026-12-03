@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ShieldCheck, Phone, ArrowRight, Sparkles, Clock } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage } from '../config/images';
 
 interface SpecialOfferProps {
   onBookClick: () => void;
@@ -17,7 +18,8 @@ export const SpecialOffer: React.FC<SpecialOfferProps> = ({ onBookClick }) => {
           {/* Background automotive visual with dark gradient */}
           <div className="absolute inset-0 z-0">
             <img
-              src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=80"
+              {...responsiveImage('/images/gallery-1.webp', '100vw')}
+              loading="lazy"
               alt="Porsche Performance Car in Garage"
               className="w-full h-full object-cover object-right filter brightness-[0.35] contrast-[1.2]"
             />

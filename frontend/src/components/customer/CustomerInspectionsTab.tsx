@@ -4,17 +4,9 @@ import { type CustomerDashboardModel } from './useCustomerDashboard';
 export const CustomerInspectionsTab = ({ m }: { m: CustomerDashboardModel }) => {
   return (
     <div className="space-y-6">
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div>
-            <span className="text-xs font-tech font-bold text-[#ff5500]">
-              Digital Vehicle Inspection (DVI)
-            </span>
-            <h3 className="text-xl font-bold text-white mt-1">Multi-Point Diagnostic Health Report</h3>
-            <p className="text-xs text-neutral-400">
-              Certified garage inspection by {BRAND_INFO.shortName} Master Technicians using OEM OBD-II diagnostic tools.
-            </p>
-          </div>
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="sr-only">Inspection reports</h2>
           <div className="flex items-center gap-3">
             <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-tech font-bold text-xs">
               Overall Health: 92% (Pass)
@@ -23,7 +15,7 @@ export const CustomerInspectionsTab = ({ m }: { m: CustomerDashboardModel }) => 
         </div>
 
         {/* DVI 13-Point Matrix */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
           {[
             { title: 'Engine Oil & Viscosity', status: 'pass', desc: '0W-40 Motul 300V fresh level optimal', color: 'emerald' },
             { title: 'Front Brake Pads (Brembo)', status: 'warning', desc: '4.2mm remaining (Recommend replacement at 3mm)', color: 'amber' },

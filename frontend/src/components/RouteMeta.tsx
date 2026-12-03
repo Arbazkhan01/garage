@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { BRAND_INFO } from '../data/automotiveData';
+import { findArea, findService } from '../config/seoRoutes';
 
 // Everything below is built from site.config.ts (name, area, city, hours, website URL).
 const N = BRAND_INFO.name;
@@ -12,7 +13,7 @@ const HOURS_TEXT = BRAND_INFO.hours.map((h) => `${h.label} ${h.time}`).join(', '
 
 export const SITE_URL = BRAND_INFO.siteUrl;
 
-interface PageMeta {
+export interface PageMeta {
   title: string;
   description: string;
   noindex?: boolean;
@@ -58,12 +59,57 @@ const PRIVATE_PREFIXES: [string, string][] = [
   ['/service/', 'Service Status'],
 ];
 
-function resolveMeta(pathname: string): PageMeta {
+/** Title/description/noindex for a path. Also used by the build-time prerender (scripts/prerender.mjs). */
+export function resolveMeta(pathname: string): PageMeta {
   const exact = PAGE_META[pathname.replace(/\/$/, '') || '/'];
   if (exact) return exact;
+  const service = pathname.startsWith('/services/') ? findService(pathname.split('/')[2]) : undefined;
+  if (service) {
+    return {
+      title: `${service.title} in ${CITY} | ${service.priceEstimate} | ${N}`,
+      description: `${service.shortDesc} ${service.priceEstimate}, typically ${service.duration}. Itemised quote before work starts at ${N}, ${LOCALITY}.`,
+    };
+  }
+  const area = pathname.startsWith('/car-service/') ? findArea(pathname.split('/')[2]) : undefined;
+  if (area) {
+    const place = area.name === CITY ? CITY : `${area.name}, ${CITY}`;
+    return {
+      title: `Car Service & Repair in ${place} | ${N}`,
+      description: `Car servicing, diagnostics, AC, brakes and detailing for ${area.name} car owners at ${N}, ${LOCALITY}. Book online, pickup & drop available.`,
+    };
+  }
   const priv = PRIVATE_PREFIXES.find(([prefix]) => pathname.startsWith(prefix));
   if (priv) return { title: `${priv[1]} | ${N}`, description: DEFAULT_META.description, noindex: true };
   return DEFAULT_META;
+}
+
+/** Extra structured data for a page (service and breadcrumb schema), or null. Used by the prerender. */
+export function pageJsonLd(pathname: string): object | null {
+  const service = pathname.startsWith('/services/') ? findService(pathname.split('/')[2]) : undefined;
+  if (!service) return null;
+  const url = `${SITE_URL}${pathname}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: service.title,
+        description: service.detailedDesc,
+        url,
+        serviceType: service.title,
+        provider: { '@id': `${SITE_URL}/#business` },
+        areaServed: BRAND_INFO.serviceAreas,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services` },
+          { '@type': 'ListItem', position: 3, name: service.title, item: url },
+        ],
+      },
+    ],
+  };
 }
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {

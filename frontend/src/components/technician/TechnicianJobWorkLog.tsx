@@ -7,7 +7,7 @@ export const TechnicianJobWorkLog = ({ m, job: selectedJob }: { m: TechnicianDas
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Left: Diagnosis & Notes */}
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-white text-base">Technician Diagnostics & Fault Log</h3>
           <span className="text-[11px] font-tech text-[#ff5500]">OBD-II live linked</span>
@@ -54,7 +54,7 @@ export const TechnicianJobWorkLog = ({ m, job: selectedJob }: { m: TechnicianDas
       </div>
 
       {/* Right: Labour Hours Tracker */}
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 space-y-4">
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-white text-base">Labour & Workshop Operations</h3>
           <span className="text-[11px] font-tech text-emerald-400">BILLABLE LABOUR</span>

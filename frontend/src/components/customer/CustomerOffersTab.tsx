@@ -4,18 +4,10 @@ export const CustomerOffersTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { couponCopied, setCouponCopied } = m;
   return (
     <div className="space-y-6">
-      <div className="bg-[#141416] border border-white/10 rounded-2xl p-6">
-        <div className="border-b border-white/10 pb-5">
-          <span className="text-xs font-tech font-bold text-[#ff5500]">
-            Exclusive Member Benefits
-          </span>
-          <h3 className="text-xl font-bold text-white mt-1">Owner Privileges & Workshop Vouchers</h3>
-          <p className="text-xs text-neutral-400">
-            Apply these codes during booking or show them at reception to redeem discounts.
-          </p>
-        </div>
+      <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6">
+        <h2 className="sr-only">Offers</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
               code: 'TORQX10',
@@ -39,7 +31,7 @@ export const CustomerOffersTab = ({ m }: { m: CustomerDashboardModel }) => {
               desc: 'Government registered emissions test and certificate included with periodic maintenance.'
             }
           ].map((offer, idx) => (
-            <div key={idx} className="bg-[#141416] border border-white/[0.06] rounded-2xl p-6 flex flex-col justify-between">
+            <div key={idx} className="bg-[#141416] border border-white/[0.06] rounded-xl p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-tech text-neutral-400">{offer.valid}</span>
@@ -50,7 +42,7 @@ export const CustomerOffersTab = ({ m }: { m: CustomerDashboardModel }) => {
                 <div className="p-2.5 rounded-lg bg-black/60 border border-dashed border-white/20 font-mono font-bold text-base text-center text-amber-400 mb-3">
                   {offer.code}
                 </div>
-                <h4 className="font-bold text-white text-sm mb-1">{offer.title}</h4>
+                <h3 className="font-semibold text-white text-sm mb-1">{offer.title}</h3>
                 <p className="text-xs text-neutral-400 mb-2">{offer.desc}</p>
                 <span className="text-[11px] text-neutral-500 font-mono block mb-4">{offer.min}</span>
               </div>

@@ -29,8 +29,9 @@ Frontend (run inside `frontend/`):
 ```bash
 npm install          # install deps
 npm run dev          # dev server on http://localhost:3000
-npm run build        # production build → dist/
-npm run preview      # preview the build
+npm run build        # production build + prerender of public pages → dist/
+npm run preview      # serve the build with production-style routing
+npm run images       # images-src/ → responsive WebP in public/images/ (needs Pillow)
 npm run lint         # tsc --noEmit (type check only, no ESLint)
 ```
 
@@ -64,6 +65,9 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | SEO: default meta, LocalBusiness JSON-LD, robots.txt, sitemap.xml | Generated from `site.config.ts` by `frontend/vite.site-config-plugin.ts` (`%SITE_*%` placeholders in `index.html`) |
 | Favicon, app icon, social share image | `frontend/public/`; regenerate with `python scripts/make_brand_images.py` (in `frontend/`) after changing the name |
 | Per-page title/description/noindex | `PAGE_META` in `frontend/src/components/RouteMeta.tsx` |
+| Public/prerendered pages, service & area landing pages, sitemap list | `frontend/src/config/seoRoutes.ts` (pages in `frontend/src/components/seo/`) |
+| Marketing photos | Originals in `frontend/images-src/`, run `npm run images`; use `responsiveImage()` from `frontend/src/config/images.ts` in `<img>` |
+| API rate limits | `backend/app/ratelimit.py` + `dependencies=[Depends(rate_limit(...))]` on routes |
 
 ## Conventions
 
@@ -81,6 +85,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 
 - **Auth**: real JWT login against the backend. Demo accounts (password `password123`) come from `python -m scripts.seed`; logged-out visitors are guests (no default user).
 - **Status strings are messy**: `ServiceStatus` accepts both `UPPER_CASE` and `lower_case` variants. Use `ServiceStateMachine.normalizeStatus()` before comparing.
+- **Prerendering**: `npm run build` renders the pages in `PRERENDER_PATHS` to static HTML (`scripts/prerender.mjs` via `src/entry-server.tsx`) and the browser hydrates them. Components on those pages must render the same on server and client: no `window`/`localStorage`/`Date.now()` during render (use `useEffect`). Those pages render without waiting for `AuthService.initialize()`. `App` has no router of its own (`main.tsx` adds `BrowserRouter`).
 - `DevelopmentRoleSwitcher` renders only in dev (`import.meta.env.DEV`), so it doesn't appear in production builds.
 - After changing `site.config.ts`, re-run the seed export (it stores `brand_info` in the backend `settings` table, used for customer notifications).
 - Internal identifiers still use the old TORQX prefix on purpose: booking/job-card IDs (`TORQX-2026-...`), coupon `TORQX10`, demo logins `*@torqx.com`, storage keys `torqx_*`. Changing them needs backend + seed changes.

@@ -8,7 +8,7 @@ from sqlalchemy import text
 from . import models  # noqa: F401  (register tables on Base.metadata)
 from .config import get_settings
 from .database import Base, SessionLocal, engine
-from .routers import auth, bookings, catalog, inventory, invoices, job_cards, notifications, vehicles, workshop
+from .routers import auth, bookings, catalog, contact, inventory, invoices, job_cards, notifications, vehicles, workshop
 from .services.common import ServiceError
 
 settings = get_settings()
@@ -51,5 +51,5 @@ def health():
     return {"status": "ok"}
 
 
-for module in (auth, catalog, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications):
+for module in (auth, catalog, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications):
     app.include_router(module.router)

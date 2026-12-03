@@ -6,19 +6,14 @@ export const CustomerBookingsTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, bookings } = m;
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="text-xl font-bold text-white">All Service Bookings</h3>
-          <p className="text-xs text-neutral-400">
-            Track status in real-time, view invoices, and inspect technician notes.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">Bookings</h2>
         <button
           onClick={() => navigate('/book-service')}
-          className="px-4 py-2 rounded-xl bg-[#ff5500] text-white font-tech font-bold text-xs flex items-center gap-1.5"
+          className="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>New Booking</span>
+          <span>New booking</span>
         </button>
       </div>
 
@@ -26,7 +21,7 @@ export const CustomerBookingsTab = ({ m }: { m: CustomerDashboardModel }) => {
         {bookings.map((b) => (
           <div
             key={b.id}
-            className="bg-[#141416] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+            className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
           >
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -45,9 +40,9 @@ export const CustomerBookingsTab = ({ m }: { m: CustomerDashboardModel }) => {
                 </span>
               </div>
 
-              <h4 className="text-base font-bold text-white">
+              <h3 className="text-base font-semibold text-white">
                 {b.serviceName} - {b.vehicleBrand} {b.vehicleModel}
-              </h4>
+              </h3>
               <p className="text-xs text-neutral-400">
                 Reg: {b.vehicleRegNumber} • Valet: {b.pickupDrop === 'garage_drop' ? 'Self Drop' : 'Doorstep Pickup'} • Total: <strong className="text-white font-mono">₹{b.priceBreakdown.grandTotal.toLocaleString('en-IN')}</strong>
               </p>

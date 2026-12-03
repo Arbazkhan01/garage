@@ -6,7 +6,7 @@ export const AdminAssignDriverModal = ({ m }: { m: AdminDashboardModel }) => {
   if (!driverModalRequest) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={driverDialogRef} role="dialog" aria-modal="true" aria-labelledby="driver-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div ref={driverDialogRef} role="dialog" aria-modal="true" aria-labelledby="driver-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
         <div className="flex justify-between items-center border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Truck className="w-5 h-5 text-[#ff5500]" />
@@ -35,7 +35,7 @@ export const AdminAssignDriverModal = ({ m }: { m: AdminDashboardModel }) => {
               value={driverName}
               onChange={(e) => setDriverName(e.target.value)}
               placeholder="e.g. Sanjay Patil"
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 
@@ -47,7 +47,7 @@ export const AdminAssignDriverModal = ({ m }: { m: AdminDashboardModel }) => {
               value={driverPhone}
               onChange={(e) => setDriverPhone(e.target.value)}
               placeholder="+91 98XXX XXXXX"
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 

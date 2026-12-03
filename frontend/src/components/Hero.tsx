@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Shield, Wrench, Cpu, CheckCircle2, Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage, HERO_IMAGE, HERO_SIZES } from '../config/images';
 
 interface HeroProps {
   onBookClick: () => void;
@@ -23,7 +24,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
           className="w-full h-full"
         >
           <img
-            src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=2000&q=85"
+            {...responsiveImage(HERO_IMAGE, HERO_SIZES)}
             alt={`${BRAND_INFO.name} workshop`}
             fetchPriority="high"
             decoding="async"

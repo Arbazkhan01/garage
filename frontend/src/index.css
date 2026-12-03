@@ -10,6 +10,18 @@
     --color-surface-elevated: #1e1e1e;
     --color-border-subtle: rgba(255, 255, 255, 0.08);
     --color-border-highlight: rgba(255, 85, 0, 0.4);
+    /* dark site: native controls (select pop-up lists, date pickers, scrollbars) render dark too */
+    color-scheme: dark;
+  }
+
+  /* open <select> lists: match the dark cards instead of the OS default grey */
+  option,
+  optgroup {
+    background-color: #141416;
+    color: #f1f3f7;
+  }
+  option:disabled {
+    color: #6b7280;
   }
 
   body {
@@ -100,7 +112,11 @@
     font-size: 11px;
   }
 
-  /* wide data tables scroll sideways: tell the user and keep the hint pinned in view */
+  /* wide data tables scroll sideways: tell the user and keep the hint pinned in view.
+     contain: paint stops the sticky hint from leaking the table width to the page scroll. */
+  .overflow-x-auto:has(> table) {
+    contain: paint;
+  }
   .overflow-x-auto:has(> table)::before {
     content: '\2190  swipe sideways to see all columns  \2192';
     display: block;

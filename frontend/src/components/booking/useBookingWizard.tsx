@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { VehicleBrand, FuelType } from '../../types';
 import { VEHICLE_DATABASE } from '../../data/vehicleData';
@@ -206,8 +206,14 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
     }
   };
 
-  // Submit Booking
+  // Submit Booking. The ref blocks a second click in the same tick (before React re-renders the
+  // disabled button); without it a double-click or impatient re-click created duplicate bookings.
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const handleConfirmBooking = async () => {
+    if (submittingRef.current || createdBookingId) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
     try {
       setBookingError(null);
       const booking = await BookingService.createBooking({
@@ -234,6 +240,9 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
       setStep(7); // Success screen
     } catch (err: any) {
       setBookingError(err?.message || 'Failed to confirm booking due to workshop capacity.');
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -328,6 +337,7 @@ END:VCALENDAR`;
     priceBreakdown,
     handleApplyCoupon,
     handleConfirmBooking,
+    isSubmitting,
     handleDownloadICS,
     filteredServices,
   };

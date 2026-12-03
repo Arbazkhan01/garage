@@ -4,15 +4,14 @@ import { type ServiceTrackerModel } from './useServiceTracker';
 export const TrackerQuotationTab = ({ m }: { m: ServiceTrackerModel }) => {
   const { quotation, setActiveTab, quoteSuccessMsg, setShowChangeModal, handleApproveQuotation } = m;
   return (
-    <div className="bg-[#141416] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+    <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
-          <span className="text-xs font-tech text-[#ff5500]">
-            Digital Quotation {quotation?.quotationNumber ?? ''}
-          </span>
-          <h3 className="text-xl font-bold text-white mt-1">Itemized Parts & Labour Scope</h3>
-          <p className="text-xs text-neutral-400">
-            Created following technician inspection. Parts are authentic OEM with warranty certification.
+          <h2 className="font-tech text-base font-semibold text-white">
+            Quote {quotation?.quotationNumber && <span className="font-mono text-sm text-neutral-400">{quotation.quotationNumber}</span>}
+          </h2>
+          <p className="text-sm text-neutral-400">
+            Parts and labour the workshop recommends after the inspection. Work starts once you approve.
           </p>
         </div>
 
@@ -28,7 +27,10 @@ export const TrackerQuotationTab = ({ m }: { m: ServiceTrackerModel }) => {
                 : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
             }`}
           >
-            Status: {(quotation?.status || 'PENDING').replace(/_/g, ' ').toUpperCase()}
+            {(() => {
+              const s = (quotation?.status || 'pending').replace(/_/g, ' ');
+              return s.charAt(0).toUpperCase() + s.slice(1);
+            })()}
           </span>
         </div>
       </div>
@@ -44,11 +46,11 @@ export const TrackerQuotationTab = ({ m }: { m: ServiceTrackerModel }) => {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 text-neutral-400 font-tech">
-              <th className="py-3 px-2">Scope Item / Component</th>
-              <th className="py-3 px-2">Classification</th>
-              <th className="py-3 px-2">Warranty</th>
-              <th className="py-3 px-2 text-right">Cost (INR)</th>
+            <tr className="border-b border-white/10 text-neutral-500 whitespace-nowrap">
+              <th scope="col" className="py-2.5 px-2 font-medium">Scope Item / Component</th>
+              <th scope="col" className="py-2.5 px-2 font-medium">Classification</th>
+              <th scope="col" className="py-2.5 px-2 font-medium">Warranty</th>
+              <th scope="col" className="py-2.5 px-2 font-medium text-right">Cost (INR)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -90,26 +92,26 @@ export const TrackerQuotationTab = ({ m }: { m: ServiceTrackerModel }) => {
 
       {/* Action Approval Bar */}
       {quotation?.status === 'pending' && (
-        <div className="p-5 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-5 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h4 className="text-white font-bold text-sm">Authorize Workshop Execution</h4>
+            <h3 className="text-white font-semibold text-sm">Happy with this quote?</h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Authorizing immediately requisitions OEM parts from central stock and assigns bay technicians.
+              Approving lets the workshop order the parts and start work right away.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={handleApproveQuotation}
-              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
-              <span>Approve Scope</span>
+              <span>Approve quote</span>
             </button>
             <button
               onClick={() => setShowChangeModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
+              className="px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
             >
-              Request Revision
+              Ask for changes
             </button>
           </div>
         </div>

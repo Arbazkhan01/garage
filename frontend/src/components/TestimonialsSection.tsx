@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Star, ChevronLeft, ChevronRight, Quote, ShieldCheck } from 'lucide-react';
 import { TESTIMONIALS_DATA, BRAND_INFO } from '../data/automotiveData';
+import { responsiveImage } from '../config/images';
 
 export const TestimonialsSection: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -114,7 +115,8 @@ export const TestimonialsSection: React.FC = () => {
               <div className="flex items-center justify-between flex-wrap gap-4 pt-6 border-t border-white/8">
                 <div className="flex items-center gap-4">
                   <img
-                    src={current.avatar}
+                    {...responsiveImage(current.avatar, '48px')}
+                    loading="lazy"
                     alt={current.name}
                     className="w-12 h-12 rounded-full object-cover border border-[#ff5500]/40"
                   />

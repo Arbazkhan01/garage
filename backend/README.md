@@ -80,13 +80,19 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 | Coupons / reviews / settings admin | `POST/PUT/DELETE /api/coupons`, `PATCH/DELETE /api/reviews/{id}`, `PUT /api/settings` | admin |
 | Vehicles & history | `/api/vehicles` CRUD, `GET /api/service-history` | customer (own) / admin |
 | Bookings | `GET /api/bookings/availability`, `POST /api/bookings` (guests allowed), `GET /api/bookings`, `GET /api/bookings/{id}` | role-scoped |
-| Public tracker | `GET /api/bookings/{id}/tracking` (no contact details) | public |
+| Public tracker | `GET /api/bookings/{id}/tracking`: owner/admin/assigned technician get full details; anyone else gets progress only (masked reg, no name/prices/inspection/quote, `restricted: true`) | public |
 | Workflow | `POST /api/bookings/{id}/check-in, assign, cancel` · `PATCH .../status` · `PUT/GET .../inspection` · `PUT/GET .../quotation` · `POST .../quotation/respond` | admin / technician / owner |
 | Job cards | `GET /api/job-cards` · `POST /api/job-cards/{id}/status, complete, parts, labour, additional-work, diagnosis, photos, quality-check, deliver, cancel` | technician (assigned) / admin |
 | Invoices | `GET /api/invoices`, `GET /api/invoices/{id}`, `POST /api/invoices/{id}/pay` | owner / admin |
 | Inventory | `/api/inventory/parts`, `/api/inventory/part-requests` (+ `approve`, `reject`) | staff / admin |
 | Workshop | `/api/technicians`, `/api/bays`, `/api/pickup-drop` | staff / admin |
 | Notifications & audit | `/api/notifications`, `GET /api/audit-logs`, `GET /api/admin/users` | user / admin |
+
+
+**Contact form**: `POST /api/contact` (public; `name`, `phone`, optional `email`, `message`) stores the message in
+`contact_messages` and notifies every admin. Admins list them with `GET /api/contact` and set `new`/`contacted`/`closed`
+with `PATCH /api/contact/{id}` (Admin panel → Enquiries). A hidden `website` field is a spam trap: if it is filled in the
+message is accepted but dropped.
 
 ## Behaviour worth knowing
 
@@ -115,6 +121,26 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 | Prices/totals sent from the browser | Computed server-side |
 | Default user when logged out | `401` |
 | Guest bookings assigned to `user-vikram` | Guest bookings have no owner |
+| Password guessing, spam sign-ups/bookings | Per-IP rate limits (below), `429` + `Retry-After` |
+
+### Rate limits
+
+`app/ratelimit.py`, applied per client IP on each route:
+
+| Route | Limit |
+|---|---|
+| `POST /api/auth/login` | 10 / minute and 50 / hour |
+| `POST /api/auth/register` | 5 / hour |
+| `POST /api/auth/forgot-password` | 5 / 15 min |
+| `POST /api/auth/reset-password`, `POST /api/auth/change-password` | 10 / 15 min |
+| `POST /api/bookings` (guest or customer booking) | 10 / hour |
+| `POST /api/contact` (website contact form) | 5 / hour |
+| `GET /api/bookings/{id}/tracking` | 60 / minute |
+| `GET /api/bookings/availability` | 120 / minute |
+
+Counters are kept in memory, which fits the single uvicorn process this project runs; with several workers each counts
+separately (use Redis then). Behind nginx or a load balancer set `TRUST_PROXY_HEADERS=true`, otherwise every visitor
+looks like the proxy's IP and shares one limit. `RATE_LIMIT_ENABLED=false` turns it off.
 
 ## How the frontend connects
 
@@ -126,7 +152,7 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 ## Known gaps
 
 - No migrations yet (`create_all` only). Add Alembic before changing the schema on a live database.
-- No rate limiting on login, no email/SMS/WhatsApp, no real payment gateway.
+- No email/SMS/WhatsApp, no real payment gateway. Rate limits are in-memory (per process).
 - Technician/admin accounts can only be created via seed or SQL; there is no admin "create staff user" endpoint yet.
 - Not yet run against a live MySQL server in this repo's setup: the schema compiles for MySQL and the suite passes on
   SQLite. Run `python -m scripts.seed` + `pytest` against your MySQL to confirm in your environment.

@@ -473,3 +473,19 @@ class ServiceHistory(Base):
     job_card_number: Mapped[str] = mapped_column(String(40), default="")
     invoice_number: Mapped[str] = mapped_column(String(64), default="")
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
+# ---------------------------------------------------------------- website enquiries
+class ContactMessage(Base):
+    """A message sent from the website's contact form."""
+
+    __tablename__ = "contact_messages"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(32))
+    email: Mapped[str] = mapped_column(String(190), default="")
+    message: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16), default="new", index=True)  # new | contacted | closed
+    user_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)  # set when a signed-in customer sends it
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)

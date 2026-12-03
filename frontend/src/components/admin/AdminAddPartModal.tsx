@@ -6,7 +6,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
   if (!showAddPartModal) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={addPartDialogRef} role="dialog" aria-modal="true" aria-labelledby="addPart-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div ref={addPartDialogRef} role="dialog" aria-modal="true" aria-labelledby="addPart-dialog-title" tabIndex={-1} className="bg-[#141416] border border-white/15 rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
         <div className="flex justify-between items-center border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Package className="w-5 h-5 text-[#ff5500]" />
@@ -27,7 +27,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 placeholder="e.g. BRK-PAD-004"
                 value={newPartSku}
                 onChange={(e) => setNewPartSku(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
             <div>
@@ -56,7 +56,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
               placeholder="e.g. Motul 8100 X-cess Gen2 5W-40 Fully Synthetic Engine Oil"
               value={newPartName}
               onChange={(e) => setNewPartName(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+              className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             />
           </div>
 
@@ -67,7 +67,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 type="text"
                 value={newPartBrand}
                 onChange={(e) => setNewPartBrand(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
             <div>
@@ -76,7 +76,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 type="text"
                 value={newPartLocation}
                 onChange={(e) => setNewPartLocation(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
           </div>
@@ -89,7 +89,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 min="1"
                 value={newPartStock}
                 onChange={(e) => setNewPartStock(Number(e.target.value))}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
             <div>
@@ -99,7 +99,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 min="1"
                 value={newPartMin}
                 onChange={(e) => setNewPartMin(Number(e.target.value))}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
             <div>
@@ -108,7 +108,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 type="number"
                 value={newPartCost}
                 onChange={(e) => setNewPartCost(Number(e.target.value))}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
             <div>
@@ -117,7 +117,7 @@ export const AdminAddPartModal = ({ m }: { m: AdminDashboardModel }) => {
                 type="number"
                 value={newPartPrice}
                 onChange={(e) => setNewPartPrice(Number(e.target.value))}
-                className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-white font-mono"
+                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
               />
             </div>
           </div>

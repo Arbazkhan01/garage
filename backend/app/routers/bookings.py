@@ -8,6 +8,7 @@ from ..access import can_view_booking, forbid, owns_booking, technician_for_user
 from ..config import GST_RATE
 from ..database import get_db
 from ..deps import get_current_user, get_optional_user, require_admin, require_staff
+from ..ratelimit import rate_limit
 from ..models import Booking, Inspection, Invoice, JobCard, Quotation, Technician, User
 from ..schemas import (
     AssignIn,
@@ -36,7 +37,7 @@ def _load(db: Session, user: User, booking_id: str) -> Booking:
 
 
 # ------------------------------------------------------------------ availability / create
-@router.get("/availability")
+@router.get("/availability", dependencies=[Depends(rate_limit("availability", 120, 60))])
 def slot_availability(date_: str = Query(alias="date", pattern=r"^\d{4}-\d{2}-\d{2}$"), slots: str = Query(description="Comma-separated time slots"), db: Session = Depends(get_db)):
     result = {}
     for slot in [s.strip() for s in slots.split(",") if s.strip()]:
@@ -45,7 +46,7 @@ def slot_availability(date_: str = Query(alias="date", pattern=r"^\d{4}-\d{2}-\d
     return result
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit("create-booking", 10, 3600))])
 def create_booking(body: BookingCreateIn, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
     """Guests may book (public booking form); a logged-in customer's booking is linked to their account."""
     if body.service_date < date.today().isoformat():
@@ -80,16 +81,31 @@ def get_booking(booking_id: str, user: User = Depends(get_current_user), db: Ses
     return data
 
 
-@router.get("/{booking_id}/tracking")
+# What anyone holding a booking id may see. Allow-list: new booking columns stay private by default.
+_PUBLIC_TRACKING_FIELDS = (
+    "id", "vehicleBrand", "vehicleModel", "vehicleVariant", "serviceName", "serviceDate", "serviceTime",
+    "status", "bayNumber", "deliveryTimestamp", "estimatedCompletion", "pickupDrop",
+)
+
+
+def _mask_reg(reg: str | None) -> str | None:
+    """'MH 12 AB 1234' -> '•••• 1234': enough for the owner to recognise, useless to anyone else."""
+    if not reg:
+        return None
+    tail = reg.replace(" ", "")[-4:]
+    return f"•••• {tail}"
+
+
+@router.get("/{booking_id}/tracking", dependencies=[Depends(rate_limit("tracking", 60, 60))])
 def public_tracking(booking_id: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
-    """Live tracker (anyone holding the booking id, like the frontend's /service/:id page).
-    Contact details are not included; the invoice is only returned to the booking's owner or staff."""
+    """Live tracker (the frontend's /service/:id page).
+
+    The owner, admins and the assigned technician get the full booking with inspection and quotation.
+    Anyone else holding the id (guests, other customers) gets only progress: no owner name, contact
+    details, prices, notes, inspection or quotation, and a masked reg number (`restricted: true`).
+    The invoice is only ever returned to the owner or an admin."""
     booking = booking_service.get_booking(db, booking_id)
-    data = serialize(booking)
-    for private in ("customerPhone", "customerEmail", "customerAddress", "userId", "pickupAddress"):
-        data.pop(private, None)
-    inspection = db.scalar(select(Inspection).where(Inspection.booking_id == booking.id))
-    quotation = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+    full = user is not None and can_view_booking(db, user, booking)
 
     technician = None
     if booking.technician_id:
@@ -97,8 +113,30 @@ def public_tracking(booking_id: str, user: User | None = Depends(get_optional_us
         if tech:
             technician = {k: v for k, v in serialize(tech).items() if k in ("id", "name", "role", "specialization", "rating", "avatar", "experienceYears")}
 
+    if not full:
+        everything = serialize(booking)
+        data = {k: everything[k] for k in _PUBLIC_TRACKING_FIELDS if k in everything}
+        masked = _mask_reg(booking.vehicle_reg_number)
+        if masked:
+            data["vehicleRegNumber"] = masked
+        return {
+            "booking": data,
+            "inspection": None,
+            "quotation": None,
+            "technician": technician,
+            "invoice": None,
+            "allowedTransitions": [],
+            "restricted": True,
+        }
+
+    data = serialize(booking)
+    for private in ("customerPhone", "customerEmail", "customerAddress", "userId", "pickupAddress"):
+        data.pop(private, None)
+    inspection = db.scalar(select(Inspection).where(Inspection.booking_id == booking.id))
+    quotation = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+
     invoice = None
-    if user and can_view_booking(db, user, booking) and user.role != "technician":
+    if user.role != "technician":
         inv = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id))
         invoice = serialize(inv) if inv else None
 
@@ -109,6 +147,7 @@ def public_tracking(booking_id: str, user: User | None = Depends(get_optional_us
         "technician": technician,
         "invoice": invoice,
         "allowedTransitions": allowed_transitions(booking.status),
+        "restricted": False,
     }
 
 

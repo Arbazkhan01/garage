@@ -59,6 +59,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookClick }) => {
           window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
         }
       }
+    } else if (pathOrHash === '/login' && !['/', '/login', '/register', '/forgot-password'].includes(location.pathname)) {
+      // Come back to this page (e.g. a service tracker link) after signing in.
+      navigate('/login', { state: { from: location } });
     } else {
       navigate(pathOrHash);
       window.scrollTo({ top: 0, behavior: 'smooth' });
