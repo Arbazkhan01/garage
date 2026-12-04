@@ -8,8 +8,9 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const when = (iso: string) => new Date(iso.endsWith('Z') ? iso : `${iso}Z`).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /**
- * UPI payments customers say they made. Staff check the bank statement for the UTR and amount,
- * then verify (the invoice is paid) or reject (the customer is told why).
+ * Payments waiting for the office: UPI payments customers say they made (check the bank statement for the UTR),
+ * and cash/UPI drivers collected at the drop (confirm when the driver hands the money in).
+ * Verify = the invoice is paid. Rejecting a UPI claim tells the customer why; rejecting a driver collection doesn't.
  */
 export const AdminPaymentQueue = ({ canManage, invoices }: { canManage: boolean; invoices: Invoice[] }) => {
   const [rows, setRows] = useState<PaymentRecord[] | null>(null);
@@ -19,7 +20,7 @@ export const AdminPaymentQueue = ({ canManage, invoices }: { canManage: boolean;
 
   const load = useCallback(() => {
     PaymentService.queue('pending')
-      .then((list) => setRows(list.filter((p) => p.gateway === 'upi')))
+      .then((list) => setRows(list.filter((p) => p.gateway === 'upi' || p.gateway === 'driver')))
       .catch(reportError);
   }, []);
 
@@ -47,9 +48,12 @@ export const AdminPaymentQueue = ({ canManage, invoices }: { canManage: boolean;
   return (
     <section aria-labelledby="pay-queue" className="rounded-xl border border-amber-500/30 bg-amber-500/[0.05] p-4 sm:p-5 space-y-3">
       <h3 id="pay-queue" className="text-sm font-semibold text-amber-300 flex items-center gap-2">
-        <Clock aria-hidden="true" className="w-4 h-4" /> UPI payments to verify <span className="text-neutral-400 font-normal">· {rows.length}</span>
+        <Clock aria-hidden="true" className="w-4 h-4" /> Payments to confirm <span className="text-neutral-400 font-normal">· {rows.length}</span>
       </h3>
-      <p className="text-xs text-neutral-400">Find the UPI reference (UTR) and amount in the bank statement before confirming. The invoice is marked paid only when you confirm.</p>
+      <p className="text-xs text-neutral-400">
+        UPI: find the reference (UTR) and amount in the bank statement. Driver collections: confirm when the driver hands in the cash or the UPI shows in the account.
+        The invoice is marked paid only when you confirm.
+      </p>
       <ul className="space-y-2">
         {rows.map((p) => (
           <li key={p.id} className="rounded-lg bg-black/30 border border-white/[0.06] p-3 text-xs space-y-2">
@@ -57,7 +61,11 @@ export const AdminPaymentQueue = ({ canManage, invoices }: { canManage: boolean;
               <div className="min-w-0">
                 <p className="text-white font-semibold">{p.customerName} <span className="font-mono text-[#ff7a33]">{p.invoiceNumber}</span></p>
                 <p className="text-neutral-400">
-                  <strong className="text-white font-mono">{inr(p.amount)}</strong> · UTR <span className="font-mono text-white">{p.utr}</span> · sent {when(p.createdAt)}
+                  <strong className="text-white font-mono">{inr(p.amount)}</strong>
+                  {p.gateway === 'driver'
+                    ? <> · {p.method} collected by driver <span className="text-white">{p.collectedBy}</span>{p.utr && <> · UTR <span className="font-mono text-white">{p.utr}</span></>}</>
+                    : <> · UTR <span className="font-mono text-white">{p.utr}</span></>}
+                  {' '}· {when(p.createdAt)}
                   {p.customerPhone && <> · {p.customerPhone}</>}
                 </p>
               </div>
@@ -77,7 +85,9 @@ export const AdminPaymentQueue = ({ canManage, invoices }: { canManage: boolean;
             {rejecting === p.id && (
               <div className="flex flex-wrap items-end gap-2">
                 <div className="grow">
-                  <label htmlFor={`reject-${p.id}`} className="block text-neutral-400 mb-1">Reason (the customer sees this)</label>
+                  <label htmlFor={`reject-${p.id}`} className="block text-neutral-400 mb-1">
+                    {p.gateway === 'driver' ? 'Reason (kept in the audit log; the customer is not told)' : 'Reason (the customer sees this)'}
+                  </label>
                   <input id={`reject-${p.id}`} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300}
                     placeholder="e.g. No payment with this UTR in the bank statement"
                     className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60" />

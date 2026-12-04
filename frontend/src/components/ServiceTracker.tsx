@@ -11,6 +11,7 @@ import { TrackerQuotationTab } from './tracker/TrackerQuotationTab';
 import { TrackerInvoiceTab } from './tracker/TrackerInvoiceTab';
 import { TrackerPaymentModal } from './tracker/TrackerPaymentModal';
 import { TrackerChangeRequestModal } from './tracker/TrackerChangeRequestModal';
+import { TrackerHandoverModal } from './tracker/TrackerHandoverModal';
 
 const EmptyPanel = ({ title, text }: { title: string; text: string }) => (
   <div role="status" className="rounded-xl border border-dashed border-white/10 py-14 px-6 text-center">
@@ -78,7 +79,10 @@ export const ServiceTracker: React.FC = () => {
               (invoice ? (
                 <TrackerInvoiceTab m={m} />
               ) : (
-                <EmptyPanel title="No invoice yet" text="The invoice is created when the work is finished. You can pay it here online." />
+                <EmptyPanel
+                  title="No invoice yet"
+                  text={`The invoice is created when the work is finished.${(booking?.advancePaid ?? 0) > 0 ? ` Paid in advance: ₹${booking!.advancePaid!.toLocaleString('en-IN')}, taken off the bill when it's made.` : ''}`}
+                />
               ))}
           </div>
         </>
@@ -86,6 +90,15 @@ export const ServiceTracker: React.FC = () => {
 
       <AnimatePresence>{showPaymentModal && invoice && <TrackerPaymentModal m={m} />}</AnimatePresence>
       <AnimatePresence>{showChangeModal && <TrackerChangeRequestModal m={m} />}</AnimatePresence>
+      {m.handover && booking && (
+        <TrackerHandoverModal
+          jobCardId={booking.jobCardId}
+          invoice={invoice}
+          deliveryType={m.handover.deliveryType}
+          onClose={() => { m.setHandover(null); m.loadData(); }}
+          onDelivered={() => { m.setHandover(null); m.loadData(); }}
+        />
+      )}
     </div>
   );
 };

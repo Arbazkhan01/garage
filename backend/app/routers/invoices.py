@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -8,8 +8,8 @@ from ..deps import get_current_user, require_permission
 from ..models import Invoice, JobCard, Payment, User
 from ..permissions import CUSTOMER, has_permission
 from ..config import get_settings
-from ..schemas import PayInvoiceIn, UpiClaimIn
-from ..services import invoices, razorpay
+from ..schemas import DueRequestIn, PayInvoiceIn, UpiClaimIn
+from ..services import dues, invoices, mailer, razorpay
 from ..services.common import ServiceError
 from ..utils import serialize, serialize_many
 
@@ -40,12 +40,52 @@ def list_invoices(payment_status: str | None = None, user: User = Depends(get_cu
         raise forbid()
     if payment_status:
         q = q.where(func.lower(Invoice.payment_status) == payment_status.lower())
-    return serialize_many(db.scalars(q))
+    return _with_promises(db, list(db.scalars(q)))
+
+
+def _with_promises(db: Session, rows: list[Invoice]) -> list[dict]:
+    """Invoices plus `duePromiseDate` when an approved udhaar is still open."""
+    promises = dues.promise_dates(db, rows)
+    out = []
+    for inv in rows:
+        data = serialize(inv)
+        if inv.id in promises:
+            data["duePromiseDate"] = promises[inv.id]
+        out.append(data)
+    return out
 
 
 @router.get("/{ref}")
 def get_invoice(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return serialize(_get(db, user, ref))
+    return _with_promises(db, [_get(db, user, ref)])[0]
+
+
+@router.get("/{ref}/due-approval")
+def latest_due_approval(ref: str, staff: User = Depends(require_permission("invoices.manage", "jobcards.manage")),
+                        db: Session = Depends(get_db)):
+    """Counter: the open or decided udhaar request on this bill (null if none), so a reopened dialog resumes it."""
+    inv = db.scalar(select(Invoice).where((Invoice.id == ref) | (Invoice.invoice_number == ref)))
+    if inv is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found")
+    approval = dues.latest_for_counter(db, inv)
+    return serialize(approval) if approval else None
+
+
+@router.post("/{ref}/due-approval", status_code=status.HTTP_201_CREATED)
+def request_due_approval(ref: str, body: DueRequestIn, background: BackgroundTasks,
+                         staff: User = Depends(require_permission("invoices.manage", "jobcards.manage")),
+                         db: Session = Depends(get_db)):
+    """Counter: the customer can't pay everything now; ask the owner to let the car go on udhaar."""
+    # Delivery desk (jobcards.manage) may not hold invoices.view; the permission check above is the gate.
+    inv = db.scalar(select(Invoice).where((Invoice.id == ref) | (Invoice.invoice_number == ref)))
+    if inv is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found")
+    approval = dues.request(db, inv, body.reason, body.promise_date, "counter", staff)
+    db.commit()
+    if mailer.enabled():
+        for to in dues.approver_emails(db):
+            background.add_task(mailer.send, to, *dues.request_email(approval, inv))
+    return serialize(approval)
 
 
 @router.get("/{ref}/payments")
@@ -63,6 +103,14 @@ def pay(ref: str, body: PayInvoiceIn, staff: User = Depends(require_permission("
     return {"success": True, "invoice": serialize(inv), "message": f"Payment recorded: ₹{inv.paid_amount:,} paid"}
 
 
+OFFLINE_MESSAGE = "Online payment is switched off. Please pay at handover: cash or UPI to our driver or at the workshop."
+
+
+def _online_only() -> None:
+    if not get_settings().online_payments:
+        raise ServiceError(OFFLINE_MESSAGE, 409)
+
+
 def _payer(db: Session, user: User, inv: Invoice) -> None:
     if not (_owns(db, user, inv) or has_permission(user, "invoices.manage")):
         raise forbid()
@@ -71,6 +119,7 @@ def _payer(db: Session, user: User, inv: Invoice) -> None:
 @router.post("/{ref}/upi-claim", status_code=status.HTTP_201_CREATED)
 def upi_claim(ref: str, body: UpiClaimIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """'I paid by UPI, here is the UTR.' Creates a pending payment; the invoice changes only when staff verify it."""
+    _online_only()
     inv = _get(db, user, ref)
     _payer(db, user, inv)
     payment = invoices.claim_upi(db, inv, body.utr, body.amount, user.name)
@@ -80,6 +129,7 @@ def upi_claim(ref: str, body: UpiClaimIn, user: User = Depends(get_current_user)
 
 @router.post("/{ref}/razorpay/order")
 def razorpay_order(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _online_only()
     if not razorpay.enabled():
         raise ServiceError("Online card/UPI checkout is not set up for this garage. Please pay by UPI.", 409)
     inv = _get(db, user, ref)

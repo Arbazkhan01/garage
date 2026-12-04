@@ -276,9 +276,19 @@ class QualityCheckIn(CamelModel):
     notes: Optional[str] = None
 
 
+class DeliverPaymentIn(CamelModel):
+    """Money received at handover (0 = nothing)."""
+    method: PaymentMethod
+    amount: int = Field(ge=0)
+    transaction_id: Optional[str] = Field(default=None, max_length=80)
+
+
 class DeliverIn(CamelModel):
     delivery_type: Literal["workshop_pickup", "doorstep_delivery"] = "workshop_pickup"
     driver_name: Optional[str] = None
+    payment: Optional[DeliverPaymentIn] = None
+    # Owner only: approve udhaar for whatever is still owed, in the same step.
+    approve_due: Optional["DueRequestIn"] = None
 
 
 class CompleteIn(CamelModel):
@@ -372,6 +382,59 @@ class DriverAdvanceIn(CamelModel):
     note: Optional[str] = Field(default=None, max_length=500)
 
 
+class DueRequestIn(CamelModel):
+    """Udhaar request: why the customer can't pay now and when they promise to."""
+    reason: str = Field(max_length=300)
+    promise_date: str
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Write why the customer can't pay now")
+        return v.strip()
+
+    @field_validator("promise_date")
+    @classmethod
+    def _promise(cls, v: str) -> str:
+        from datetime import date as _date
+        try:
+            day = _date.fromisoformat(v)
+        except ValueError:
+            raise ValueError("Use a date like 2026-12-15") from None
+        if day < _date.today():
+            raise ValueError("The promise date can't be in the past")
+        return day.isoformat()
+
+
+class DueDecisionIn(CamelModel):
+    note: Optional[str] = Field(default=None, max_length=300)
+
+
+class DueRejectIn(CamelModel):
+    reason: str = Field(min_length=1, max_length=300)
+
+
+class AdvanceIn(CamelModel):
+    """Money taken at the counter before the bill is made."""
+    method: PaymentMethod
+    amount: int = Field(gt=0)
+    transaction_id: Optional[str] = Field(default=None, max_length=80)
+
+
+class DriverCollectIn(CamelModel):
+    """Money a driver took from the customer at the drop. Pending until the office confirms it reached the garage."""
+    method: Literal["Cash", "UPI"]
+    amount: int = Field(gt=0)
+    reference: Optional[str] = Field(default=None, max_length=40)  # UPI reference (UTR), if the driver noted it
+
+    @field_validator("reference")
+    @classmethod
+    def _clean_reference(cls, v: Optional[str]) -> Optional[str]:
+        v = re.sub(r"[\s-]", "", v or "")
+        return v or None
+
+
 class PickupStatusIn(CamelModel):
     status: Literal[
         "REQUESTED",
@@ -446,3 +509,6 @@ class ContactIn(CamelModel):
 
 class ContactStatusIn(CamelModel):
     status: ContactStatus
+
+
+DeliverIn.model_rebuild()

@@ -12,6 +12,7 @@ from ..ratelimit import rate_limit
 from ..models import Booking, Inspection, Invoice, JobCard, Quotation, Technician, User
 from ..permissions import CUSTOMER, has_permission
 from ..schemas import (
+    AdvanceIn,
     AssignIn,
     BookingCreateIn,
     CancelIn,
@@ -22,8 +23,10 @@ from ..schemas import (
     StatusUpdateIn,
 )
 from ..services import bookings as booking_service
+from ..services import dues
+from ..services import invoices as invoice_service
 from ..services import jobcards
-from ..services.common import ServiceError, js_round, log_action, new_id, notify_user
+from ..services.common import ServiceError, js_round, log_action, new_id, notify_admins, notify_user
 from ..services.state_machine import allowed_transitions, is_known_status, normalize_status
 from ..utils import serialize, serialize_many
 
@@ -61,6 +64,11 @@ def create_booking(body: BookingCreateIn, user: User | None = Depends(get_option
     if body.service_date < date.today().isoformat():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Service date cannot be in the past")
     booking = booking_service.create_booking(db, body, user if user and user.role == "customer" else None)
+    late = dues.overdue_for(db, booking.customer_phone, booking.customer_email)
+    if late:
+        notify_admins(db, "Booking from a customer with overdue udhaar",
+                      f"{booking.customer_name} has ₹{late['totalDue']:,} overdue since {late['oldestPromiseDate']} "
+                      f"and just booked {booking.id}. Collect it at check-in.", "warning", "/admin", permission="bookings.manage")
     db.commit()
     return serialize(booking)
 
@@ -77,7 +85,15 @@ def list_bookings(
         q = q.where(scope)
     if status_:
         q = q.where(Booking.status == normalize_status(status_))
-    return serialize_many(db.scalars(q))
+    rows = list(db.scalars(q))
+    out = serialize_many(rows)
+    advances = dues.advance_by_booking(db, [b.id for b in rows])
+    owed = dues.due_by_customer(db) if user.role != CUSTOMER else {}
+    for data, b in zip(out, rows):
+        data["advancePaid"] = advances.get(b.id, 0)
+        if user.role != CUSTOMER:
+            data["customerDue"] = owed.get(dues.customer_key(b.customer_phone, b.customer_email), 0)
+    return out
 
 
 @router.get("/{booking_id}")
@@ -85,6 +101,7 @@ def get_booking(booking_id: str, user: User = Depends(get_current_user), db: Ses
     booking = _load(db, user, booking_id)
     data = serialize(booking)
     data["allowedTransitions"] = allowed_transitions(booking.status)
+    data["advancePaid"] = dues.advance_by_booking(db, [booking.id]).get(booking.id, 0)
     return data
 
 
@@ -364,3 +381,13 @@ def booking_invoice(booking_id: str, user: User = Depends(get_current_user), db:
     if invoice is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No invoice for this booking yet")
     return serialize(invoice)
+
+
+@router.post("/{booking_id}/advance", status_code=status.HTTP_201_CREATED)
+def record_advance(booking_id: str, body: AdvanceIn, staff: User = Depends(require_permission("invoices.manage")),
+                   db: Session = Depends(get_db)):
+    """Money taken at the counter before the bill exists; applied to the invoice when it is made."""
+    booking = booking_service.get_booking(db, booking_id)
+    payment = invoice_service.record_prebill(db, booking, body.method, body.amount, body.transaction_id, staff.name, gateway="counter")
+    db.commit()
+    return serialize(payment)

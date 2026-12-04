@@ -6417,7 +6417,7 @@
       "rating": 5,
       "quote": "Excellent service and completely transparent pricing. They diagnosed the gearbox shudder issue quickly and explained everything before starting the repair. The car now drives like it just left the showroom!",
       "serviceType": "Transmission & Periodic Service",
-      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
+      "avatar": "/images/avatar-1.webp"
     },
     {
       "id": "t-2",
@@ -6427,7 +6427,7 @@
       "rating": 5,
       "quote": "Finding trusted technicians in Pune who understand AMG dynamics is tough. Car On provided video updates of the brake caliper overhaul and rotor micrometer measurements. Unmatched professionalism and genuine parts.",
       "serviceType": "Brake Overhaul & Fluid Flush",
-      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
+      "avatar": "/images/avatar-2.webp"
     },
     {
       "id": "t-3",
@@ -6437,7 +6437,7 @@
       "rating": 5,
       "quote": "Authorized dealerships gave an estimate that was exorbitant with a 3-week waiting time. Car On pinpointed the AC compressor solenoid issue via OBD diagnostics in 30 minutes, fixed it on the same day for half the cost.",
       "serviceType": "AC Diagnostics & Compressor",
-      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80"
+      "avatar": "/images/avatar-3.webp"
     },
     {
       "id": "t-4",
@@ -6447,7 +6447,7 @@
       "rating": 5,
       "quote": "The 9H ceramic coating and interior leather care exceeded my expectations. The optical clarity of the paint under sun inspection is flawless. Their pickup and drop service was prompt and courteous.",
       "serviceType": "Ceramic Coating & Detailing",
-      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80"
+      "avatar": "/images/avatar-4.webp"
     },
     {
       "id": "t-5",
@@ -6457,7 +6457,7 @@
       "rating": 5,
       "quote": "Finally a garage with genuine enthusiasm for performance cars! Clean workshop, calibrated tools, and zero nonsense upselling. Will definitely recommend them to every auto enthusiast in Pune.",
       "serviceType": "Stage 1 Inspection & Diagnostics",
-      "avatar": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=160&q=80"
+      "avatar": "/images/avatar-5.webp"
     }
   ],
   "brandInfo": {
@@ -6466,25 +6466,25 @@
     "logoMain": "CAR ON",
     "logoBadge": "MECHANIC",
     "tagline": "Precision Service. Peak Performance.",
-    "seoDescription": "Car servicing, diagnostics, AC repair, denting-painting and detailing in Baner-Balewadi, Pune. Transparent pricing, genuine parts, pickup & drop.",
+    "seoDescription": "Car servicing, diagnostics, AC repair, denting-painting and detailing in Kesnand Gaon - Wagholi, Pune. Transparent pricing, genuine parts, pickup & drop.",
     "siteUrl": "https://caronmechanic.com",
-    "phoneDisplay": "+91 98765 43210",
-    "phoneRaw": "+919876543210",
-    "whatsappNumber": "919876543210",
-    "whatsappLink": "https://wa.me/919876543210?text=Hello%2C%20I%20would%20like%20to%20inquire%20about%20a%20service%20booking%20for%20my%20vehicle.",
-    "email": "service@caronmechanic.com",
-    "address": "123 Automotive Avenue, Baner-Balewadi, Pune, Maharashtra 411045, India",
-    "addressShort": "123 Automotive Avenue, Baner-Balewadi, Pune, MH 411045",
-    "addressLine1": "123 Automotive Avenue",
-    "area": "Baner-Balewadi",
+    "phoneDisplay": "+91 88099 47889",
+    "phoneRaw": "+918809947889",
+    "whatsappNumber": "918809947889",
+    "whatsappLink": "https://wa.me/918809947889?text=Hello%2C%20I%20would%20like%20to%20inquire%20about%20a%20service%20booking%20for%20my%20vehicle.",
+    "email": "caronmechanic@gmail.com",
+    "address": "Shop No. 1, Car On Mechanic, Near Balaji Furniture, Kesnand Gaon - Wagholi, Pune, Maharashtra 412207, India",
+    "addressShort": "Shop No. 1, Car On Mechanic, Near Balaji Furniture, Kesnand Gaon - Wagholi, Pune, MH 412207",
+    "addressLine1": "Shop No. 1, Car On Mechanic, Near Balaji Furniture",
+    "area": "Kesnand Gaon - Wagholi",
     "city": "Pune",
     "state": "Maharashtra",
-    "pincode": "411045",
+    "pincode": "412207",
     "countryCode": "IN",
-    "locality": "Baner-Balewadi, Pune",
+    "locality": "Kesnand Gaon - Wagholi, Pune",
     "directionsHint": "Dedicated customer parking available",
-    "googleMapsUrl": "https://maps.google.com/?q=Baner+Pune",
-    "mapEmbedUrl": "",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=18.560994,74.022960",
+    "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d472.7861570139129!2d74.0229595747924!3d18.560993586493392!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sKesnand%20Gaon%20Theur%20Road%20Near%20Balaji%20Furniture%2C%20Kesnand%2C%20Wagholi!5e0!3m2!1sen!2sin!4v1796313356290!5m2!1sen!2sin",
     "hours": [
       {
         "label": "Monday – Saturday",
@@ -6516,11 +6516,14 @@
     "hoursWeekend": "Sunday: 10:00 AM – 4:00 PM",
     "upiId": "caronmechanic@upi",
     "serviceAreas": [
-      "Baner",
-      "Balewadi",
-      "Aundh",
-      "Pashan",
-      "Wakad",
+      "Kesnand",
+      "Wagholi",
+      "Kharadi",
+      "Viman Nagar",
+      "Hadapsar",
+      "Lohegaon",
+      "Chandan Nagar",
+      "Lonikand",
       "Pune"
     ],
     "social": {

@@ -51,12 +51,12 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
             </div>
 
             <div className="flex items-center gap-2 pt-3 border-t border-white/10">
-              {inv.paymentStatus === 'pending' ? (
+              {inv.paymentStatus !== 'paid' ? (
                 <button
                   onClick={() => setPayingInvoice(inv)}
                   className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs shadow"
                 >
-                  Pay now
+                  Payment info
                 </button>
               ) : (
                 <button

@@ -127,17 +127,17 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
           <div>
             <h3 className="text-white font-semibold text-sm flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Pay by UPI or online</span>
+              <span>How to pay</span>
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Scan the UPI QR and send us the reference number; the invoice is marked paid once the garage confirms it. You can also pay at the counter.
+              Tap Payment info to see how to pay this bill. The invoice is marked paid once the garage records your payment.
             </p>
           </div>
           <button
             onClick={() => setShowPaymentModal(true)}
             className="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs transition-colors shrink-0"
           >
-            Pay Balance ₹{remainingBalance.toLocaleString('en-IN')}
+            Payment info · ₹{remainingBalance.toLocaleString('en-IN')} due
           </button>
         </div>
       ) : (

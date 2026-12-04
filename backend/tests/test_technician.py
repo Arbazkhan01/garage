@@ -65,7 +65,9 @@ def test_summary_follows_real_work(client, admin):
     assert recent["finishedAt"].endswith("Z")
 
     # delivery doesn't count the same job twice
-    assert client.post(f"/api/job-cards/{jc['id']}/deliver", json={"deliveryType": "workshop_pickup"}, headers=admin).status_code == 200
+    total = next(i for i in client.get("/api/invoices", headers=admin).json() if i["bookingId"] == jc["bookingId"])["total"]
+    assert client.post(f"/api/job-cards/{jc['id']}/deliver", headers=admin, json={
+        "deliveryType": "workshop_pickup", "payment": {"method": "Cash at Counter", "amount": total}}).status_code == 200
     assert client.get("/api/technician/me/summary", headers=tara).json()["performance"]["allTime"] == 1
 
 

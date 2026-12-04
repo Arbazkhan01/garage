@@ -20,7 +20,7 @@ from ..schemas import (
     PhotoIn,
     QualityCheckIn,
 )
-from ..services import jobcards
+from ..services import dues, jobcards
 from ..services.common import ServiceError
 from ..services.state_machine import can_transition, is_known_status, normalize_status
 from ..utils import serialize, serialize_many
@@ -182,7 +182,11 @@ def quality_check(ref: str, body: QualityCheckIn, staff: User = Depends(_worker)
 @router.post("/{ref}/deliver")
 def deliver(ref: str, body: DeliverIn, admin: User = Depends(require_permission("jobcards.manage")), db: Session = Depends(get_db)):
     jc = _get(db, admin, ref)
-    message = jobcards.deliver_vehicle(db, jc, body.delivery_type, body.driver_name, admin.name)
+    try:
+        message = jobcards.deliver_vehicle(db, jc, body.delivery_type, body.driver_name, admin, body.payment, body.approve_due)
+    except dues.DueNotCovered:
+        db.commit()  # keep the money that was received; the car just can't go yet
+        raise
     db.commit()
     return {"message": message, "jobCard": serialize(jc)}
 

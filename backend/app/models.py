@@ -370,13 +370,16 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
+    # NULL = paid before the bill existed (advance); attached to the invoice when it is made.
+    invoice_id: Mapped[Optional[str]] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), nullable=True, index=True)
+    booking_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True, index=True)
     amount: Mapped[int] = mapped_column(Integer)
     method: Mapped[str] = mapped_column(String(32))
     transaction_id: Mapped[str] = mapped_column(String(80))
     status: Mapped[str] = mapped_column(String(16), default="success")  # pending|success|rejected|failed
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
-    # upi = customer claimed a UPI transfer (staff verify it), razorpay = online checkout, counter = recorded by staff
+    # upi = customer claimed a UPI transfer (staff verify it), razorpay = online checkout, counter = recorded by staff,
+    # driver = collected by a driver at the drop (staff verify it; payer_name is then the driver who holds the money)
     gateway: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
     utr: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)  # UPI reference number
     gateway_order_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
@@ -384,6 +387,28 @@ class Payment(Base):
     verified_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
+class DueApproval(Base):
+    """Udhaar: a request to let a car go with money still owed on its invoice, and the owner's decision."""
+    __tablename__ = "due_approvals"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
+    booking_id: Mapped[str] = mapped_column(String(40), index=True)
+    amount: Mapped[int] = mapped_column(Integer)  # uncovered balance when requested
+    reason: Mapped[str] = mapped_column(Text)
+    promise_date: Mapped[str] = mapped_column(String(10))  # YYYY-MM-DD
+    source: Mapped[str] = mapped_column(String(16))  # counter | driver
+    pickup_request_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    requested_by_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    requested_by_name: Mapped[str] = mapped_column(String(120))
+    requested_by_role: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)  # pending|approved|rejected|cancelled
+    decided_by_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    decision_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 # ---------------------------------------------------------------- inventory

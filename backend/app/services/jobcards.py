@@ -21,7 +21,9 @@ from ..models import (
     Technician,
     utcnow,
 )
-from . import inventory, invoices
+from . import dues, inventory, invoices
+from ..models import User
+from ..permissions import has_permission
 from .common import ServiceError, ist_now, inr, log_action, new_id, note_stamp, notify_user
 from .state_machine import normalize_status
 
@@ -336,7 +338,10 @@ def submit_quality_check(db: Session, jc: JobCard, inspector: str, items: dict[s
     return passed, invoice
 
 
-def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: str | None, payer_name: str) -> str:
+def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: str | None, actor: User,
+                    payment=None, approve_due=None) -> str:
+    """Dispatch (doorstep) or hand the car back. Handing back records the money received now, and refuses to
+    complete while anything is owed without the owner's udhaar approval (dues.assert_covered)."""
     if jc.job_status not in ("READY_FOR_DELIVERY", "OUT_FOR_DELIVERY"):
         raise ServiceError("Vehicle can only be delivered once the job is READY_FOR_DELIVERY", 409)
 
@@ -352,8 +357,21 @@ def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: s
         )
         return "Vehicle dispatched with driver"
 
+    invoice = invoices.find_for_booking(db, jc.booking_id)
+    if invoice is None:
+        raise ServiceError("Make the invoice first", 409)
+    if payment and payment.amount > 0 and invoices.remaining(invoice) > 0:
+        invoices.pay_invoice(db, invoice, payment.method, payment.amount, payment.transaction_id, actor.name, actor_role=actor.role)
+    if approve_due:
+        if not has_permission(actor, dues.CREDIT):
+            raise ServiceError("Only the owner can approve udhaar", 403)
+        if not dues.is_covered(db, invoice):
+            dues.approve_inline(db, invoice, actor, approve_due.reason, approve_due.promise_date, "counter")
+    dues.assert_covered(db, invoice)  # raises DueNotCovered: the router keeps the payment and stops here
+    dues.cancel_pending(db, invoice)
+
     jc.job_status = "COMPLETED"
-    jc.payment_status = "PAID"
+    jc.payment_status = "PAID" if invoice.payment_status == "paid" else ("PARTIAL" if invoice.paid_amount else jc.payment_status)
     _mark_work_done(jc)
     _add_note(jc, "Vehicle delivered to customer. All warranties activated.")
 
@@ -361,11 +379,6 @@ def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: s
         if p.get("inventoryPartId"):
             inventory.deduct_stock(db, p["inventoryPartId"], p["quantity"])
     release_bay(db, jc.service_bay)
-
-    invoice = invoices.find_for_booking(db, jc.booking_id)
-    if invoice and invoice.payment_status.lower() != "paid":
-        # Staff hand the car over only after taking the balance; record it as collected at handover.
-        invoices.pay_invoice(db, invoice, "Collected at handover", None, None, payer_name)
 
     parts_cost = sum(p["total"] for p in jc.parts_required)
     labour_cost = sum(lab["total"] for lab in jc.labour)

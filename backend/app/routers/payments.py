@@ -9,10 +9,10 @@ from ..access import forbid
 from ..config import get_settings
 from ..database import get_db
 from ..deps import get_current_user, require_permission
-from ..models import Invoice, Payment, User
+from ..models import Booking, Invoice, Payment, User
 from ..permissions import has_permission
 from ..schemas import RazorpayVerifyIn, RejectPaymentIn
-from ..services import invoices, razorpay
+from ..services import dues, invoices, razorpay
 from ..utils import serialize
 from .invoices import _owns as owns_invoice
 
@@ -23,27 +23,37 @@ _manager = require_permission("invoices.manage")
 @router.get("/payments/config")
 def payment_config():
     """Public: which ways to pay are switched on. The key id is public by design (Checkout needs it)."""
-    out = {"upi": True, "razorpay": razorpay.enabled()}
+    online = get_settings().online_payments
+    out = {"online": online, "upi": online, "razorpay": online and razorpay.enabled()}
     if out["razorpay"]:
         out["razorpayKeyId"] = get_settings().razorpay_key_id
     return out
 
 
-def _row(payment: Payment, invoice: Invoice | None) -> dict:
+def _row(payment: Payment, invoice: Invoice | None, booking: Booking | None = None) -> dict:
     data = serialize(payment)
     if invoice:
         data.update(invoiceNumber=invoice.invoice_number, customerName=invoice.customer_name,
                     customerPhone=invoice.customer_phone, bookingId=invoice.booking_id, invoiceTotal=invoice.total)
+    elif booking:  # advance taken before the bill existed
+        data.update(customerName=booking.customer_name, customerPhone=booking.customer_phone, bookingId=booking.id)
+    if payment.gateway == "driver":
+        data["collectedBy"] = payment.payer_name
     return data
 
 
 @router.get("/payments")
 def list_payments(wanted: str | None = Query(default=None, alias="status"), user: User = Depends(require_permission("invoices.view")),
                   db: Session = Depends(get_db)):
-    q = select(Payment, Invoice).join(Invoice, Invoice.id == Payment.invoice_id).order_by(Payment.created_at.desc())
+    q = (
+        select(Payment, Invoice, Booking)
+        .outerjoin(Invoice, Invoice.id == Payment.invoice_id)
+        .outerjoin(Booking, Booking.id == Payment.booking_id)
+        .order_by(Payment.created_at.desc())
+    )
     if wanted:
         q = q.where(Payment.status == wanted)
-    return [_row(p, inv) for p, inv in db.execute(q.limit(200))]
+    return [_row(p, inv, b) for p, inv, b in db.execute(q.limit(200))]
 
 
 # Must be registered before /payments/{payment_id}/... or "razorpay" would be taken as a payment id.
@@ -75,15 +85,19 @@ def verify(payment_id: str, staff: User = Depends(_manager), db: Session = Depen
     payment = _get(db, payment_id)
     inv = invoices.verify_payment(db, payment, staff.role, staff.name)
     db.commit()
-    return {"payment": _row(payment, inv), "invoice": serialize(inv)}
+    return {"payment": _row(payment, inv, db.get(Booking, payment.booking_id) if payment.booking_id else None),
+            "invoice": serialize(inv) if inv else None}
 
 
 @router.post("/payments/{payment_id}/reject")
 def reject(payment_id: str, body: RejectPaymentIn, staff: User = Depends(_manager), db: Session = Depends(get_db)):
     payment = _get(db, payment_id)
     inv = invoices.reject_payment(db, payment, body.reason.strip(), staff.role, staff.name)
+    if inv is not None and payment.gateway == "driver":
+        dues.after_driver_money_rejected(db, inv, payment, staff)
     db.commit()
-    return {"payment": _row(payment, inv), "invoice": serialize(inv)}
+    return {"payment": _row(payment, inv, db.get(Booking, payment.booking_id) if payment.booking_id else None),
+            "invoice": serialize(inv) if inv else None}
 
 
 @router.post("/webhooks/razorpay")

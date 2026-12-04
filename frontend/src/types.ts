@@ -120,6 +120,10 @@ export interface PriceBreakdown {
 
 export interface Booking {
   id: string;
+  /** Money taken before the bill was made (pending + confirmed). */
+  advancePaid?: number;
+  /** Staff only: open udhaar this customer already owes on other bills. */
+  customerDue?: number;
   userId: string;
   customerName: string;
   customerPhone: string;
@@ -219,6 +223,8 @@ export interface InvoiceItem {
 
 export interface Invoice {
   id: string;
+  /** Set while an approved udhaar on this bill is still open. */
+  duePromiseDate?: string;
   invoiceNumber: string;
   bookingId: string;
   jobCardId?: string;
@@ -270,20 +276,23 @@ export type PaymentStatus = 'pending' | 'success' | 'rejected' | 'failed';
 /** One payment attempt on an invoice (GET /api/invoices/{id}/payments, GET /api/payments). */
 export interface PaymentRecord {
   id: string;
-  invoiceId: string;
+  /** Absent for an advance taken before the bill existed. */
+  invoiceId?: string;
   amount: number;
   method: string;
   transactionId: string;
   status: PaymentStatus;
   createdAt: string;
-  /** upi = customer's UPI claim (staff verify it), razorpay = online checkout, counter = recorded by staff */
-  gateway?: 'upi' | 'razorpay' | 'counter';
+  /** upi = customer's UPI claim (staff verify it), razorpay = online checkout, counter = recorded by staff,
+   *  driver = collected by a driver at the drop (staff verify it once the money reaches the garage) */
+  gateway?: 'upi' | 'razorpay' | 'counter' | 'driver';
   utr?: string;
   payerName?: string;
   verifiedBy?: string;
   verifiedAt?: string;
   note?: string;
-  /** Only in the staff queue (GET /api/payments). */
+  /** Only in the staff queue (GET /api/payments). Driver who holds the money, for driver collections. */
+  collectedBy?: string;
   invoiceNumber?: string;
   customerName?: string;
   customerPhone?: string;
@@ -293,6 +302,8 @@ export interface PaymentRecord {
 
 /** GET /api/payments/config: which ways to pay are switched on. */
 export interface PaymentConfig {
+  /** false = customers pay at handover (driver or counter); the website shows no way to pay online. */
+  online: boolean;
   upi: boolean;
   razorpay: boolean;
   razorpayKeyId?: string;
@@ -395,7 +406,9 @@ export type Permission =
   | 'reviews.manage'
   | 'workshop.manage'
   | 'reports.view'
-  | 'audit.view';
+  | 'audit.view'
+  /** Owner only by default: let a car go with money still owed (udhaar). */
+  | 'credit.approve';
 
 export interface UserProfile {
   id: string;
@@ -731,6 +744,80 @@ export interface DriverTask {
   /** The step the driver records next, or null when it's the workshop's turn / the trip is done. */
   nextStatus: PickupDropStatus | null;
   waitingFor: 'workshop' | null;
+  /** On the drop leg: balance to collect (0 = already paid). null = nothing to show (not dropping yet, or no invoice). */
+  amountDue: number | null;
+  invoiceNumber: string | null;
+  /** The driver already recorded a collection that the office hasn't confirmed yet. */
+  collectionPending: boolean;
+  /** 'advance' = no bill yet, money can be taken at pickup; 'bill' = drop leg with a bill; null = nothing to collect. */
+  collectMode: 'advance' | 'bill' | null;
+  advancePaid: number;
+  /** Drop leg: still owed after money already in a driver's hand. */
+  uncovered: number | null;
+  dueApproval: DriverDueApproval | null;
+  /** Whom to call when an udhaar request waits too long. */
+  ownerPhone: string;
+}
+
+export interface DriverDueApproval {
+  id: string;
+  status: DueApprovalStatus;
+  requestedAt: string;
+  decisionNote?: string | null;
+  promiseDate: string;
+}
+
+export type DueApprovalStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
+
+/** An udhaar request and the owner's decision (GET /api/due-approvals). */
+export interface DueApproval {
+  id: string;
+  invoiceId: string;
+  bookingId: string;
+  amount: number;
+  reason: string;
+  promiseDate: string;
+  /** driver_rejected: added automatically when driver money was rejected after the car left. */
+  source: 'counter' | 'driver' | 'driver_rejected';
+  pickupRequestId?: string;
+  requestedByName: string;
+  requestedByRole: string;
+  status: DueApprovalStatus;
+  decidedByName?: string;
+  decidedAt?: string;
+  decisionNote?: string;
+  createdAt: string;
+  invoiceNumber?: string;
+  customerName?: string;
+  customerPhone?: string;
+  invoiceTotal?: number;
+}
+
+/** One customer in the Baaki khata (GET /api/dues). */
+export interface DueCustomer {
+  customerKey: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  totalDue: number;
+  oldestPromiseDate: string;
+  overdue: boolean;
+  invoices: DueInvoice[];
+}
+
+export interface DueInvoice {
+  invoiceId: string;
+  invoiceNumber: string;
+  bookingId: string;
+  vehicle: string;
+  total: number;
+  paid: number;
+  remaining: number;
+  promiseDate: string;
+  approvedBy?: string;
+  approvedAt: string;
+  daysSinceApproval: number;
+  reason: string;
 }
 
 export interface AuditLog {

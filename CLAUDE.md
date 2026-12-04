@@ -60,6 +60,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | Nav links | `navLinks` in `frontend/src/components/Navbar.tsx` |
 | Services shown on the marketing site | `SERVICES_DATA` in `frontend/src/data/automotiveData.ts` |
 | Booking prices, add-ons, pickup/drop prices | **The DB** (admin Pricing tab, `PUT /api/catalog/...` with `pricing.manage`). The frontend reads them through `CatalogStore`/`useCatalog()` (`frontend/src/services/catalogStore.ts`); `frontend/src/data/pricingData.ts` is only the seed and the offline fallback. Formula: `pricingService.ts` + `backend/app/services/pricing.py` (keep them in step) |
+| Udhaar (car leaves with money owed), Baaki khata, advances before the bill | `backend/app/services/dues.py` (`assert_covered` is the one delivery gate; only `credit.approve` = owner decides), `routers/dues.py`, `invoices.record_prebill`/`apply_prebill`; frontend `services/dueService.ts`, counter `tracker/TrackerHandoverModal.tsx`, driver `driver/DriverUdhaarRequest.tsx`, owner `admin/AdminDueApprovals.tsx`, `admin/AdminDuesTab.tsx`, `admin/AdminAdvanceModal.tsx` |
 | Coupons | Admin Coupons tab (DB); `INITIAL_COUPONS` in `pricingData.ts` is the seed |
 | Car brands/models/variants | `frontend/src/data/vehicleData.ts` |
 | Stats, gallery, before/after, testimonials, process steps | `frontend/src/data/automotiveData.ts` |
@@ -72,7 +73,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 | Marketing photos | Originals in `frontend/images-src/`, run `npm run images`; use `responsiveImage()` from `frontend/src/config/images.ts` in `<img>` |
 | Roles, permission keys, presets | `backend/app/permissions.py` (mirror the keys in `Permission` in `frontend/src/types.ts` and `frontend/src/services/permissions.ts`) |
 | API rate limits | `backend/app/ratelimit.py` + `dependencies=[Depends(rate_limit(...))]` on routes |
-| Payments (UPI claim + staff verify, Razorpay) | `backend/app/services/invoices.py` (`_settle` is the only place an invoice gets paid), `routers/payments.py`, `services/razorpay.py`; frontend `services/paymentService.ts`, `components/payment/PayInvoicePanel.tsx`, admin `AdminPaymentQueue.tsx`. Razorpay is on only when the `RAZORPAY_*` keys are set (`backend/.env.example`) |
+| Payments (UPI claim + staff verify, Razorpay) | `backend/app/services/invoices.py` (`_settle` is the only place an invoice gets paid), `routers/payments.py`, `services/razorpay.py`; frontend `services/paymentService.ts`, `components/payment/PayInvoicePanel.tsx`, admin `AdminPaymentQueue.tsx`. Razorpay is on only when the `RAZORPAY_*` keys are set (`backend/.env.example`). `ONLINE_PAYMENTS=false` (the default) turns off all customer online payment: customers pay at handover, drivers record collections (`POST /api/driver/tasks/{id}/collect`, `components/driver/DriverCollectPayment.tsx`, gateway `driver`) and staff confirm them in the same queue |
 
 ## Conventions
 

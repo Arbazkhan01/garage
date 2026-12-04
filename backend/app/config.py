@@ -29,7 +29,11 @@ class Settings(BaseSettings):
     # true only when running behind a reverse proxy (nginx, load balancer) that sets X-Forwarded-For.
     trust_proxy_headers: bool = False
 
-    # Razorpay online payments: switched on only when both keys are set (UPI with staff verification always works).
+    # Customers paying invoices from the website (UPI claim + Razorpay). false = pay at handover only: cash/UPI
+    # to the driver (recorded in the driver app) or at the counter (recorded by staff).
+    online_payments: bool = False
+
+    # Razorpay online payments: switched on only when both keys are set (and online_payments is true).
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""  # Dashboard > Webhooks; needed for payment.captured events

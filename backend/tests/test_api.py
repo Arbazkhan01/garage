@@ -128,10 +128,13 @@ def test_full_service_lifecycle(client, admin, tech, customer):
     assert invoice["total"] == invoice["subtotal"] + invoice["gst"]
     assert client.post(f"/api/job-cards/{jcid}/deliver", json={}, headers=tech).status_code == 403  # admin only
 
-    # --- partial payment, then delivery completes the job and deducts stock
+    # --- partial payment; handover takes the rest (delivery no longer marks a bill paid by itself)
     r = client.post(f"/api/invoices/{invoice['id']}/pay", json={"method": "UPI", "amount": 500}, headers=admin)
     assert r.status_code == 200 and r.json()["invoice"]["paymentStatus"] == "partially_paid"
     r = client.post(f"/api/job-cards/{jcid}/deliver", json={"deliveryType": "workshop_pickup"}, headers=admin)
+    assert r.status_code == 409 and r.json()["code"] == "DUE_NEEDS_APPROVAL"
+    r = client.post(f"/api/job-cards/{jcid}/deliver", headers=admin, json={
+        "deliveryType": "workshop_pickup", "payment": {"method": "Cash at Counter", "amount": invoice["total"] - 500}})
     assert r.status_code == 200, r.text
     assert r.json()["jobCard"]["jobStatus"] == "COMPLETED"
     final_part = client.get(f"/api/inventory/parts/{part['id']}", headers=admin).json()

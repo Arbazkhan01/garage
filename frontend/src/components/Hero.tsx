@@ -18,7 +18,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
       {/* Background image */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         <motion.div
-          initial={{ scale: 1.08, opacity: 0.4 }}
+          initial={{ scale: 1.08, opacity: 0.5 }}
           animate={{ scale: 1, opacity: 0.5 }}
           transition={{ duration: 1.8, ease: 'easeOut' }}
           className="w-full h-full"
@@ -45,44 +45,31 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
           <div className="lg:col-span-7 flex flex-col items-start text-left">
             
             {/* Eyebrow */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="flex items-center gap-3 mb-7 text-[13px] text-neutral-300"
+            <div className="flex items-center gap-3 mb-7 text-[13px] text-neutral-300"
             >
               <span className="w-8 h-px bg-[#ff5500]" />
               <span className="font-medium tracking-wide">Premium automotive service centre</span>
               <span className="text-neutral-500 hidden sm:inline">Pune, MH</span>
-            </motion.div>
+            </div>
 
-            {/* Large Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
+            {/* Large Headline: no entrance animation, it is the page's main content and must show on first paint */}
+            <h1
               className="text-[2.6rem] sm:text-6xl xl:text-7xl text-white leading-[1.04] mb-7"
             >
               Keep your car <br />
               running at its{' '}
               <em className="not-italic text-[#ff6a1a]">best.</em>
-            </motion.h1>
+            </h1>
 
             {/* Supporting text */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
+            <p
               className="text-base sm:text-lg text-neutral-300/90 max-w-lg font-normal leading-relaxed mb-10"
             >
               Expert diagnostics, maintenance and repairs performed by skilled technicians using modern tools and genuine-quality parts.
-            </motion.p>
+            </p>
 
             {/* CTA buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.45 }}
+            <div
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto mb-10"
             >
               <motion.button
@@ -104,13 +91,10 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                 <span>Explore Services</span>
                 
               </motion.button>
-            </motion.div>
+            </div>
 
             {/* Trust */}
-            <motion.ul
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.6 }}
+            <ul
               className="flex flex-wrap gap-x-8 gap-y-3 pt-7 border-t border-white/10 w-full text-sm text-neutral-300"
             >
               {['Certified Technicians', 'Advanced Diagnostics', 'Genuine OEM Parts'].map((t) => (
@@ -119,7 +103,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                   <span>{t}</span>
                 </li>
               ))}
-            </motion.ul>
+            </ul>
           </div>
 
           {/* Right Column: Animated Floating Service-Booking Quick Card */}

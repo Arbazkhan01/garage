@@ -3,6 +3,7 @@ import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 import { whatsappLinkFor } from '../config/brand';
 import { ContactService } from '../services/contactService';
+import { Analytics } from '../services/analytics';
 import { ApiError, errorMessage } from '../services/apiClient';
 
 type Field = 'name' | 'phone' | 'email' | 'message';
@@ -57,6 +58,7 @@ export const ContactForm: React.FC = () => {
     try {
       await ContactService.send({ ...values, website });
       setSent(true);
+      Analytics.lead('contact');
       setValues(EMPTY);
     } catch (err) {
       setSendError(friendlyError(err));

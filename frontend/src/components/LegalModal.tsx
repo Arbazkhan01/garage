@@ -72,6 +72,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
                 <p>
                   All digital work orders and OBD diagnostic logs are stored within encrypted databases protected by industry-standard access controls.
                 </p>
+                <h4 className="text-white font-tech font-bold uppercase text-xs pt-2">4. Website Analytics</h4>
+                <p>
+                  We may use Google Analytics to count visits and see which pages and buttons (call, WhatsApp, booking) are used, so we can improve this website. It uses cookies and collects anonymous usage data only; your name, phone number and booking details are never sent to it. You can block it with your browser's privacy or ad-blocking settings.
+                </p>
               </>
             ) : (
               <>

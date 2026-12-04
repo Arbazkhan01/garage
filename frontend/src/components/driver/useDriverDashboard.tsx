@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DriverTask, PickupDropStatus } from '../../types';
 import { reportError, showToast } from '../../services/apiClient';
 import { DriverService, STEP_ACTION } from '../../services/driverService';
 
 const POLL_MS = 60_000;
+/** Faster while a driver waits at the door for the owner's udhaar decision. */
+const WAITING_POLL_MS = 10_000;
 
 /** Local YYYY-MM-DD (trip dates are plain dates in the garage's time zone). */
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -16,6 +18,8 @@ export function useDriverDashboard() {
   const [tasks, setTasks] = useState<DriverTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Blocks a second tap before React re-renders the disabled button (money must not be recorded twice).
+  const inFlight = useRef(false);
   const [today, setToday] = useState('');
 
   const load = useCallback(async (quiet = false) => {
@@ -31,12 +35,18 @@ export function useDriverDashboard() {
   useEffect(() => {
     setToday(isoDay(new Date()));
     load();
-    // New trips can be assigned while the driver is on the road.
-    const timer = window.setInterval(() => load(true), POLL_MS);
-    return () => window.clearInterval(timer);
   }, [load]);
 
+  // New trips can be assigned while the driver is on the road; an udhaar decision is awaited more often.
+  const waiting = tasks.some((t) => t.dueApproval?.status === 'pending');
+  useEffect(() => {
+    const timer = window.setInterval(() => load(true), waiting ? WAITING_POLL_MS : POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [load, waiting]);
+
   const advance = async (task: DriverTask, status: PickupDropStatus, note?: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusyId(task.id);
     try {
       const updated = await DriverService.advance(task.id, status, note);
@@ -46,6 +56,41 @@ export function useDriverDashboard() {
       reportError(err);
       load(true); // someone else may have changed it; show the real state
     } finally {
+      inFlight.current = false;
+      setBusyId(null);
+    }
+  };
+
+  const collect = async (task: DriverTask, method: 'Cash' | 'UPI', amount: number, reference?: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusyId(task.id);
+    try {
+      const updated = await DriverService.collect(task.id, method, amount, reference);
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      showToast(`Payment recorded: ₹${amount.toLocaleString('en-IN')} ${method} from ${task.customerName}`);
+    } catch (err) {
+      reportError(err);
+      load(true);
+    } finally {
+      inFlight.current = false;
+      setBusyId(null);
+    }
+  };
+
+  const requestUdhaar = async (task: DriverTask, reason: string, promiseDate: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusyId(task.id);
+    try {
+      const updated = await DriverService.requestUdhaar(task.id, reason, promiseDate);
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      showToast('Asked the owner. Wait here for the answer.');
+    } catch (err) {
+      reportError(err);
+      load(true);
+    } finally {
+      inFlight.current = false;
       setBusyId(null);
     }
   };
@@ -70,7 +115,7 @@ export function useDriverDashboard() {
     return [...groups.entries()].sort(([a], [b]) => rank(a).localeCompare(rank(b)));
   }, [open, today]);
 
-  return { navigate, activeTab, setActiveTab, tasks, open, done, openByDay, today, loading, busyId, advance, reload: load };
+  return { navigate, activeTab, setActiveTab, tasks, open, done, openByDay, today, loading, busyId, advance, collect, requestUdhaar, reload: load };
 }
 
 export type DriverModel = ReturnType<typeof useDriverDashboard>;

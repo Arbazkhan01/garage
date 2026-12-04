@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { POPULAR_VEHICLE_BRANDS, SERVICES_DATA, BRAND_INFO } from '../data/automotiveData';
 import { whatsappLinkFor } from '../config/brand';
+import { Analytics } from '../services/analytics';
 import { BookingFormData } from '../types';
 import { BookingService } from '../services/bookingService';
 import { reportError } from '../services/apiClient';
@@ -106,6 +107,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         id: created.id,
         data: { ...formData }
       });
+      Analytics.lead('booking_quick', { vehicle_brand: formData.vehicleBrand });
       onBookingSuccess(created.id);
     } catch (err) {
       reportError(err);

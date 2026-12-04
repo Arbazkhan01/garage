@@ -37,6 +37,7 @@ export function usePayInvoice(invoice: Invoice, onPaid?: () => void) {
   const pendingClaim = upiClaims.find((p) => p.status === 'pending');
   const lastClaim = upiClaims[upiClaims.length - 1];
   const rejectedClaim = !pendingClaim && lastClaim?.status === 'rejected' ? lastClaim : undefined;
+  const pendingDriver = payments.find((p) => p.gateway === 'driver' && p.status === 'pending');
 
   const submitUtr = async (e: FormEvent) => {
     e.preventDefault();
@@ -76,7 +77,7 @@ export function usePayInvoice(invoice: Invoice, onPaid?: () => void) {
     }
   };
 
-  return { invoice, due, config, loading, pendingClaim, rejectedClaim, utr, setUtr, utrError, submitting, submitUtr, onlineBusy, payOnline };
+  return { invoice, due, config, loading, pendingClaim, pendingDriver, rejectedClaim, utr, setUtr, utrError, submitting, submitUtr, onlineBusy, payOnline };
 }
 
 export type PayInvoiceModel = ReturnType<typeof usePayInvoice>;

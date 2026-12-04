@@ -7,6 +7,16 @@ export class DriverService {
     return Api.get<DriverTask[]>('/api/driver/tasks');
   }
 
+  /** Money taken at the drop; it waits in the office's payment queue until they confirm it. */
+  public static collect(taskId: string, method: 'Cash' | 'UPI', amount: number, reference?: string): Promise<DriverTask> {
+    return Api.post<DriverTask>(`/api/driver/tasks/${taskId}/collect`, { method, amount, reference: reference || undefined });
+  }
+
+  /** Ask the owner to let the car go with money still owed; the task's dueApproval then shows the decision. */
+  public static requestUdhaar(taskId: string, reason: string, promiseDate: string): Promise<DriverTask> {
+    return Api.post<DriverTask>(`/api/driver/tasks/${taskId}/due-approval`, { reason, promiseDate });
+  }
+
   public static advance(taskId: string, status: PickupDropStatus, note?: string): Promise<DriverTask> {
     return Api.post<DriverTask>(`/api/driver/tasks/${taskId}/advance`, { status, note: note || undefined });
   }

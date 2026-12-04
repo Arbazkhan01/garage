@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Calendar, Layers, IndianRupee, Users, Tag, Star, Car, FileText, Package, History, Truck, FileCheck, BarChart3, Inbox, UserCog, ShieldOff } from 'lucide-react';
+import { Calendar, Layers, IndianRupee, Users, Tag, Star, Car, FileText, Package, History, Truck, FileCheck, BarChart3, Inbox, UserCog, ShieldOff, Wallet } from 'lucide-react';
 import { AuthService } from '../services/authService';
 import { can, isOwner, VIEW_JOB_CARDS, VIEW_PARTS, VIEW_PICKUPS, VIEW_SERVICE_HISTORY } from '../services/permissions';
 import type { Permission } from '../types';
@@ -31,6 +31,8 @@ import { AdminAddPartModal } from './admin/AdminAddPartModal';
 import { AdminAssignDriverModal } from './admin/AdminAssignDriverModal';
 import { AdminCreateCouponModal } from './admin/AdminCreateCouponModal';
 import { AdminStaffTab } from './admin/AdminStaffTab';
+import { AdminDuesTab } from './admin/AdminDuesTab';
+import { AdminDueApprovals } from './admin/AdminDueApprovals';
 
 export const AdminDashboard: React.FC = () => {
   const m = useAdminDashboard();
@@ -58,6 +60,7 @@ export const AdminDashboard: React.FC = () => {
       items: [
         allow(...VIEW_PARTS) && { id: 'inventory', label: 'Parts & stock', icon: Package, count: lowStock || inventoryParts.length, alert: lowStock > 0, description: 'Parts catalogue, stock levels and restock alerts.' },
         allow('invoices.view') && { id: 'invoices', label: 'Invoices', icon: FileCheck, count: invoices.length, description: 'GST invoices and payment status.' },
+        allow('invoices.view') && { id: 'dues', label: 'Baaki khata', icon: Wallet, description: 'Customers who took their car with money still owed (owner-approved udhaar).' },
         allow('pricing.manage') && { id: 'pricing', label: 'Pricing', icon: IndianRupee, description: 'Live service, add-on and pickup & drop prices.' },
         allow('coupons.manage') && { id: 'coupons', label: 'Coupons', icon: Tag, count: coupons.length, description: 'Discount codes and their usage.' },
       ],
@@ -117,6 +120,7 @@ export const AdminDashboard: React.FC = () => {
             <p className="text-sm text-neutral-400">Ask the owner to give your account access in Staff &amp; access.</p>
           </div>
         )}
+        {m.allowed.credit && <AdminDueApprovals />}
         {activeTab === 'bookings' && visibleTabs.includes('bookings') && <AdminKpiStrip m={m} />}
 
         {activeTab === 'bookings' && <AdminBookingsTab m={m} />}
@@ -127,6 +131,7 @@ export const AdminDashboard: React.FC = () => {
         {activeTab === 'pricing' && <AdminPricingTab />}
         {activeTab === 'technicians' && <AdminTechniciansTab m={m} />}
         {activeTab === 'invoices' && <AdminInvoicesTab m={m} />}
+        {activeTab === 'dues' && <AdminDuesTab m={m} />}
         {activeTab === 'coupons' && <AdminCouponsTab m={m} />}
         {activeTab === 'reviews' && <AdminReviewsTab m={m} />}
         {activeTab === 'enquiries' && <AdminEnquiriesTab m={m} />}

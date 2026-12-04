@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { VehicleBrand, FuelType } from '../../types';
 import { VEHICLE_DATABASE } from '../../data/vehicleData';
 import { useCatalog } from '../../services/catalogStore';
+import { Analytics } from '../../services/analytics';
 import { PricingService } from '../../services/pricingService';
 import { BookingService } from '../../services/bookingService';
 import { AuthService } from '../../services/authService';
@@ -240,6 +241,7 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
       });
 
       setCreatedBookingId(booking.id);
+      Analytics.lead('booking_wizard', { service_id: selectedServiceId, pickup: pickupDrop });
       setStep(7); // Success screen
     } catch (err: any) {
       setBookingError(err?.message || 'Failed to confirm booking due to workshop capacity.');

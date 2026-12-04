@@ -7,6 +7,7 @@ import { reportError } from '../../services/apiClient';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceStateMachine';
 import { JobCardService } from '../../services/jobCardService';
 import { useDialogA11y } from '../a11y';
+import { can } from '../../services/permissions';
 
 
 
@@ -23,7 +24,7 @@ export function useServiceTracker() {
   const [isLoading, setIsLoading] = useState(true);
   const [restricted, setRestricted] = useState(false);
   const currentUser = AuthService.getCurrentUser();
-  const isStaff = currentUser?.role === 'admin' || currentUser?.role === 'technician';
+  const isStaff = currentUser?.role === 'technician' || can(currentUser, 'jobcards.manage');
   const [activeTab, setActiveTab] = useState<'timeline' | 'inspection' | 'quotation' | 'invoice'>('timeline');
 
   // Quotation approval state
@@ -34,6 +35,9 @@ export function useServiceTracker() {
 
   // Request change modal
   const [showChangeModal, setShowChangeModal] = useState(false);
+
+  // Counter handover pop-up (payment now + udhaar approval when money is still owed)
+  const [handover, setHandover] = useState<{ deliveryType: 'workshop_pickup' | 'doorstep_delivery' } | null>(null);
   const paymentDialogRef = useDialogA11y<HTMLDivElement>(showPaymentModal && invoice !== null, () => setShowPaymentModal(false));
   const changeDialogRef = useDialogA11y<HTMLDivElement>(showChangeModal, () => setShowChangeModal(false));
   const [changeNotes, setChangeNotes] = useState('');
@@ -77,12 +81,16 @@ export function useServiceTracker() {
   const moveToStage = async (target: ServiceLifecycleStatus) => {
     if (!booking) return;
     if (target === 'OUT_FOR_DELIVERY' || target === 'COMPLETED') {
-      // Dispatch/handover also deducts stock, frees the bay and settles the invoice, so it goes through the job card.
-      if (currentUser?.role !== 'admin' || !booking.jobCardId) {
-        throw new Error('Only the workshop admin can dispatch or complete a delivery.');
+      // Dispatch/handover also deducts stock and frees the bay, so it goes through the job card.
+      if (!can(currentUser, 'jobcards.manage') || !booking.jobCardId) {
+        throw new Error('Only the workshop office can dispatch or complete a delivery.');
       }
-      const doorstep = target === 'OUT_FOR_DELIVERY' || normalizedStatus === 'OUT_FOR_DELIVERY';
-      await JobCardService.deliverVehicle(booking.jobCardId, doorstep ? 'doorstep_delivery' : 'workshop_pickup');
+      if (target === 'COMPLETED') {
+        // Handing the car over needs the bill settled, or the owner's udhaar approval: the pop-up handles both.
+        setHandover({ deliveryType: normalizedStatus === 'OUT_FOR_DELIVERY' ? 'doorstep_delivery' : 'workshop_pickup' });
+        return;
+      }
+      await JobCardService.deliverVehicle(booking.jobCardId, 'doorstep_delivery');
     } else {
       await BookingService.updateBookingStatus(booking.id, target);
     }
@@ -174,6 +182,8 @@ export function useServiceTracker() {
     setShowPaymentModal,
     showChangeModal,
     setShowChangeModal,
+    handover,
+    setHandover,
     paymentDialogRef,
     changeDialogRef,
     changeNotes,

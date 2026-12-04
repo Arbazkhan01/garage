@@ -38,11 +38,13 @@ export default defineConfig(({ isSsrBuild }) => ({
       output: {
         // Split rarely-changing libraries out so browsers can cache them between deploys.
         // (Not for the prerender's server bundle, where these libraries stay external.)
+        // A function (not the { name: [packages] } form) so the packages these import internally
+        // (react-dom/client, scheduler, framer-motion, motion-dom ...) land in the same chunk.
         manualChunks: isSsrBuild
           ? undefined
-          : {
-              react: ['react', 'react-dom', 'react-router-dom'],
-              motion: ['motion'],
+          : (id) => {
+              if (/node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
+              if (/node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return 'motion';
             },
       },
     },

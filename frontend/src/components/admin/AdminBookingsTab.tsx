@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { Search, Filter, ArrowUpRight } from 'lucide-react';
-import { ServiceStatus } from '../../types';
+import { AdminAdvanceModal } from './AdminAdvanceModal';
+import { Booking, ServiceStatus } from '../../types';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceStateMachine';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { allowed, navigate, technicians, jobCards, searchQuery, setSearchQuery, statusFilter, setStatusFilter, handleConvertToJobCard, handleStatusChange, handleAssignTechnician, handleAssignBay, filteredBookings } = m;
+  const { allowed, navigate, technicians, jobCards, searchQuery, setSearchQuery, statusFilter, setStatusFilter, handleConvertToJobCard, handleStatusChange, handleAssignTechnician, handleAssignBay, filteredBookings, invoices } = m;
+  const [advanceFor, setAdvanceFor] = useState<Booking | null>(null);
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       {/* Controls: Search & Status Filter */}
@@ -66,6 +69,9 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                 <td className="py-3.5 px-3">
                   <strong className="text-white block">{b.customerName}</strong>
                   <span className="text-neutral-400 text-[11px] font-mono">{b.customerPhone}</span>
+                  {(b.customerDue ?? 0) > 0 && (
+                    <span className="mt-1 inline-block px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 text-[10px] font-bold" title="Udhaar still owed on earlier bills">₹{b.customerDue!.toLocaleString('en-IN')} baaki</span>
+                  )}
                 </td>
                 <td className="py-3.5 px-3">
                   <span className="text-white block font-medium">
@@ -143,6 +149,7 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
 
                 <td className="py-3.5 px-3 text-right font-mono font-semibold text-white whitespace-nowrap">
                   ₹{b.priceBreakdown.grandTotal.toLocaleString('en-IN')}
+                  {(b.advancePaid ?? 0) > 0 && <span className="block text-[10px] text-emerald-400 font-normal">₹{b.advancePaid!.toLocaleString('en-IN')} advance</span>}
                 </td>
 
                 <td className="py-3.5 px-3">
@@ -153,6 +160,14 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                       title="Generate workshop job card"
                     >
                       {jobCards.some((j) => j.bookingId === b.id) ? 'Job Card ✓' : '+ Job Card'}
+                    </button>}
+                    {allowed.invoices && !invoices.some((i) => i.bookingId === b.id) && <button
+                      type="button"
+                      onClick={() => setAdvanceFor(b)}
+                      className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white font-tech text-[11px] font-bold whitespace-nowrap"
+                      title="Money taken before the bill is made"
+                    >
+                      + Advance
                     </button>}
                     <button
                       onClick={() => navigate(`/service/${b.id}`)}
@@ -169,6 +184,7 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
           </tbody>
         </table>
       </div>
+      {advanceFor && <AdminAdvanceModal booking={advanceFor} onClose={() => setAdvanceFor(null)} />}
     </div>
   );
 };

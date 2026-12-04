@@ -1,7 +1,7 @@
 """Invoice generation and payments (port of frontend/src/services/invoiceService.ts)."""
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..config import GSTIN, SAC_CODE
@@ -73,6 +73,7 @@ def create_from_booking(db: Session, booking: Booking) -> Invoice:
         payment_status="pending",
     )
     db.add(invoice)
+    apply_prebill(db, invoice)
     return invoice
 
 
@@ -120,11 +121,15 @@ def create_from_job_card(db: Session, jc: JobCard) -> Invoice:
         payment_status="pending",
     )
     db.add(invoice)
+    apply_prebill(db, invoice)
     return invoice
 
 
 def _remaining(invoice: Invoice) -> int:
     return invoice.remaining_amount if invoice.remaining_amount is not None else invoice.total - (invoice.paid_amount or 0)
+
+
+remaining = _remaining  # public name for the routers
 
 
 def _sync_job_card(db: Session, invoice: Invoice) -> None:
@@ -144,6 +149,10 @@ def _settle(db: Session, invoice: Invoice, payment: Payment, actor_role: str, ac
     invoice.payment_status = "paid" if invoice.remaining_amount <= 0 else "partially_paid"
     payment.status = "success"
     _sync_job_card(db, invoice)
+    # Paid some other way while an udhaar request waits: the owner no longer needs to decide it.
+    from . import dues  # local import: dues imports this module
+    if dues.uncovered(db, invoice) <= 0:
+        dues.cancel_pending(db, invoice)
     log_action(
         db, actor_role, actor_name, "INVOICE_PAYMENT",
         f"Payment of ₹{inr(payment.amount)} via {payment.method} for Invoice {invoice.invoice_number}"
@@ -176,7 +185,7 @@ def pay_invoice(
         raise ServiceError("Invoice is already fully paid", 409)
 
     payment = Payment(
-        id=new_id("pay"), invoice_id=invoice.id, amount=min(amount, remaining) if amount else remaining, method=method,
+        id=new_id("pay"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=min(amount, remaining) if amount else remaining, method=method,
         transaction_id=transaction_id or f"TXN-TORQX-{new_id('t').split('-')[1].upper()}", status="pending",
         gateway="counter", payer_name=payer_name, verified_by=payer_name, verified_at=utcnow(),
     )
@@ -203,7 +212,7 @@ def claim_upi(db: Session, invoice: Invoice, utr: str, amount: int | None, custo
         raise ServiceError("This UPI reference number has already been used", 409)
 
     payment = Payment(
-        id=new_id("pay"), invoice_id=invoice.id, amount=amount or remaining, method="UPI", transaction_id=utr,
+        id=new_id("pay"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=amount or remaining, method="UPI", transaction_id=utr,
         status="pending", gateway="upi", utr=utr, payer_name=customer_name,
     )
     db.add(payment)
@@ -216,16 +225,146 @@ def claim_upi(db: Session, invoice: Invoice, utr: str, amount: int | None, custo
     return payment
 
 
-def _pending(db: Session, payment: Payment) -> Invoice:
+# ------------------------------------------------------------------ driver collects at the drop, staff verify
+# Marks a payment taken before its bill existed (kept while pending, so it isn't mistaken for the drop collection).
+PREBILL_NOTE = "Advance taken before the bill"
+
+
+def pending_driver_collection(db: Session, invoice_id: str) -> Payment | None:
+    """The driver's drop-leg collection waiting for the office (an unconfirmed pickup advance doesn't count)."""
+    return db.scalar(select(Payment).where(
+        Payment.invoice_id == invoice_id, Payment.gateway == "driver", Payment.status == "pending",
+        or_(Payment.note.is_(None), Payment.note != PREBILL_NOTE),
+    ))
+
+
+def driver_collection(db: Session, invoice: Invoice, method: str, amount: int, reference: str | None, driver_name: str) -> Payment:
+    """The driver took cash/UPI from the customer. Like a UPI claim, the invoice changes only when staff verify it."""
+    db.refresh(invoice, with_for_update=True)
+    remaining = _remaining(invoice)
+    if remaining <= 0 or invoice.payment_status.lower() == "paid":
+        raise ServiceError("This invoice is already fully paid; don't collect anything", 409)
+    if amount > remaining:
+        raise ServiceError(f"The balance due is ₹{inr(remaining)}; the amount can't be more than that", 422)
+    if pending_driver_collection(db, invoice.id):
+        raise ServiceError("A collection for this invoice is already waiting for the office to confirm it", 409)
+    utr = reference if method == "UPI" and reference else None
+    if utr and _utr_taken(db, utr):
+        raise ServiceError("This UPI reference number has already been used", 409)
+
+    payment = Payment(
+        id=new_id("pay"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=amount, method=method,
+        transaction_id=reference or f"DRV-{new_id('t').split('-')[1].upper()}",
+        status="pending", gateway="driver", utr=utr, payer_name=driver_name,
+    )
+    db.add(payment)
+    notify_admins(db, "Driver collected a payment",
+                  f"{driver_name} collected ₹{inr(amount)} by {method} for Invoice #{invoice.invoice_number} "
+                  f"({invoice.customer_name}). Confirm it once the money reaches the garage.",
+                  "warning", "/admin", permission="invoices.manage")
+    return payment
+
+
+# ------------------------------------------------------------------ money before the bill (advance)
+def prebill_payments(db: Session, booking_id: str) -> list[Payment]:
+    """Payments taken for a booking before its invoice existed (pending or confirmed), oldest first."""
+    return list(db.scalars(
+        select(Payment).where(Payment.booking_id == booking_id, Payment.invoice_id.is_(None), Payment.status.in_(("pending", "success")))
+        .order_by(Payment.created_at, Payment.id)
+    ))
+
+
+def record_prebill(
+    db: Session, booking: Booking, method: str, amount: int, transaction_id: str | None, actor_name: str, *, gateway: str,
+) -> Payment:
+    """Money taken before the bill: at the counter (confirmed at once) or by a driver at pickup (pending until staff confirm)."""
+    if find_for_booking(db, booking.id):
+        raise ServiceError("This booking already has an invoice: record the payment on the invoice instead", 409)
+    cap = (booking.price_breakdown or {}).get("grandTotal")
+    if cap and amount > cap:
+        raise ServiceError(f"The booking estimate is ₹{inr(cap)}; an advance can't be more than that", 422)
+    counter = gateway == "counter"
+    if counter and transaction_id:
+        # Same advance sent again (double click, retry): already recorded.
+        same = db.scalar(select(Payment).where(Payment.booking_id == booking.id, Payment.transaction_id == transaction_id))
+        if same:
+            return same
+    if not counter and db.scalar(select(Payment.id).where(
+            Payment.booking_id == booking.id, Payment.invoice_id.is_(None), Payment.gateway == "driver", Payment.status == "pending")):
+        raise ServiceError("An advance for this booking is already waiting for the office to confirm it", 409)
+    utr = transaction_id if gateway == "driver" and method == "UPI" and transaction_id else None
+    if utr and _utr_taken(db, utr):
+        raise ServiceError("This UPI reference number has already been used", 409)
+
+    payment = Payment(
+        id=new_id("pay"), invoice_id=None, booking_id=booking.id, amount=amount, method=method, note=PREBILL_NOTE,
+        transaction_id=transaction_id or f"ADV-{new_id('t').split('-')[1].upper()}",
+        status="success" if counter else "pending", gateway=gateway, utr=utr, payer_name=actor_name,
+        verified_by=actor_name if counter else None, verified_at=utcnow() if counter else None,
+    )
+    db.add(payment)
+    if counter:
+        log_action(db, "staff", actor_name, "ADVANCE_RECEIVED",
+                   f"Advance of ₹{inr(amount)} by {method} for booking {booking.id} (before the bill).",
+                   entity="Booking", entity_id=booking.id)
+    else:
+        notify_admins(db, "Driver collected an advance",
+                      f"{actor_name} collected ₹{inr(amount)} by {method} at pickup for booking {booking.id} "
+                      f"({booking.customer_name}). Confirm it once the money reaches the garage.",
+                      "warning", "/admin", permission="invoices.manage")
+    return payment
+
+
+def apply_prebill(db: Session, invoice: Invoice) -> None:
+    """Attach the booking's advances to its new invoice. Confirmed ones count at once; pending ones when verified."""
+    for payment in prebill_payments(db, invoice.booking_id):
+        payment.invoice_id = invoice.id
+        if payment.status != "success":
+            continue
+        _settle_capped(db, invoice, payment, "staff", payment.verified_by or payment.payer_name or "staff")
+
+
+def _settle_capped(db: Session, invoice: Invoice, payment: Payment, actor_role: str, actor_name: str) -> None:
+    """Settle an advance; any part more than the bill still needs is flagged for a refund instead of refused."""
+    remaining = _remaining(invoice)
+    received = payment.amount
+    if received > remaining:
+        payment.note = f"Received ₹{inr(received)}; ₹{inr(received - remaining)} more than the bill: refund it to the customer."
+        notify_admins(db, "Advance more than the bill",
+                      f"Invoice #{invoice.invoice_number}: ₹{inr(received - remaining)} received in advance is more than the bill. Refund it.",
+                      "warning", "/admin", permission="invoices.manage")
+        payment.amount = remaining
+    if payment.amount > 0:
+        _settle(db, invoice, payment, actor_role, actor_name)
+    else:
+        payment.status = "success"
+
+
+def _pending(db: Session, payment: Payment) -> Invoice | None:
+    """The invoice of a pending payment, locked; None for an advance whose bill isn't made yet."""
     if payment.status != "pending":
         raise ServiceError(f"This payment is already {payment.status}", 409)
+    if payment.invoice_id is None:
+        return None
     invoice = db.get(Invoice, payment.invoice_id)
     db.refresh(invoice, with_for_update=True)
     return invoice
 
 
-def verify_payment(db: Session, payment: Payment, staff_role: str, staff_name: str) -> Invoice:
+def verify_payment(db: Session, payment: Payment, staff_role: str, staff_name: str) -> Invoice | None:
     invoice = _pending(db, payment)
+    if invoice is None:
+        # Advance confirmed before the bill exists: it is applied when the invoice is made.
+        payment.status, payment.verified_by, payment.verified_at = "success", staff_name, utcnow()
+        log_action(db, staff_role, staff_name, "ADVANCE_RECEIVED",
+                   f"Advance of ₹{inr(payment.amount)} by {payment.method} for booking {payment.booking_id} confirmed (collected by {payment.payer_name}).",
+                   entity="Booking", entity_id=payment.booking_id)
+        return None
+    if payment.note == PREBILL_NOTE:
+        # Cash really taken at pickup: confirm it; any excess over the balance is flagged for a refund.
+        payment.verified_by, payment.verified_at = staff_name, utcnow()
+        _settle_capped(db, invoice, payment, staff_role, staff_name)
+        return invoice
     if payment.amount > _remaining(invoice):
         raise ServiceError(f"The invoice balance is now ₹{inr(_remaining(invoice))} (paid some other way?). Reject this claim instead.", 409)
     payment.verified_by, payment.verified_at = staff_name, utcnow()
@@ -233,10 +372,17 @@ def verify_payment(db: Session, payment: Payment, staff_role: str, staff_name: s
     return invoice
 
 
-def reject_payment(db: Session, payment: Payment, reason: str, staff_role: str, staff_name: str) -> Invoice:
+def reject_payment(db: Session, payment: Payment, reason: str, staff_role: str, staff_name: str) -> Invoice | None:
     invoice = _pending(db, payment)
     payment.status, payment.note = "rejected", reason
     payment.verified_by, payment.verified_at = staff_name, utcnow()
+    if payment.gateway == "driver":
+        # A matter between the office and its driver: the customer already paid at the door, so don't message them.
+        what = f"Invoice {invoice.invoice_number}" if invoice else f"booking {payment.booking_id} (advance)"
+        log_action(db, staff_role, staff_name, "DRIVER_COLLECTION_REJECTED",
+                   f"{payment.method} collection of ₹{inr(payment.amount)} by driver {payment.payer_name} for {what} rejected: {reason}",
+                   entity="Invoice" if invoice else "Booking", entity_id=invoice.id if invoice else payment.booking_id)
+        return invoice
     log_action(db, staff_role, staff_name, "UPI_REJECTED",
                f"UPI claim of ₹{inr(payment.amount)} (UTR {payment.utr}) for Invoice {invoice.invoice_number} rejected: {reason}",
                entity="Invoice", entity_id=invoice.id)
@@ -248,7 +394,7 @@ def reject_payment(db: Session, payment: Payment, reason: str, staff_role: str, 
 
 # ------------------------------------------------------------------ Razorpay
 def start_gateway_payment(db: Session, invoice: Invoice, order_id: str, amount: int, payer_name: str) -> Payment:
-    payment = Payment(id=new_id("pay"), invoice_id=invoice.id, amount=amount, method="Razorpay", transaction_id=order_id,
+    payment = Payment(id=new_id("pay"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=amount, method="Razorpay", transaction_id=order_id,
                       status="pending", gateway="razorpay", gateway_order_id=order_id, payer_name=payer_name)
     db.add(payment)
     return payment
@@ -289,7 +435,7 @@ def capture_gateway_payment(db: Session, payment: Payment, gateway_payment_id: s
     invoice.paid_at = iso(utcnow())
     invoice.payment_status = "paid" if new_remaining <= 0 else "partially_paid"
 
-    db.add(Payment(id=new_id("pay"), invoice_id=invoice.id, amount=payment, method=method, transaction_id=txn))
+    db.add(Payment(id=new_id("pay"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=payment, method=method, transaction_id=txn))
     log_action(
         db, "customer", payer_name, "INVOICE_PAYMENT",
         f"Payment of ₹{inr(payment)} received via {method} for Invoice {invoice.invoice_number}. Status: {invoice.payment_status.upper()}",

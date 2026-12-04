@@ -113,13 +113,16 @@ export class JobCardService {
     return Api.get<QualityCheckAudit[]>(`/api/job-cards/${jobCardId}/quality-checks`);
   }
 
-  /** Admin: dispatch (doorstep) or hand over the vehicle. Completes the job, deducts stock, settles the invoice. */
+  /**
+   * Dispatch (doorstep) or hand over the vehicle. Handing over records `payment` (money received now) and fails with
+   * ApiError code 'DUE_NEEDS_APPROVAL' while money is owed without udhaar. `approveDue` works for the owner only.
+   */
   public static async deliverVehicle(
     jobCardId: string,
     deliveryType: 'workshop_pickup' | 'doorstep_delivery',
-    driverName?: string
+    opts: { driverName?: string; payment?: { method: string; amount: number; transactionId?: string }; approveDue?: { reason: string; promiseDate: string } } = {}
   ): Promise<{ message: string; jobCard: JobCard }> {
-    return this.call(`${jobCardId}/deliver`, { deliveryType, driverName });
+    return this.call(`${jobCardId}/deliver`, { deliveryType, ...opts });
   }
 
   public static async cancelJob(jobCardId: string, reason?: string): Promise<JobCard> {

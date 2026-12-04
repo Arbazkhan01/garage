@@ -10,7 +10,7 @@ from . import models  # noqa: F401  (register tables on Base.metadata)
 from .config import get_settings
 from .database import SessionLocal, engine
 from .migrations import schema_status
-from .routers import auth, bookings, catalog, contact, driver, inventory, invoices, job_cards, notifications, payments, staff, technician, vehicles, workshop
+from .routers import auth, bookings, catalog, contact, driver, dues, inventory, invoices, job_cards, notifications, payments, staff, technician, vehicles, workshop
 from .services.common import ServiceError
 
 settings = get_settings()
@@ -49,7 +49,7 @@ app.add_middleware(
 
 @app.exception_handler(ServiceError)
 async def service_error_handler(_: Request, exc: ServiceError):
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message, **getattr(exc, "extra", {})})
 
 
 @app.get("/api/health", tags=["meta"])
@@ -59,5 +59,5 @@ def health():
     return {"status": "ok"}
 
 
-for module in (auth, catalog, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications, staff, driver, technician, payments):
+for module in (auth, catalog, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications, staff, driver, technician, payments, dues):
     app.include_router(module.router)

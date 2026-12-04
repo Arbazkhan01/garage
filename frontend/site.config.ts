@@ -34,31 +34,31 @@ export const SITE_CONFIG = {
 
   /** Default description for Google search results and link previews (max ~160 characters). */
   seoDescription:
-    'Car servicing, diagnostics, AC repair, denting-painting and detailing in Baner-Balewadi, Pune. Transparent pricing, genuine parts, pickup & drop.',
+    'Car servicing, diagnostics, AC repair, denting-painting and detailing in Kesnand Gaon - Wagholi, Pune. Transparent pricing, genuine parts, pickup & drop.',
 
   /** Your live website address, without a trailing slash. Used for SEO, sitemap and share previews. */
   siteUrl: 'https://caronmechanic.com',
 
   contact: {
     /** Phone number exactly as you want it displayed. Calls use the digits from it. */
-    phone: '+91 98765 43210',
+    phone: '+91 88099 47889',
     /** WhatsApp number with country code (spaces/+ are fine). */
-    whatsapp: '+91 98765 43210',
+    whatsapp: '+91 88099 47889',
     /** Pre-filled message when a visitor taps the WhatsApp button. */
     whatsappMessage: 'Hello, I would like to inquire about a service booking for my vehicle.',
-    email: 'service@caronmechanic.com',
+    email: 'caronmechanic@gmail.com',
   },
 
   address: {
     /** Building / shop no. / street. */
-    line1: '123 Automotive Avenue',
+    line1: 'Shop No. 1, Car On Mechanic, Near Balaji Furniture',
     /** Locality or area name, also used in text like "our Baner-Balewadi workshop". */
-    area: 'Baner-Balewadi',
+    area: 'Kesnand Gaon - Wagholi',
     city: 'Pune',
     state: 'Maharashtra',
     /** Short state code used in compact addresses. */
     stateShort: 'MH',
-    pincode: '411045',
+    pincode: '412207',
     country: 'India',
     /** Two-letter country code for Google (IN = India). */
     countryCode: 'IN',
@@ -71,13 +71,14 @@ export const SITE_CONFIG = {
      * Link that opens your garage in Google Maps ("Get Directions" buttons).
      * Google Maps -> your garage -> Share -> "Send a link" -> copy.
      */
-    link: 'https://maps.google.com/?q=Baner+Pune',
+    link: 'https://www.google.com/maps/search/?api=1&query=18.560994,74.022960',
     /**
      * Embedded map on the home page contact section.
      * Google Maps -> your garage -> Share -> "Embed a map" -> copy ONLY the src="..." URL.
      * Leave '' to show the decorative map image instead.
      */
-    embedUrl: '',
+    embedUrl:
+      'https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d472.7861570139129!2d74.0229595747924!3d18.560993586493392!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sKesnand%20Gaon%20Theur%20Road%20Near%20Balaji%20Furniture%2C%20Kesnand%2C%20Wagholi!5e0!3m2!1sen!2sin!4v1796313356290!5m2!1sen!2sin',
   },
 
   /** Opening hours. Add, remove or edit rows freely. Times use 24-hour HH:MM. */
@@ -90,7 +91,26 @@ export const SITE_CONFIG = {
   upiId: 'caronmechanic@upi',
 
   /** Areas you serve; used for Google local search data. */
-  serviceAreas: ['Baner', 'Balewadi', 'Aundh', 'Pashan', 'Wakad', 'Pune'],
+  serviceAreas: [
+    'Kesnand',
+    'Wagholi',
+    'Kharadi',
+    'Viman Nagar',
+    'Hadapsar',
+    'Lohegaon',
+    'Chandan Nagar',
+    'Lonikand',
+    'Pune',
+  ],
+
+  /**
+   * Website visitor statistics (Google Analytics 4). Free: analytics.google.com -> Admin ->
+   * Data streams -> Web -> copy the "Measurement ID" (looks like G-XXXXXXXXXX).
+   * Leave '' to turn analytics off. Only runs on the production build (npm run build), never in npm run dev.
+   */
+  analytics: {
+    googleAnalyticsId: '',
+  },
 
   /** Social / listing links. Leave '' for any you don't have. */
   social: {

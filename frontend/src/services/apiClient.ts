@@ -7,10 +7,16 @@ const TOKEN_KEY = 'torqx_token';
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  /** Machine-readable reason, e.g. 'DUE_NEEDS_APPROVAL' (the car can't go: money owed without udhaar). */
+  code?: string;
+  /** With DUE_NEEDS_APPROVAL: the amount still owed. */
+  uncovered?: number;
+  constructor(message: string, status: number, body?: any) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    if (typeof body?.code === 'string') this.code = body.code;
+    if (typeof body?.uncovered === 'number') this.uncovered = body.uncovered;
   }
 }
 
@@ -57,7 +63,7 @@ async function request<T>(method: string, path: string, body?: Json, query?: Rec
 
   if (!res.ok) {
     if (res.status === 401 && token) unauthorizedHandler?.(); // expired / invalid session
-    throw new ApiError(messageFrom(data, `Request failed (${res.status})`), res.status);
+    throw new ApiError(messageFrom(data, `Request failed (${res.status})`), res.status, data);
   }
   return data as T;
 }

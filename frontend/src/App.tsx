@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { DevelopmentRoleSwitcher } from './components/DevelopmentRoleSwitcher';
 import { ProtectedRoute, RoleProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
@@ -21,6 +22,7 @@ import { FloatingCTAs } from './components/FloatingCTAs';
 import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
 import { AuthService } from './services/authService';
+import { Analytics } from './services/analytics';
 import { RouteMeta } from './components/RouteMeta';
 import { BRAND_INFO } from './data/automotiveData';
 import { isPrerenderedPath } from './config/seoRoutes';
@@ -142,6 +144,16 @@ export default function App() {
     AuthService.initialize().finally(() => setAuthReady(true));
   }, []);
 
+  // Google Analytics (only when an ID is set in site.config.ts, production builds only).
+  useEffect(() => {
+    Analytics.init();
+  }, []);
+
+  // Page view per route change. Runs after RouteMeta's effect (children first), so the new title is set.
+  useEffect(() => {
+    Analytics.pageView();
+  }, [pathname]);
+
   // Any service can raise a toast with showToast() / reportError() from services/apiClient.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -197,6 +209,8 @@ export default function App() {
 }
 
 return (
+    // reducedMotion="user": visitors whose device asks for less motion get no motion animations.
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
       <a
         href="#main-content"
@@ -303,5 +317,6 @@ return (
         onClose={() => setToastMessage(null)}
       />
     </div>
+    </MotionConfig>
   );
 }

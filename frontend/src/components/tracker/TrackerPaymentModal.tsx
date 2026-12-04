@@ -16,7 +16,7 @@ export const TrackerPaymentModal = ({ m }: { m: ServiceTrackerModel }) => {
       >
         <div className="flex justify-between items-start border-b border-white/10 pb-4">
           <div>
-            <h3 id="payment-dialog-title" className="text-xl font-bold text-white">Pay invoice {invoice.invoiceNumber}</h3>
+            <h3 id="payment-dialog-title" className="text-xl font-bold text-white">Payment info: {invoice.invoiceNumber}</h3>
             <p className="text-xs text-neutral-400">GST invoice for {booking.vehicleBrand} {booking.vehicleModel}</p>
           </div>
           <button aria-label="Close" onClick={() => setShowPaymentModal(false)} className="text-neutral-500 hover:text-white p-1">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Clock, Copy, CreditCard, Smartphone } from 'lucide-react';
+import { Check, Clock, Copy, CreditCard, HandCoins, Smartphone } from 'lucide-react';
 import { Invoice } from '../../types';
 import { BRAND } from '../../config/brand';
 import { upiLink } from '../../services/paymentService';
@@ -31,6 +31,7 @@ export const PayInvoicePanel = ({ invoice, onPaid }: { invoice: Invoice; onPaid?
       <div>
         <span className="text-xs text-neutral-400 block">Balance due</span>
         <strong className="text-xl font-semibold text-white font-mono">{inr(p.due)}</strong>
+        {invoice.duePromiseDate && p.due > 0 && <span className="text-xs text-amber-300 block">Due by {invoice.duePromiseDate}</span>}
       </div>
       <span className="text-xs font-mono text-neutral-400">{invoice.invoiceNumber}</span>
     </div>
@@ -40,6 +41,37 @@ export const PayInvoicePanel = ({ invoice, onPaid }: { invoice: Invoice; onPaid?
     return <p role="status" className="text-sm text-emerald-400 flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />This invoice is fully paid.</p>;
   }
   if (p.loading) return <div className="space-y-4">{header}<p role="status" className="text-xs text-neutral-500">Loading payment options...</p></div>;
+
+  if (p.pendingDriver) {
+    return (
+      <div className="space-y-4">
+        {header}
+        <p role="status" className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-neutral-300">
+          <span className="text-sm font-semibold text-amber-300 flex items-center gap-2 mb-1"><Clock aria-hidden="true" className="w-4 h-4" />Payment received by our driver</span>
+          {inr(p.pendingDriver.amount)} by {p.pendingDriver.method} is being entered in our books. This invoice will show as paid shortly.
+        </p>
+      </div>
+    );
+  }
+
+  // Online payment switched off by the garage (backend ONLINE_PAYMENTS=false): pay at handover.
+  if (p.config && !p.config.online) {
+    return (
+      <div className="space-y-4 text-xs">
+        {header}
+        <section aria-labelledby={`pay-handover-${invoice.id}`} className="p-4 rounded-xl bg-black/50 border border-white/5 space-y-2">
+          <h4 id={`pay-handover-${invoice.id}`} className="text-sm font-semibold text-white flex items-center gap-2">
+            <HandCoins aria-hidden="true" className="w-4 h-4 text-[#ff5500]" /> Pay when you get your car back
+          </h4>
+          <ul className="list-disc list-inside text-neutral-300 space-y-1">
+            <li><strong className="text-white">Pickup &amp; drop:</strong> pay our driver by cash or UPI when the car is delivered.</li>
+            <li><strong className="text-white">At the workshop:</strong> pay at the counter by cash, UPI or card.</li>
+          </ul>
+          <p className="text-neutral-500">No online payment needed. You'll get a notification once the payment is recorded.</p>
+        </section>
+      </div>
+    );
+  }
 
   if (p.pendingClaim) {
     return (

@@ -8,6 +8,8 @@ import pytest
 _tmp = Path(tempfile.mkdtemp()) / "torqx_test.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}"
 os.environ["DEBUG"] = "true"
+# The UPI/Razorpay tests need online payments on; tests for "pay at handover" switch it off per test.
+os.environ["ONLINE_PAYMENTS"] = "true"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402

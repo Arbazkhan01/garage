@@ -92,6 +92,12 @@ export class BookingService {
     return booking;
   }
 
+  /** Money taken at the counter before the bill is made; it is applied to the invoice automatically. */
+  public static async recordAdvance(bookingId: string, method: string, amount: number, transactionId?: string): Promise<void> {
+    await Api.post(`/api/bookings/${bookingId}/advance`, { method, amount, transactionId: transactionId || undefined });
+    await DataStore.refresh();
+  }
+
   public static async assignTechnician(bookingId: string, technicianId: string): Promise<void> {
     await Api.post(`/api/bookings/${bookingId}/assign`, { technicianId });
     await DataStore.refresh();
