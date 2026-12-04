@@ -1,4 +1,4 @@
-"""Udhaar core: money before the bill, owner-approved credit, delivery gates, Baaki khata."""
+"""Credit core: money before the bill, owner-approved credit, delivery gates, Dues list."""
 from datetime import date, timedelta
 from itertools import count
 
@@ -32,12 +32,12 @@ def future(days: int = 7) -> str:
     return (date.today() + timedelta(days=days)).isoformat()
 
 
-def new_booking(client, name="Udhaar Customer", phone=None, email=None) -> dict:
+def new_booking(client, name="Credit Customer", phone=None, email=None) -> dict:
     n = next(_n)
     d = next(_day)
     sid = client.get("/api/services").json()[0]["id"]
     res = client.post("/api/bookings", json={
-        "customerName": name, "customerPhone": phone or f"+91 97000 {n:05d}", "customerEmail": email or f"udhaar{n}@example.com",
+        "customerName": name, "customerPhone": phone or f"+91 97000 {n:05d}", "customerEmail": email or f"credit{n}@example.com",
         "vehicleBrand": "Honda", "vehicleModel": "City", "vehicleRegNumber": f"MH 12 UD {n:04d}",
         "serviceId": sid, "serviceDate": (date.today() + timedelta(days=d)).isoformat(), "serviceTime": "11:30 AM - 01:30 PM",
     })
@@ -201,8 +201,8 @@ def test_counter_request_and_owner_approve(client, admin, outbox):
     assert req["status"] == "pending" and req["amount"] == inv["total"] and req["source"] == "counter"
 
     owner_notes = client.get("/api/notifications", headers=admin).json()
-    assert any(inv["invoiceNumber"] in n["message"] and "udhaar" in n["title"].lower() for n in owner_notes)
-    assert any("udhaar" in subject.lower() for _, subject, _ in outbox)
+    assert any(inv["invoiceNumber"] in n["message"] and "credit" in n["title"].lower() for n in owner_notes)
+    assert any("credit" in subject.lower() for _, subject, _ in outbox)
 
     listed = client.get("/api/due-approvals", params={"status": "pending"}, headers=admin).json()
     row = next(r for r in listed if r["id"] == req["id"])
@@ -386,7 +386,7 @@ def test_prebill_driver_money_counts_at_drop(client, admin):
 
 
 # ------------------------------------------------------------------ Task 5: driver asks the owner
-def test_driver_requests_udhaar_and_waits(client, admin, outbox):
+def test_driver_requests_credit_and_waits(client, admin, outbox):
     b, inv = unpaid_invoice(client, admin)
     driver, rid = driver_trip(client, admin, b["id"], upto="READY_FOR_DROP")
     t = task(client, driver, rid)
@@ -396,7 +396,7 @@ def test_driver_requests_udhaar_and_waits(client, admin, outbox):
     assert res.status_code == 200, res.text
     t = res.json()
     assert t["dueApproval"]["status"] == "pending" and t["dueApproval"]["requestedAt"]
-    assert any("udhaar" in subject.lower() for _, subject, _ in outbox)
+    assert any("credit" in subject.lower() for _, subject, _ in outbox)
     assert client.post(f"/api/driver/tasks/{rid}/advance", headers=driver, json={"status": "DELIVERED"}).status_code == 409
 
     row = next(a for a in client.get("/api/due-approvals", params={"status": "pending"}, headers=admin).json() if a["invoiceId"] == inv["id"])
@@ -416,7 +416,7 @@ def test_driver_sees_rejection_note(client, admin):
     assert t["dueApproval"]["status"] == "rejected" and t["dueApproval"]["decisionNote"] == "Bring the car back"
 
 
-def test_driver_udhaar_only_on_drop_leg(client, admin):
+def test_driver_credit_only_on_drop_leg(client, admin):
     b, inv = unpaid_invoice(client, admin)
     driver, rid = driver_trip(client, admin, b["id"], upto="VEHICLE_PICKED_UP")
     res = client.post(f"/api/driver/tasks/{rid}/due-approval", headers=driver, json={"reason": "x", "promiseDate": future(3)})
@@ -430,9 +430,9 @@ def test_driver_task_has_owner_phone(client, admin):
     assert phone and any(ch.isdigit() for ch in phone)
 
 
-# ------------------------------------------------------------------ Task 6: Baaki khata, booking badge, overdue alert
-def udhaar_on(client, admin, promise=None, **kw) -> tuple[dict, dict]:
-    """An invoice with ₹500 paid and the rest on approved udhaar."""
+# ------------------------------------------------------------------ Task 6: Dues list, booking badge, overdue alert
+def credit_on(client, admin, promise=None, **kw) -> tuple[dict, dict]:
+    """An invoice with ₹500 paid and the rest on approved credit."""
     b, inv = unpaid_invoice(client, admin, **kw)
     client.post(f"/api/invoices/{inv['id']}/pay", headers=admin, json={"method": "Cash at Counter", "amount": 500})
     req = ask(client, admin, inv["id"], promise=promise).json()
@@ -440,37 +440,37 @@ def udhaar_on(client, admin, promise=None, **kw) -> tuple[dict, dict]:
     return b, invoice(client, admin, inv["id"])
 
 
-def khata_row(client, admin, phone: str) -> dict | None:
+def dues_row(client, admin, phone: str) -> dict | None:
     digits = "".join(ch for ch in phone if ch.isdigit())[-10:]
     return next((c for c in client.get("/api/dues", headers=admin).json() if c["customerKey"] == digits), None)
 
 
-def test_khata_lists_only_approved_open_dues(client, admin):
-    b, inv = udhaar_on(client, admin, name="Khata One", phone="+91 95555 00001")
-    _, other = unpaid_invoice(client, admin, phone="+91 95555 00002")  # owing but no udhaar: not in the khata
-    row = khata_row(client, admin, b["customerPhone"])
-    assert row["customerName"] == "Khata One" and row["totalDue"] == inv["remainingAmount"] and row["overdue"] is False
+def test_dues_lists_only_approved_open_dues(client, admin):
+    b, inv = credit_on(client, admin, name="Dues One", phone="+91 95555 00001")
+    _, other = unpaid_invoice(client, admin, phone="+91 95555 00002")  # owing but no credit: not in the Dues list
+    row = dues_row(client, admin, b["customerPhone"])
+    assert row["customerName"] == "Dues One" and row["totalDue"] == inv["remainingAmount"] and row["overdue"] is False
     line = row["invoices"][0]
     assert line["invoiceNumber"] == inv["invoiceNumber"] and line["paid"] == 500 and line["promiseDate"] == future(7)
     assert line["approvedBy"] and line["daysSinceApproval"] == 0
-    assert khata_row(client, admin, "+91 95555 00002") is None
+    assert dues_row(client, admin, "+91 95555 00002") is None
 
 
-def test_khata_clears_after_payment(client, admin):
-    b, inv = udhaar_on(client, admin, phone="+91 95555 00003")
+def test_dues_clears_after_payment(client, admin):
+    b, inv = credit_on(client, admin, phone="+91 95555 00003")
     client.post(f"/api/invoices/{inv['id']}/pay", headers=admin, json={"method": "UPI", "amount": inv["remainingAmount"]})
-    assert khata_row(client, admin, b["customerPhone"]) is None
+    assert dues_row(client, admin, b["customerPhone"]) is None
 
 
 def test_dues_group_phone_formats(client, admin):
-    udhaar_on(client, admin, phone="+91 95555 00004")
-    udhaar_on(client, admin, phone="9555500004")
-    row = khata_row(client, admin, "9555500004")
+    credit_on(client, admin, phone="+91 95555 00004")
+    credit_on(client, admin, phone="9555500004")
+    row = dues_row(client, admin, "9555500004")
     assert len(row["invoices"]) == 2
 
 
 def test_booking_rows_show_customer_due(client, admin):
-    _, inv = udhaar_on(client, admin, phone="+91 95555 00005")
+    _, inv = credit_on(client, admin, phone="+91 95555 00005")
     nb = new_booking(client, phone="95555 00005")
     clean = new_booking(client)
     rows = client.get("/api/bookings", headers=admin).json()
@@ -490,12 +490,12 @@ def test_overdue_customer_booking_alerts_staff(client, admin):
     from app.database import SessionLocal
     from app.models import DueApproval
 
-    b, inv = udhaar_on(client, admin, name="Late Payer", phone="+91 95555 00006")
+    b, inv = credit_on(client, admin, name="Late Payer", phone="+91 95555 00006")
     with SessionLocal() as db:  # promise passed: make it yesterday
         for a in db.query(DueApproval).filter(DueApproval.invoice_id == inv["id"]):
             a.promise_date = (date.today() - timedelta(days=1)).isoformat()
         db.commit()
-    assert khata_row(client, admin, b["customerPhone"])["overdue"] is True
+    assert dues_row(client, admin, b["customerPhone"])["overdue"] is True
     new_booking(client, name="Late Payer", phone="9555500006")
     notes = client.get("/api/notifications", headers=admin).json()
     assert any("Late Payer" in n["message"] and "overdue" in n["message"].lower() for n in notes)
@@ -566,7 +566,7 @@ def test_invoice_payment_cancels_pending_request(client, admin):
     assert client.post(f"/api/due-approvals/{req['id']}/approve", headers=admin, json={}).status_code == 409
 
 
-def test_rejected_driver_money_after_delivery_shows_in_khata(client, admin):
+def test_rejected_driver_money_after_delivery_shows_in_dues(client, admin):
     """Review #5: the car left on driver money that the office then rejects: the debt must be visible."""
     b, inv = unpaid_invoice(client, admin)
     driver, rid = driver_trip(client, admin, b["id"], upto="READY_FOR_DROP")
@@ -574,8 +574,8 @@ def test_rejected_driver_money_after_delivery_shows_in_khata(client, admin):
     assert client.post(f"/api/driver/tasks/{rid}/advance", headers=driver, json={"status": "DELIVERED"}).status_code == 200
     row = pending_rows(client, admin, invoiceId=inv["id"])[0]
     assert client.post(f"/api/payments/{row['id']}/reject", headers=admin, json={"reason": "Cash not handed in"}).status_code == 200
-    khata = client.get("/api/dues", headers=admin).json()
-    owed = [i for c in khata for i in c["invoices"] if i["invoiceId"] == inv["id"]]
+    dues = client.get("/api/dues", headers=admin).json()
+    owed = [i for c in dues for i in c["invoices"] if i["invoiceId"] == inv["id"]]
     assert owed and owed[0]["remaining"] == inv["total"]
 
 
@@ -609,3 +609,338 @@ def test_verify_advance_larger_than_balance_flags_refund(client, admin):
     paid = client.get(f"/api/invoices/{inv['id']}/payments", headers=admin).json()
     assert any("refund" in (p.get("note") or "").lower() for p in paid)
     assert invoice(client, admin, inv["id"])["paidAmount"] == inv["total"]
+
+
+# ------------------------------------------------------------------ Part 2, Task 2: IST dates
+def _at_ist(monkeypatch, y, mo, d, h=1):
+    from datetime import datetime as _dt
+    from app.services import common
+    monkeypatch.setattr(common, "ist_now", lambda: _dt(y, mo, d, h, 0, tzinfo=common.IST))
+
+
+def test_stage_uses_ist_date(client, admin, monkeypatch):
+    """01:00 IST on 5 Dec is still 4 Dec in UTC: the promise check must use the IST date."""
+    _at_ist(monkeypatch, 2026, 12, 5)
+    _, inv = unpaid_invoice(client, admin)
+    assert ask(client, admin, inv["id"], promise="2026-12-04").status_code == 422
+    assert ask(client, admin, inv["id"], promise="2026-12-05").status_code == 201
+
+
+def test_overdue_uses_ist_date(client, admin, monkeypatch):
+    _at_ist(monkeypatch, 2026, 12, 4, 10)
+    b, inv = credit_on(client, admin, promise="2026-12-04", phone="+91 95555 00041")
+    _at_ist(monkeypatch, 2026, 12, 5, 1)
+    assert dues_row(client, admin, b["customerPhone"])["overdue"] is True
+
+
+# ------------------------------------------------------------------ Part 2, Task 3: settlement waivers
+def waive(client, headers, inv_id, amount, reason="Settled at handover", **extra):
+    return client.post(f"/api/invoices/{inv_id}/waive", headers=headers, json={"amount": amount, "reason": reason, **extra})
+
+
+def test_waive_part_keeps_cash_true(client, admin):
+    _, inv = unpaid_invoice(client, admin)
+    t = inv["total"]
+    client.post(f"/api/invoices/{inv['id']}/pay", headers=admin, json={"method": "Cash at Counter", "amount": t - 303})
+    res = waive(client, admin, inv["id"], 303)
+    assert res.status_code == 200, res.text
+    got = invoice(client, admin, inv["id"])
+    assert got["paidAmount"] == t - 303 and got["waivedAmount"] == 303
+    assert got["remainingAmount"] == 0 and got["paymentStatus"] == "settled"
+    rows = client.get(f"/api/invoices/{inv['id']}/payments", headers=admin).json()
+    assert all(r["amount"] != 303 for r in rows) and sum(r["amount"] for r in rows) == t - 303
+
+
+def test_only_credit_approve_can_waive(client, admin, customer):
+    manager = make_staff(client, admin, f"mgr.waive{next(_n)}@example.com", permissions=["invoices.manage", "invoices.view"])
+    _, inv = unpaid_invoice(client, admin)
+    assert waive(client, manager, inv["id"], 100).status_code == 403
+    assert waive(client, customer, inv["id"], 100).status_code == 403
+
+
+def test_waive_cap_excludes_pending_money(client, admin):
+    b, inv = unpaid_invoice(client, admin)
+    t = inv["total"]
+    driver, rid = driver_trip(client, admin, b["id"], upto="READY_FOR_DROP")
+    assert client.post(f"/api/driver/tasks/{rid}/collect", headers=driver, json={"method": "Cash", "amount": 500}).status_code == 201
+    assert waive(client, admin, inv["id"], t - 499).status_code == 422
+    assert waive(client, admin, inv["id"], t - 500).status_code == 200
+    row = pending_rows(client, admin, invoiceId=inv["id"])[0]
+    assert client.post(f"/api/payments/{row['id']}/verify", headers=admin).status_code == 200
+    assert invoice(client, admin, inv["id"])["paymentStatus"] == "settled"
+
+
+def test_waive_requires_reason(client, admin):
+    _, inv = unpaid_invoice(client, admin)
+    assert waive(client, admin, inv["id"], 100, reason="   ").status_code == 422
+
+
+def test_waive_same_request_id_once(client, admin):
+    _, inv = unpaid_invoice(client, admin)
+    assert waive(client, admin, inv["id"], 100, requestId="W-1").status_code == 200
+    assert waive(client, admin, inv["id"], 100, requestId="W-1").status_code == 200
+    got = invoice(client, admin, inv["id"])
+    assert got["waivedAmount"] == 100 and len(got["waivers"]) == 1
+
+
+def test_waive_lets_car_go(client, admin):
+    _, jc, inv = ready_job(client, admin)
+    assert waive(client, admin, inv["id"], inv["total"]).status_code == 200
+    assert deliver(client, admin, jc["id"]).status_code == 200
+
+
+def test_waive_cancels_pending_request(client, admin):
+    _, _, inv = ready_job(client, admin)
+    req = ask(client, admin, inv["id"]).json()
+    waive(client, admin, inv["id"], inv["total"])
+    pending = client.get("/api/due-approvals", params={"status": "pending"}, headers=admin).json()
+    assert all(a["id"] != req["id"] for a in pending)
+
+
+def test_waive_notifies_customer(client, admin, outbox):
+    _, inv = unpaid_invoice(client, admin)
+    waive(client, admin, inv["id"], 100)
+    waive(client, admin, inv["id"], inv["total"] - 100)
+    to_customer = [body for to, _, body in outbox if to == inv["customerEmail"]]
+    assert any("is still due" in body for body in to_customer)
+    assert any("settled" in body for body in to_customer)
+
+
+def test_undo_waiver_before_car_left(client, admin):
+    _, inv = unpaid_invoice(client, admin)
+    w = waive(client, admin, inv["id"], 300).json()["waivers"][0]
+    res = client.post(f"/api/invoices/{inv['id']}/waivers/{w['id']}/undo", headers=admin)
+    assert res.status_code == 200, res.text
+    got = invoice(client, admin, inv["id"])
+    assert got["remainingAmount"] == inv["total"] and got["waivedAmount"] == 0 and got["paymentStatus"] == "pending"
+    assert got["waivers"][0]["undoneAt"]
+
+
+def test_undo_after_car_left_creates_credit(client, admin):
+    from datetime import timedelta
+    from app.services import common
+
+    _, jc, inv = ready_job(client, admin)
+    w = waive(client, admin, inv["id"], inv["total"]).json()["waivers"][0]
+    assert deliver(client, admin, jc["id"]).status_code == 200
+    assert client.post(f"/api/invoices/{inv['id']}/waivers/{w['id']}/undo", headers=admin).status_code == 200
+    owed = [i for c in client.get("/api/dues", headers=admin).json() for i in c["invoices"] if i["invoiceId"] == inv["id"]]
+    assert owed and owed[0]["remaining"] == inv["total"]
+    assert owed[0]["promiseDate"] == (common.ist_today() + timedelta(days=7)).isoformat()
+    approved = client.get("/api/due-approvals", params={"status": "approved"}, headers=admin).json()
+    assert any(a["invoiceId"] == inv["id"] and a["source"] == "waiver_undone" for a in approved)
+
+
+# ------------------------------------------------------------------ Part 2, Task 4: past dues at handover
+def left_on_credit(client, admin, phone: str) -> dict:
+    """Bill A of a customer: ₹500 paid, the rest on approved credit, car delivered. Returns the fresh invoice."""
+    _, jc, inv = ready_job(client, admin, phone=phone)
+    client.post(f"/api/invoices/{inv['id']}/pay", headers=admin, json={"method": "Cash at Counter", "amount": 500})
+    req = ask(client, admin, inv["id"]).json()
+    client.post(f"/api/due-approvals/{req['id']}/approve", headers=admin, json={})
+    assert deliver(client, admin, jc["id"]).status_code == 200
+    return invoice(client, admin, inv["id"])
+
+
+def test_old_dues_block_next_handover(client, admin):
+    a = left_on_credit(client, admin, "+91 93333 00001")
+    _, jc, b = ready_job(client, admin, phone="+91 93333 00001")
+    client.post(f"/api/invoices/{b['id']}/pay", headers=admin, json={"method": "Cash at Counter"})
+    res = deliver(client, admin, jc["id"])
+    assert res.status_code == 409, res.text
+    body = res.json()
+    assert body["code"] == "DUE_NEEDS_APPROVAL" and body["totalOwed"] == a["remainingAmount"]
+    assert body["pastDues"][0]["invoiceId"] == a["id"]
+
+
+def test_paying_old_dues_at_handover_releases_car(client, admin):
+    a = left_on_credit(client, admin, "+91 93333 00002")
+    _, jc, b = ready_job(client, admin, phone="+91 93333 00002")
+    pay = {"method": "Cash at Counter", "amount": a["remainingAmount"] + b["total"], "transactionId": "HANDOVER-past-1"}
+    assert deliver(client, admin, jc["id"], payment=pay).status_code == 200
+    assert invoice(client, admin, a["id"])["paymentStatus"] == "paid"
+    assert invoice(client, admin, b["id"])["paymentStatus"] == "paid"
+
+
+def test_fresh_approval_must_cover_old_dues(client, admin):
+    a = left_on_credit(client, admin, "+91 93333 00003")
+    _, jc, b = ready_job(client, admin, phone="+91 93333 00003")
+    req = ask(client, admin, b["id"]).json()
+    assert req["amount"] == a["remainingAmount"] + b["total"]
+    client.post(f"/api/due-approvals/{req['id']}/approve", headers=admin, json={})
+    assert deliver(client, admin, jc["id"]).status_code == 200
+
+
+def test_cars_still_in_garage_are_not_past_dues(client, admin):
+    _, jc1, b1 = ready_job(client, admin, phone="+91 93333 00004")
+    _, jc2, b2 = ready_job(client, admin, phone="+91 93333 00004")
+    for b in (b1, b2):
+        req = ask(client, admin, b["id"]).json()
+        assert req["amount"] == b["total"]
+        client.post(f"/api/due-approvals/{req['id']}/approve", headers=admin, json={})
+    assert deliver(client, admin, jc1["id"]).status_code == 200
+    # b1's car has now left on credit, so it is old dues for b2: b2's own approval no longer covers the total.
+    res = deliver(client, admin, jc2["id"])
+    assert res.status_code == 409 and res.json()["pastDues"][0]["invoiceId"] == b1["id"]
+
+
+def test_past_dues_match_phone_formats(client, admin):
+    a = left_on_credit(client, admin, "+91 98221 44556")
+    _, jc, b = ready_job(client, admin, phone="9822144556")
+    client.post(f"/api/invoices/{b['id']}/pay", headers=admin, json={"method": "Cash at Counter"})
+    res = deliver(client, admin, jc["id"])
+    assert res.status_code == 409 and res.json()["pastDues"][0]["invoiceId"] == a["id"]
+
+
+def test_driver_collect_allocates_oldest_first(client, admin):
+    a = left_on_credit(client, admin, "+91 93333 00006")
+    bk, b = unpaid_invoice(client, admin, phone="+91 93333 00006")
+    driver, rid = driver_trip(client, admin, bk["id"], upto="READY_FOR_DROP")
+    t = task(client, driver, rid)
+    assert t["totalOwed"] == a["remainingAmount"] + b["total"] and t["pastDues"][0]["invoiceId"] == a["id"]
+    res = client.post(f"/api/driver/tasks/{rid}/collect", headers=driver,
+                      json={"method": "Cash", "amount": a["remainingAmount"] + b["total"]})
+    assert res.status_code == 201, res.text
+    assert [r["amount"] for r in pending_rows(client, admin, invoiceId=a["id"])] == [a["remainingAmount"]]
+    assert [r["amount"] for r in pending_rows(client, admin, invoiceId=b["id"])] == [b["total"]]
+    assert client.post(f"/api/driver/tasks/{rid}/advance", headers=driver, json={"status": "DELIVERED"}).status_code == 200
+
+
+def test_approval_list_shows_customer_open_dues(client, admin):
+    a = left_on_credit(client, admin, "+91 93333 00007")
+    _, _, b = ready_job(client, admin, phone="+91 93333 00007")
+    req = ask(client, admin, b["id"]).json()
+    row = next(x for x in client.get("/api/due-approvals", params={"status": "pending"}, headers=admin).json() if x["id"] == req["id"])
+    assert row["customerOpenDues"]["total"] == a["remainingAmount"]
+
+
+# ------------------------------------------------------------------ Part 2, Task 5: booking warnings
+def test_booking_row_shows_waived_before(client, admin, customer):
+    _, inv = unpaid_invoice(client, admin, phone="+91 92222 00001")
+    waive(client, admin, inv["id"], 303)
+    nb = new_booking(client, phone="9222200001")
+    rows = client.get("/api/bookings", headers=admin).json()
+    assert next(r for r in rows if r["id"] == nb["id"])["customerWaived"] == 303
+    assert all("customerWaived" not in r for r in client.get("/api/bookings", headers=customer).json())
+
+
+def test_booking_alert_for_any_open_dues(client, admin):
+    credit_on(client, admin, name="Not Late Yet", phone="+91 92222 00002", promise=future(10))
+    new_booking(client, name="Not Late Yet", phone="9222200002")
+    notes = client.get("/api/notifications", headers=admin).json()
+    assert any("Not Late Yet" in n["message"] and "owes" in n["message"] for n in notes)
+
+
+def test_handover_status_shows_old_dues_before_payment(client, admin):
+    """Task 9: the counter dialog shows old dues before any money is taken."""
+    desk = make_staff(client, admin, f"desk.status{next(_n)}@example.com", permissions=["jobcards.manage"])
+    a = left_on_credit(client, admin, "+91 93333 00008")
+    _, _, b = ready_job(client, admin, phone="+91 93333 00008")
+    res = client.get(f"/api/invoices/{b['id']}/handover-status", headers=desk)
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["uncovered"] == b["total"] and body["totalOwed"] == a["remainingAmount"] + b["total"]
+    assert body["pastDues"][0]["invoiceId"] == a["id"] and body["latestApproval"] is None
+
+
+# ------------------------------------------------------------------ Part 2 final review fixes
+def test_owner_can_approve_when_only_old_dues_remain(client, admin):
+    """Review #1: bill B paid, old bill A owed: the owner's approval must go through and release B."""
+    a = left_on_credit(client, admin, "+91 93333 00011")
+    _, jc, b = ready_job(client, admin, phone="+91 93333 00011")
+    client.post(f"/api/invoices/{b['id']}/pay", headers=admin, json={"method": "Cash at Counter"})
+    req = ask(client, admin, b["id"]).json()
+    assert req["amount"] == a["remainingAmount"]
+    assert client.post(f"/api/due-approvals/{req['id']}/approve", headers=admin, json={}).status_code == 200
+    assert deliver(client, admin, jc["id"]).status_code == 200
+
+
+def _drop_with_old_dues(client, admin, phone):
+    a = left_on_credit(client, admin, phone)
+    bk, b = unpaid_invoice(client, admin, phone=phone)
+    driver, rid = driver_trip(client, admin, bk["id"], upto="READY_FOR_DROP")
+    return a, b, driver, rid
+
+
+def test_driver_upi_reference_kept_unchanged(client, admin):
+    """Review #2: the bank UTR on the row staff verify is exactly what the driver typed."""
+    a, b, driver, rid = _drop_with_old_dues(client, admin, "+91 93333 00012")
+    res = client.post(f"/api/driver/tasks/{rid}/collect", headers=driver, json={
+        "method": "UPI", "amount": a["remainingAmount"] + b["total"], "reference": "512345678901", "requestId": "COL-1"})
+    assert res.status_code == 201, res.text
+    rows = pending_rows(client, admin, invoiceId=a["id"]) + pending_rows(client, admin, invoiceId=b["id"])
+    assert [r.get("utr") for r in rows].count("512345678901") == 1
+    assert all((r.get("utr") or "512345678901") == "512345678901" for r in rows)
+
+
+def test_reused_upi_reference_refused(client, admin):
+    """Review #3: the same UTR on another bill is refused, not silently 'recorded'."""
+    _, b1 = unpaid_invoice(client, admin)
+    bk2, b2 = unpaid_invoice(client, admin)
+    bk1 = next(x for x in client.get("/api/bookings", headers=admin).json() if x["id"] == b1["bookingId"])
+    d1, r1 = driver_trip(client, admin, bk1["id"], upto="READY_FOR_DROP")
+    d2, r2 = driver_trip(client, admin, bk2["id"], upto="READY_FOR_DROP")
+    body = {"method": "UPI", "amount": 100, "reference": "599999999999"}
+    assert client.post(f"/api/driver/tasks/{r1}/collect", headers=d1, json={**body, "requestId": "A"}).status_code == 201
+    assert client.post(f"/api/driver/tasks/{r2}/collect", headers=d2, json={**body, "requestId": "B"}).status_code == 409
+
+
+def test_driver_cash_retry_not_recorded_twice(client, admin):
+    """Review #4: a repeated cash collection that only covers old dues must not land on this bill."""
+    a, b, driver, rid = _drop_with_old_dues(client, admin, "+91 93333 00014")
+    body = {"method": "Cash", "amount": a["remainingAmount"]}
+    assert client.post(f"/api/driver/tasks/{rid}/collect", headers=driver, json=body).status_code == 201
+    assert client.post(f"/api/driver/tasks/{rid}/collect", headers=driver, json=body).status_code == 409
+    assert pending_rows(client, admin, invoiceId=b["id"]) == []
+
+
+def test_driver_retry_with_same_request_id_is_safe(client, admin):
+    a, b, driver, rid = _drop_with_old_dues(client, admin, "+91 93333 00015")
+    body = {"method": "Cash", "amount": a["remainingAmount"] + b["total"], "requestId": "COL-retry"}
+    assert client.post(f"/api/driver/tasks/{rid}/collect", headers=driver, json=body).status_code == 201
+    assert client.post(f"/api/driver/tasks/{rid}/collect", headers=driver, json=body).status_code == 201
+    assert len(pending_rows(client, admin, invoiceId=a["id"])) == 1 and len(pending_rows(client, admin, invoiceId=b["id"])) == 1
+
+
+def test_stale_razorpay_order_does_not_block_handover(client, admin):
+    """Review #5: an abandoned checkout must not make the counter's full payment 'more than owed'."""
+    from datetime import datetime, timedelta
+    from app.database import SessionLocal
+    from app.models import Payment
+
+    _, jc, inv = ready_job(client, admin)
+    with SessionLocal() as db:
+        db.add(Payment(id=f"pay-stale-{next(_n)}", invoice_id=inv["id"], booking_id=inv["bookingId"], amount=inv["total"],
+                       method="Razorpay", transaction_id=f"order_stale_{next(_n)}", status="pending", gateway="razorpay",
+                       created_at=datetime.utcnow() - timedelta(hours=3)))
+        db.commit()
+    res = deliver(client, admin, jc["id"], payment={"method": "Cash at Counter", "amount": inv["total"]})
+    assert res.status_code == 200, res.text
+    assert waive(client, admin, unpaid_invoice(client, admin)[1]["id"], 1).status_code == 200
+
+
+def test_pending_upi_claim_does_not_shrink_counter_payment(client, admin, monkeypatch):
+    """Review #5: the gate and the allocation agree on what is owed (only driver money counts as covered)."""
+    monkeypatch.setattr(get_settings(), "online_payments", True)
+    _, jc, inv = ready_job(client, admin)
+    cust_claim = client.post(f"/api/invoices/{inv['id']}/upi-claim", headers=admin, json={"utr": f"5{next(_n):011d}", "amount": 500})
+    assert cust_claim.status_code in (200, 201), cust_claim.text
+    status = client.get(f"/api/invoices/{inv['id']}/handover-status", headers=admin).json()
+    res = deliver(client, admin, jc["id"], payment={"method": "Cash at Counter", "amount": status["totalOwed"]})
+    assert res.status_code == 200, res.text
+
+
+def test_customer_cannot_see_waiver_reasons(client, admin):
+    """Review #8: the owner's private reason stays private."""
+    cust = login(client, "vikram@torqx.com")
+    sid = client.get("/api/services").json()[0]["id"]
+    me = client.get("/api/auth/me", headers=cust).json()
+    bk = client.post("/api/bookings", headers=cust, json={
+        "customerName": me["name"], "customerPhone": me.get("phone") or "+91 90000 11111", "customerEmail": me["email"],
+        "vehicleBrand": "Honda", "vehicleModel": "City", "vehicleRegNumber": f"MH 12 WV {next(_n):04d}", "serviceId": sid,
+        "serviceDate": (date.today() + timedelta(days=next(_day))).isoformat(), "serviceTime": "11:30 AM - 01:30 PM"}).json()
+    inv = make_invoice(client, admin, bk["id"])
+    assert waive(client, admin, inv["id"], 1, reason="Private note").status_code == 200
+    got = client.get(f"/api/invoices/{inv['id']}", headers=cust).json()
+    assert "waivers" not in got and got["waivedAmount"] == 1
+    assert client.get(f"/api/invoices/{inv['id']}", headers=admin).json()["waivers"]

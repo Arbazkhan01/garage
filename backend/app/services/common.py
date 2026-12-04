@@ -33,6 +33,11 @@ def ist_now() -> datetime:
     return datetime.now(IST)
 
 
+def ist_today():
+    """Today's date at the garage (India), whatever the server's time zone. Used for promises, overdue, reminders."""
+    return ist_now().date()
+
+
 def note_stamp(text: str) -> str:
     """Job card note line: '[09:32:10 AM] text' (workshop local time)."""
     return f"[{ist_now().strftime('%I:%M:%S %p')}] {text}"

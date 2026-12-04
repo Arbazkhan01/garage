@@ -9,10 +9,10 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const CALL_AFTER_MS = 10 * 60_000;
 
 /**
- * At the door with money still owed: the car may only be left with the owner's udhaar approval.
+ * At the door with money still owed: the car may only be left with the owner's credit approval.
  * The driver asks here and waits; after 10 minutes the owner's number appears.
  */
-export const DriverUdhaarRequest = ({ task, m }: { task: DriverTask; m: DriverModel }) => {
+export const DriverCreditRequest = ({ task, m }: { task: DriverTask; m: DriverModel }) => {
   const [reason, setReason] = useState('');
   const [promiseDate, setPromiseDate] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -29,13 +29,14 @@ export const DriverUdhaarRequest = ({ task, m }: { task: DriverTask; m: DriverMo
     return () => window.clearInterval(t);
   }, [status]);
 
-  if (task.status !== 'READY_FOR_DROP' || task.uncovered === null || task.uncovered <= 0) return null;
+  const owed = task.totalOwed ?? task.uncovered;
+  if (task.status !== 'READY_FOR_DROP' || owed === null || owed <= 0) return null;
 
   if (status === 'approved') {
     return (
       <p role="status" className="text-xs text-emerald-400 rounded-lg bg-emerald-500/10 border border-emerald-500/25 p-3 flex gap-2">
         <ShieldCheck aria-hidden="true" className="w-4 h-4 shrink-0" />
-        Owner approved udhaar: {inr(task.uncovered)} to be paid by {approval!.promiseDate}. You can hand over the car.
+        Owner approved credit: {inr(owed)} to be paid by {approval!.promiseDate}. You can hand over the car.
       </p>
     );
   }
@@ -60,7 +61,7 @@ export const DriverUdhaarRequest = ({ task, m }: { task: DriverTask; m: DriverMo
     if (!reason.trim()) return setError('Write why the customer cannot pay it all now.');
     if (!promiseDate) return setError('Pick the date they promised to pay by.');
     setError(null);
-    m.requestUdhaar(task, reason.trim(), promiseDate);
+    m.requestCredit(task, reason.trim(), promiseDate);
   };
 
   const id = (s: string) => `${s}-${task.id}`;
@@ -71,7 +72,7 @@ export const DriverUdhaarRequest = ({ task, m }: { task: DriverTask; m: DriverMo
           Owner said no{approval?.decisionNote ? `: ${approval.decisionNote}` : ''}. Bring the car back or collect the full amount.
         </p>
       )}
-      <p className="text-xs text-amber-300 font-semibold">{inr(task.uncovered)} still owed. The car can only be left with the owner's udhaar approval.</p>
+      <p className="text-xs text-amber-300 font-semibold">{inr(owed)} still owed{task.pastDues?.length ? ' (including old bills)' : ''}. The car can only be left with the owner's credit approval.</p>
       <label htmlFor={id('reason')} className="block text-xs text-neutral-400">Why can't they pay it all now?</label>
       <input id={id('reason')} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Will pay on salary day"
         className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5500]/60" />
@@ -80,7 +81,7 @@ export const DriverUdhaarRequest = ({ task, m }: { task: DriverTask; m: DriverMo
         className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5500]/60" />
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
       <button type="submit" disabled={busy} className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold disabled:opacity-60">
-        {busy ? 'Sending...' : status === 'rejected' ? 'Ask the owner again' : 'Ask owner for udhaar'}
+        {busy ? 'Sending...' : status === 'rejected' ? 'Ask the owner again' : 'Ask owner for credit'}
       </button>
     </form>
   );

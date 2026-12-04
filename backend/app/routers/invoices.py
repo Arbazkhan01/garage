@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 from ..access import forbid, user_booking_ids
 from ..database import get_db
 from ..deps import get_current_user, require_permission
-from ..models import Invoice, JobCard, Payment, User
+from ..models import Invoice, InvoiceWaiver, JobCard, Payment, User
 from ..permissions import CUSTOMER, has_permission
 from ..config import get_settings
-from ..schemas import DueRequestIn, PayInvoiceIn, UpiClaimIn
+from ..schemas import DueRequestIn, PayInvoiceIn, UpiClaimIn, WaiveIn
 from ..services import dues, invoices, mailer, razorpay
 from ..services.common import ServiceError
 from ..utils import serialize, serialize_many
@@ -44,7 +44,7 @@ def list_invoices(payment_status: str | None = None, user: User = Depends(get_cu
 
 
 def _with_promises(db: Session, rows: list[Invoice]) -> list[dict]:
-    """Invoices plus `duePromiseDate` when an approved udhaar is still open."""
+    """Invoices plus `duePromiseDate` when an approved credit is still open."""
     promises = dues.promise_dates(db, rows)
     out = []
     for inv in rows:
@@ -55,15 +55,58 @@ def _with_promises(db: Session, rows: list[Invoice]) -> list[dict]:
     return out
 
 
+def _detail(db: Session, inv: Invoice, user: User) -> dict:
+    data = _with_promises(db, [inv])[0]
+    if user.role != CUSTOMER:  # the owner's reasons are internal notes
+        data["waivers"] = serialize_many(dues.waivers_for(db, inv))
+    return data
+
+
 @router.get("/{ref}")
 def get_invoice(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return _with_promises(db, [_get(db, user, ref)])[0]
+    return _detail(db, _get(db, user, ref), user)
+
+
+def _find(db: Session, ref: str) -> Invoice:
+    inv = db.scalar(select(Invoice).where((Invoice.id == ref) | (Invoice.invoice_number == ref)))
+    if inv is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found")
+    return inv
+
+
+def _mail_customer(background: BackgroundTasks, db: Session, inv: Invoice) -> None:
+    if mailer.enabled() and inv.customer_email:
+        background.add_task(mailer.send, inv.customer_email, *dues.waiver_message(db, inv))
+
+
+@router.post("/{ref}/waive")
+def waive(ref: str, body: WaiveIn, background: BackgroundTasks,
+          owner: User = Depends(require_permission("credit.approve")), db: Session = Depends(get_db)):
+    """Owner only: let part (or all) of the balance go as a settlement. Cash figures don't change."""
+    inv = _find(db, ref)
+    dues.waive(db, inv, body.amount, body.reason, owner, body.request_id)
+    db.commit()
+    _mail_customer(background, db, inv)
+    return _detail(db, inv, owner)
+
+
+@router.post("/{ref}/waivers/{waiver_id}/undo")
+def undo_waiver(ref: str, waiver_id: str, background: BackgroundTasks,
+                owner: User = Depends(require_permission("credit.approve")), db: Session = Depends(get_db)):
+    inv = _find(db, ref)
+    waiver = db.get(InvoiceWaiver, waiver_id)
+    if waiver is None or waiver.invoice_id != inv.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Waiver not found")
+    dues.undo_waiver(db, waiver, owner)
+    db.commit()
+    _mail_customer(background, db, inv)
+    return _detail(db, inv, owner)
 
 
 @router.get("/{ref}/due-approval")
 def latest_due_approval(ref: str, staff: User = Depends(require_permission("invoices.manage", "jobcards.manage")),
                         db: Session = Depends(get_db)):
-    """Counter: the open or decided udhaar request on this bill (null if none), so a reopened dialog resumes it."""
+    """Counter: the open or decided credit request on this bill (null if none), so a reopened dialog resumes it."""
     inv = db.scalar(select(Invoice).where((Invoice.id == ref) | (Invoice.invoice_number == ref)))
     if inv is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found")
@@ -71,11 +114,21 @@ def latest_due_approval(ref: str, staff: User = Depends(require_permission("invo
     return serialize(approval) if approval else None
 
 
+@router.get("/{ref}/handover-status")
+def handover_status(ref: str, staff: User = Depends(require_permission("invoices.manage", "jobcards.manage")),
+                    db: Session = Depends(get_db)):
+    """Counter: what must be paid or approved before this car goes (this bill + the customer's old dues)."""
+    inv = _find(db, ref)
+    approval = dues.latest_for_counter(db, inv)
+    return {"uncovered": dues.uncovered(db, inv), "totalOwed": dues.total_owed(db, inv),
+            "pastDues": dues.past_dues(db, inv), "latestApproval": serialize(approval) if approval else None}
+
+
 @router.post("/{ref}/due-approval", status_code=status.HTTP_201_CREATED)
 def request_due_approval(ref: str, body: DueRequestIn, background: BackgroundTasks,
                          staff: User = Depends(require_permission("invoices.manage", "jobcards.manage")),
                          db: Session = Depends(get_db)):
-    """Counter: the customer can't pay everything now; ask the owner to let the car go on udhaar."""
+    """Counter: the customer can't pay everything now; ask the owner to let the car go on credit."""
     # Delivery desk (jobcards.manage) may not hold invoices.view; the permission check above is the gate.
     inv = db.scalar(select(Invoice).where((Invoice.id == ref) | (Invoice.invoice_number == ref)))
     if inv is None:
@@ -135,7 +188,7 @@ def razorpay_order(ref: str, user: User = Depends(get_current_user), db: Session
     inv = _get(db, user, ref)
     _payer(db, user, inv)
     remaining = inv.remaining_amount if inv.remaining_amount is not None else inv.total - (inv.paid_amount or 0)
-    if remaining <= 0 or inv.payment_status.lower() == "paid":
+    if remaining <= 0 or invoices.is_closed(inv):
         raise ServiceError("Invoice is already fully paid", 409)
     if db.scalar(select(Payment.id).where(Payment.invoice_id == inv.id, Payment.gateway == "upi", Payment.status == "pending")):
         raise ServiceError("A UPI payment for this invoice is waiting for the garage to confirm it", 409)

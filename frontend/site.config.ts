@@ -88,7 +88,8 @@ export const SITE_CONFIG = {
   ],
 
   /** UPI ID shown on the payment screen and QR code. */
-  upiId: 'caronmechanic@upi',
+  // upiId: 'caronmechanic@upi',
+  upiId: 'caronmechanic@ibl',
 
   /** Areas you serve; used for Google local search data. */
   serviceAreas: [

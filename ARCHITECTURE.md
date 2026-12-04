@@ -127,7 +127,7 @@ Clicking a service card pre-selects it in `BookingSection` and smooth-scrolls to
 **Platform**: each is a short shell file in `components/` plus a subfolder holding its pieces:
 | Component | Subfolder | Purpose |
 |---|---|---|
-| `AdminDashboard` | `admin/` | Bookings, job cards, technicians (stats, shifts)/bays, inventory, part requests, invoices (UPI payments to verify, counter payments), pickup/drop (assign driver), Baaki khata (udhaar owed) + owner's udhaar approvals, advances, pricing editor, coupons, reviews, audit log, Staff & access (owner only) |
+| `AdminDashboard` | `admin/` | Bookings, job cards, technicians (stats, shifts)/bays, inventory, part requests, invoices (UPI payments to verify, counter payments), pickup/drop (assign driver), Dues list (money owed, Remind today WhatsApp list, Call personally, owner's waivers) + owner's credit approvals, advances, pricing editor, coupons, reviews, audit log, Staff & access (owner only) |
 | `CustomerDashboard` | `customer/` | My vehicles, bookings, quotes approval, invoices/payments, notifications, service history |
 | `BookingWizard` | `booking/` | Multi-step booking: vehicle → service → add-ons → slot → pickup/drop → price breakdown + coupon |
 | `ServiceTracker` | `tracker/` | Public live status timeline, inspection report, quote, invoice for one booking |
@@ -215,7 +215,7 @@ Once the backend is live, **the database is the source of truth** for prices, co
 Python 3.11 · FastAPI · SQLAlchemy 2 · MySQL 8 · JWT (PyJWT) + bcrypt. Details and endpoint list: [backend/README.md](backend/README.md).
 
 - **Schema changes** go through Alembic migrations (`backend/alembic/versions/`); the API never creates tables and refuses to start with `DEBUG=false` if the DB is behind.
-- **Tables**: users, vehicles, bookings, inspections, quotations, job_cards, quality_checks, invoices, payments, due_approvals, inventory_parts, part_requests, technicians, service_bays, pickup_drop_requests, notifications, audit_logs, service_history, plus the catalogue (catalog_services, addons, vehicle_brands, service_packages, coupons, active_offers, reviews, settings). Nested structures (line items, price breakdown, inspection categories) are JSON columns.
+- **Tables**: users, vehicles, bookings, inspections, quotations, job_cards, quality_checks, invoices, payments, due_approvals, invoice_waivers, due_reminders, inventory_parts, part_requests, technicians, service_bays, pickup_drop_requests, notifications, audit_logs, service_history, plus the catalogue (catalog_services, addons, vehicle_brands, service_packages, coupons, active_offers, reviews, settings). Nested structures (line items, price breakdown, inspection categories) are JSON columns.
 - **Services** (`backend/app/services/`) are ports of the frontend services: `state_machine` ↔ `serviceStateMachine`, `pricing` ↔ `pricingService`, `jobcards` ↔ `jobCardService`, `inventory`, `invoices`, `bookings`. JSON is camelCase and matches `frontend/src/types.ts`.
 - **Security**: bcrypt password hashes, JWT bearer tokens, permission + ownership checks on every route (a test calls every endpoint as a staff account with no permissions and expects a refusal), self-registration is always `customer`, server-side pricing, row-locked stock and bay allocation.
 - **Seed data** is exported from `frontend/src/data/*` by `backend/scripts/export_seed_data.mts` into `backend/seed_data/seed.json`, then loaded by `python -m scripts.seed`.

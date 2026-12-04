@@ -35,7 +35,7 @@ def advance(db: Session, req: PickupDropRequest, status: str, actor: User, notes
     if status not in ("REQUESTED", "DRIVER_ASSIGNED") and not req.driver_name:
         raise ServiceError("Assign a driver first", 409)
     if status == "DELIVERED" and req.status != "DELIVERED":
-        # Same rule as the counter: the car goes back only when paid, covered by driver money, or udhaar approved.
+        # Same rule as the counter: the car goes back only when paid, covered by driver money, or credit approved.
         bill = invoices.find_for_booking(db, req.booking_id)
         dues.assert_covered(db, bill, missing_invoice="The bill for this car isn't made yet. Call the workshop.")
         dues.cancel_pending(db, bill)

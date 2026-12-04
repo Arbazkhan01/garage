@@ -31,7 +31,7 @@ export const AdminDueApprovals = () => {
     try {
       if (ok) await DueService.approve(a.id, note);
       else await DueService.reject(a.id, note);
-      showToast(ok ? `Udhaar approved for ${a.customerName ?? a.bookingId}` : 'Udhaar refused');
+      showToast(ok ? `Credit approved for ${a.customerName ?? a.bookingId}` : 'Credit refused');
       await load();
     } catch (err) {
       reportError(err);
@@ -43,7 +43,7 @@ export const AdminDueApprovals = () => {
   return (
     <section aria-labelledby="due-approvals-title" className="bg-amber-500/[0.06] border border-amber-500/30 rounded-xl p-4 sm:p-5 space-y-3">
       <h2 id="due-approvals-title" className="text-base font-bold text-amber-300 flex items-center gap-2">
-        <HandCoins aria-hidden="true" className="w-5 h-5" />Udhaar waiting for you ({items.length})
+        <HandCoins aria-hidden="true" className="w-5 h-5" />Credit requests ({items.length})
       </h2>
       {items.map((a) => (
         <article key={a.id} className="bg-black/40 rounded-lg p-3 space-y-2 text-xs">
@@ -58,6 +58,11 @@ export const AdminDueApprovals = () => {
               <p className="text-neutral-400">pays by {a.promiseDate}</p>
             </div>
           </div>
+          {a.customerOpenDues && (
+            <p role="note" className="text-red-300 font-semibold">
+              Already owes {inr(a.customerOpenDues.total)} on earlier bills{a.customerOpenDues.daysLate > 0 ? `, ${a.customerOpenDues.daysLate} days late` : ''}. This request includes it.
+            </p>
+          )}
           <p className="text-neutral-300">“{a.reason}”</p>
           <p className="text-neutral-500">Asked by {a.requestedByName} ({a.source === 'driver' ? 'driver at the door' : 'counter'})</p>
           <label htmlFor={`due-note-${a.id}`} className="sr-only">Note for the person who asked</label>

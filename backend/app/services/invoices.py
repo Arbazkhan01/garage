@@ -1,7 +1,9 @@
 """Invoice generation and payments (port of frontend/src/services/invoiceService.ts)."""
 from datetime import date
 
-from sqlalchemy import or_, select
+from datetime import timedelta
+
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..config import GSTIN, SAC_CODE
@@ -126,30 +128,67 @@ def create_from_job_card(db: Session, jc: JobCard) -> Invoice:
 
 
 def _remaining(invoice: Invoice) -> int:
-    return invoice.remaining_amount if invoice.remaining_amount is not None else invoice.total - (invoice.paid_amount or 0)
+    """What is still owed: total minus real money received minus what the owner waived."""
+    return max(0, (invoice.total or 0) - (invoice.paid_amount or 0) - (invoice.waived_amount or 0))
 
 
 remaining = _remaining  # public name for the routers
 
 
+CLOSED = ("paid", "settled")  # nothing more to collect (settled = closed with a waiver)
+
+
+def is_closed(invoice: Invoice) -> bool:
+    return (invoice.payment_status or "").lower() in CLOSED
+
+
 def _sync_job_card(db: Session, invoice: Invoice) -> None:
     jc = db.scalar(select(JobCard).where(JobCard.booking_id == invoice.booking_id))
     if jc:
-        jc.payment_status = "PAID" if invoice.payment_status == "paid" else "PARTIAL" if invoice.paid_amount else jc.payment_status
+        jc.payment_status = "PAID" if is_closed(invoice) else "PARTIAL" if invoice.paid_amount else jc.payment_status
+
+
+def refresh_status(db: Session, invoice: Invoice) -> None:
+    """Recompute the stored balance and status after money or a waiver changed (the only place that sets them)."""
+    invoice.remaining_amount = _remaining(invoice)
+    if invoice.remaining_amount <= 0:
+        invoice.payment_status = "settled" if (invoice.waived_amount or 0) > 0 else "paid"
+    elif (invoice.paid_amount or 0) > 0 or (invoice.waived_amount or 0) > 0:
+        invoice.payment_status = "partially_paid"
+    else:
+        invoice.payment_status = "pending"
+    _sync_job_card(db, invoice)
+
+
+STALE_CHECKOUT = timedelta(minutes=30)  # a Razorpay order still pending after this was abandoned
+
+
+def driver_held(db: Session, invoice: Invoice) -> int:
+    """Money for this bill in a driver's hand, not confirmed yet. Counts as covered at handover (dues.uncovered)."""
+    return db.scalar(
+        select(func.coalesce(func.sum(Payment.amount), 0))
+        .where(Payment.invoice_id == invoice.id, Payment.gateway == "driver", Payment.status == "pending")
+    ) or 0
+
+
+def pending_money(db: Session, invoice: Invoice) -> int:
+    """Money on its way and not confirmed: driver collections, UPI claims, Razorpay checkouts still open (used to cap
+    waivers). A checkout older than STALE_CHECKOUT was abandoned and doesn't count."""
+    fresh = utcnow() - STALE_CHECKOUT
+    rows = db.execute(select(Payment.amount, Payment.gateway, Payment.created_at)
+                      .where(Payment.invoice_id == invoice.id, Payment.status == "pending"))
+    return sum(a for a, gateway, created in rows if gateway != "razorpay" or (created and created >= fresh))
 
 
 def _settle(db: Session, invoice: Invoice, payment: Payment, actor_role: str, actor_name: str) -> None:
     """Move money onto the invoice. Every successful payment (counter, verified UPI, Razorpay) goes through here."""
-    new_paid = (invoice.paid_amount or 0) + payment.amount
-    invoice.paid_amount = new_paid
-    invoice.remaining_amount = max(0, invoice.total - new_paid)
+    invoice.paid_amount = (invoice.paid_amount or 0) + payment.amount
     invoice.payment_method = payment.method
     invoice.transaction_id = payment.transaction_id
     invoice.paid_at = iso(utcnow())
-    invoice.payment_status = "paid" if invoice.remaining_amount <= 0 else "partially_paid"
+    refresh_status(db, invoice)
     payment.status = "success"
-    _sync_job_card(db, invoice)
-    # Paid some other way while an udhaar request waits: the owner no longer needs to decide it.
+    # Paid some other way while a credit request waits: the owner no longer needs to decide it.
     from . import dues  # local import: dues imports this module
     if dues.uncovered(db, invoice) <= 0:
         dues.cancel_pending(db, invoice)
@@ -181,7 +220,7 @@ def pay_invoice(
         return invoice
 
     remaining = _remaining(invoice)
-    if remaining <= 0 or invoice.payment_status.lower() == "paid":
+    if remaining <= 0 or is_closed(invoice):
         raise ServiceError("Invoice is already fully paid", 409)
 
     payment = Payment(
@@ -202,7 +241,7 @@ def _utr_taken(db: Session, utr: str) -> bool:
 def claim_upi(db: Session, invoice: Invoice, utr: str, amount: int | None, customer_name: str) -> Payment:
     db.refresh(invoice, with_for_update=True)
     remaining = _remaining(invoice)
-    if remaining <= 0 or invoice.payment_status.lower() == "paid":
+    if remaining <= 0 or is_closed(invoice):
         raise ServiceError("Invoice is already fully paid", 409)
     if amount is not None and amount > remaining:
         raise ServiceError(f"The balance due is ₹{inr(remaining)}; the amount can't be more than that", 422)
@@ -238,11 +277,12 @@ def pending_driver_collection(db: Session, invoice_id: str) -> Payment | None:
     ))
 
 
-def driver_collection(db: Session, invoice: Invoice, method: str, amount: int, reference: str | None, driver_name: str) -> Payment:
+def driver_collection(db: Session, invoice: Invoice, method: str, amount: int, reference: str | None, driver_name: str,
+                      transaction_id: str | None = None) -> Payment:
     """The driver took cash/UPI from the customer. Like a UPI claim, the invoice changes only when staff verify it."""
     db.refresh(invoice, with_for_update=True)
     remaining = _remaining(invoice)
-    if remaining <= 0 or invoice.payment_status.lower() == "paid":
+    if remaining <= 0 or is_closed(invoice):
         raise ServiceError("This invoice is already fully paid; don't collect anything", 409)
     if amount > remaining:
         raise ServiceError(f"The balance due is ₹{inr(remaining)}; the amount can't be more than that", 422)
@@ -254,7 +294,7 @@ def driver_collection(db: Session, invoice: Invoice, method: str, amount: int, r
 
     payment = Payment(
         id=new_id("pay"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=amount, method=method,
-        transaction_id=reference or f"DRV-{new_id('t').split('-')[1].upper()}",
+        transaction_id=transaction_id or reference or f"DRV-{new_id('t').split('-')[1].upper()}",
         status="pending", gateway="driver", utr=utr, payer_name=driver_name,
     )
     db.add(payment)
@@ -263,6 +303,52 @@ def driver_collection(db: Session, invoice: Invoice, method: str, amount: int, r
                   f"({invoice.customer_name}). Confirm it once the money reaches the garage.",
                   "warning", "/admin", permission="invoices.manage")
     return payment
+
+
+# ------------------------------------------------------------------ one amount over old bills + this bill
+def already_recorded(db: Session, invoice_ids: list[str], txn: str | None) -> bool:
+    """A payment with this client key (or its per-bill "-n" form) exists on these bills: the request is a retry."""
+    return bool(txn) and db.scalar(select(Payment.id).where(
+        Payment.invoice_id.in_(invoice_ids), or_(Payment.transaction_id == txn, Payment.transaction_id.like(f"{txn}-%")))) is not None
+
+
+def allocate(db: Session, invoice: Invoice, past: list[Invoice], method: str, amount: int, txn: str | None,
+             actor_name: str, actor_role: str = "staff", *, gateway: str, reference: str | None = None) -> list[Payment]:
+    """Money handed over for this car pays the customer's old bills first (oldest first), then this bill.
+
+    gateway "counter": settled at once (pay_invoice per bill). gateway "driver": one pending row per bill; `reference`
+    is the bank UPI reference, kept unchanged on the first row. `txn` is the client's idempotency key: a retry with
+    the same key on these bills records nothing new. Money beyond what is owed is refused.
+    """
+    bills = list(past) + [invoice]
+    ids = [b.id for b in bills]
+    if already_recorded(db, ids, txn):
+        return []  # same handover sent again
+    if gateway == "driver" and any(pending_driver_collection(db, i) for i in ids):
+        raise ServiceError("A collection for this customer is already waiting for the office to confirm it", 409)
+    left = amount
+    made: list[Payment] = []
+    for n, bill in enumerate(bills, 1):
+        if left <= 0:
+            break
+        db.refresh(bill, with_for_update=True)
+        take = min(left, _remaining(bill) - driver_held(db, bill))
+        if take <= 0:
+            continue
+        ref = f"{txn}-{n}" if txn and len(bills) > 1 else txn
+        if gateway == "counter":
+            pay_invoice(db, bill, method, take, ref, actor_name, actor_role=actor_role)
+        else:
+            first = not made
+            payment = driver_collection(db, bill, method, take, reference if first else None, actor_name, transaction_id=ref)
+            if not first and reference:
+                payment.note = f"Part of the same {method} payment (ref {reference})"
+            made.append(payment)
+            db.flush()
+        left -= take
+    if left > 0:
+        raise ServiceError(f"₹{inr(left)} is more than what is owed. Record only what the customer owes.", 422)
+    return made
 
 
 # ------------------------------------------------------------------ money before the bill (advance)
@@ -420,7 +506,7 @@ def capture_gateway_payment(db: Session, payment: Payment, gateway_payment_id: s
     return invoice
 
     remaining = invoice.remaining_amount if invoice.remaining_amount is not None else invoice.total - (invoice.paid_amount or 0)
-    if remaining <= 0 or invoice.payment_status.lower() == "paid":
+    if remaining <= 0 or is_closed(invoice):
         raise ServiceError("Invoice is already fully paid", 409)
 
     payment = min(amount, remaining) if amount else remaining

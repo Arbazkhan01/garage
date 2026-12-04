@@ -5,7 +5,7 @@ import { reportError, showToast } from '../../services/apiClient';
 import { DriverService, STEP_ACTION } from '../../services/driverService';
 
 const POLL_MS = 60_000;
-/** Faster while a driver waits at the door for the owner's udhaar decision. */
+/** Faster while a driver waits at the door for the owner's credit decision. */
 const WAITING_POLL_MS = 10_000;
 
 /** Local YYYY-MM-DD (trip dates are plain dates in the garage's time zone). */
@@ -37,7 +37,7 @@ export function useDriverDashboard() {
     load();
   }, [load]);
 
-  // New trips can be assigned while the driver is on the road; an udhaar decision is awaited more often.
+  // New trips can be assigned while the driver is on the road; a credit decision is awaited more often.
   const waiting = tasks.some((t) => t.dueApproval?.status === 'pending');
   useEffect(() => {
     const timer = window.setInterval(() => load(true), waiting ? WAITING_POLL_MS : POLL_MS);
@@ -61,12 +61,12 @@ export function useDriverDashboard() {
     }
   };
 
-  const collect = async (task: DriverTask, method: 'Cash' | 'UPI', amount: number, reference?: string) => {
+  const collect = async (task: DriverTask, method: 'Cash' | 'UPI', amount: number, reference?: string, requestId?: string) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusyId(task.id);
     try {
-      const updated = await DriverService.collect(task.id, method, amount, reference);
+      const updated = await DriverService.collect(task.id, method, amount, reference, requestId);
       setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       showToast(`Payment recorded: ₹${amount.toLocaleString('en-IN')} ${method} from ${task.customerName}`);
     } catch (err) {
@@ -78,12 +78,12 @@ export function useDriverDashboard() {
     }
   };
 
-  const requestUdhaar = async (task: DriverTask, reason: string, promiseDate: string) => {
+  const requestCredit = async (task: DriverTask, reason: string, promiseDate: string) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusyId(task.id);
     try {
-      const updated = await DriverService.requestUdhaar(task.id, reason, promiseDate);
+      const updated = await DriverService.requestCredit(task.id, reason, promiseDate);
       setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       showToast('Asked the owner. Wait here for the answer.');
     } catch (err) {
@@ -115,7 +115,7 @@ export function useDriverDashboard() {
     return [...groups.entries()].sort(([a], [b]) => rank(a).localeCompare(rank(b)));
   }, [open, today]);
 
-  return { navigate, activeTab, setActiveTab, tasks, open, done, openByDay, today, loading, busyId, advance, collect, requestUdhaar, reload: load };
+  return { navigate, activeTab, setActiveTab, tasks, open, done, openByDay, today, loading, busyId, advance, collect, requestCredit, reload: load };
 }
 
 export type DriverModel = ReturnType<typeof useDriverDashboard>;

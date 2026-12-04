@@ -6,6 +6,7 @@ import { AuthService } from '../../services/authService';
 import { reportError } from '../../services/apiClient';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceStateMachine';
 import { JobCardService } from '../../services/jobCardService';
+import { isClosed } from '../../services/paymentService';
 import { useDialogA11y } from '../a11y';
 import { can } from '../../services/permissions';
 
@@ -36,7 +37,7 @@ export function useServiceTracker() {
   // Request change modal
   const [showChangeModal, setShowChangeModal] = useState(false);
 
-  // Counter handover pop-up (payment now + udhaar approval when money is still owed)
+  // Counter handover pop-up (payment now + credit approval when money is still owed)
   const [handover, setHandover] = useState<{ deliveryType: 'workshop_pickup' | 'doorstep_delivery' } | null>(null);
   const paymentDialogRef = useDialogA11y<HTMLDivElement>(showPaymentModal && invoice !== null, () => setShowPaymentModal(false));
   const changeDialogRef = useDialogA11y<HTMLDivElement>(showChangeModal, () => setShowChangeModal(false));
@@ -86,7 +87,7 @@ export function useServiceTracker() {
         throw new Error('Only the workshop office can dispatch or complete a delivery.');
       }
       if (target === 'COMPLETED') {
-        // Handing the car over needs the bill settled, or the owner's udhaar approval: the pop-up handles both.
+        // Handing the car over needs the bill settled, or the owner's credit approval: the pop-up handles both.
         setHandover({ deliveryType: normalizedStatus === 'OUT_FOR_DELIVERY' ? 'doorstep_delivery' : 'workshop_pickup' });
         return;
       }
@@ -152,7 +153,7 @@ export function useServiceTracker() {
     setShowPaymentModal(false);
   };
 
-  const invoicePaid = invoice?.paymentStatus === 'paid';
+  const invoicePaid = !!invoice && isClosed(invoice);
   const remainingBalance = invoice?.remainingAmount ?? (invoice ? invoice.total - (invoice.paidAmount || 0) : 0);
 
 

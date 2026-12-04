@@ -27,7 +27,7 @@ _ADVANCE_LEG = ("DRIVER_ASSIGNED", "DRIVER_EN_ROUTE", "VEHICLE_PICKED_UP", "AT_W
 
 
 def _owner_phone(db: Session) -> str:
-    """Who the driver calls when an udhaar request waits too long: the owner's phone, else the garage's."""
+    """Who the driver calls when a credit request waits too long: the owner's phone, else the garage's."""
     owner = db.scalar(select(User).where(User.role == ADMIN, User.is_active.is_(True), User.phone.is_not(None), User.phone != "")
                       .order_by(User.created_at))
     if owner:
@@ -49,7 +49,8 @@ def _task(db: Session, req: PickupDropRequest) -> dict:
     # Waiting on the workshop: the car is in service, the workshop marks it ready before the drop.
     data["waitingFor"] = "workshop" if req.status == "AT_WORKSHOP" else None
     # Money to collect at the drop (None = nothing to show: not on the drop leg yet, or no invoice made).
-    data.update(amountDue=None, invoiceNumber=None, collectionPending=False, collectMode=None, uncovered=None, dueApproval=None)
+    data.update(amountDue=None, invoiceNumber=None, collectionPending=False, collectMode=None, uncovered=None, dueApproval=None,
+                pastDues=[], totalOwed=None)
     data["ownerPhone"] = _owner_phone(db)
     bill = invoices.find_for_booking(db, req.booking_id)
     data["advancePaid"] = sum(p.amount for p in invoices.prebill_payments(db, req.booking_id))
@@ -62,6 +63,8 @@ def _task(db: Session, req: PickupDropRequest) -> dict:
         data["invoiceNumber"] = inv.invoice_number
         data["collectionPending"] = invoices.pending_driver_collection(db, inv.id) is not None
         data["uncovered"] = dues.uncovered(db, inv)
+        data["pastDues"] = dues.past_dues(db, inv)
+        data["totalOwed"] = dues.total_owed(db, inv)
         data["dueApproval"] = _approval(dues.latest_for(db, inv))
     return data
 
@@ -115,21 +118,34 @@ def collect_payment(ref: str, body: DriverCollectIn, driver: User = Depends(_dri
         raise ServiceError("Collect payment when you drop the car back to the customer", 409)
     if inv is None:
         raise ServiceError("The workshop hasn't made the invoice for this car yet. Call them before taking any money.", 409)
-    payment = invoices.driver_collection(db, inv, body.method, body.amount, body.reference, driver.name)
+    past = dues.past_bills(db, inv)
+    # A retry of the same form is answered from what was recorded; otherwise one waiting collection per customer and
+    # driver (cash has no reference to spot a retry, and paid-off old bills drop out of `past`).
+    scope = [inv.id] + [b.id for b in dues.bills_of_customer(db, inv)]
+    if invoices.already_recorded(db, scope, body.request_id):
+        return _task(db, req)
+    if dues.customer_collection_waiting(db, inv, driver.name):
+        # Cash has no reference to spot a retry: one waiting collection per customer until the office confirms it.
+        raise ServiceError("A collection for this customer is already waiting for the office to confirm it", 409)
+    made = invoices.allocate(db, inv, past, body.method, body.amount, body.request_id, driver.name, driver.role,
+                             gateway="driver", reference=body.reference)
+    if not made:  # the same collection sent again: already recorded
+        return _task(db, req)
+    old = f" (incl. old bills {', '.join(b.invoice_number for b in past)})" if past else ""
     log_action(db, driver.role, driver.name, "DRIVER_COLLECTION",
-               f"Collected ₹{inr(payment.amount)} by {payment.method} for Invoice {inv.invoice_number} ({req.booking_id}); waiting for the office to confirm.",
+               f"Collected ₹{inr(body.amount)} by {body.method} for Invoice {inv.invoice_number}{old} ({req.booking_id}); waiting for the office to confirm.",
                user_id=driver.id, entity="Invoice", entity_id=inv.id)
     db.commit()
     return _task(db, req)
 
 
 @router.post("/tasks/{ref}/due-approval")
-def request_udhaar(ref: str, body: DueRequestIn, background: BackgroundTasks, driver: User = Depends(_driver),
+def request_credit(ref: str, body: DueRequestIn, background: BackgroundTasks, driver: User = Depends(_driver),
                    db: Session = Depends(get_db)):
-    """At the customer's door with money still owed: ask the owner to let the car go on udhaar, then wait."""
+    """At the customer's door with money still owed: ask the owner to let the car go on credit, then wait."""
     req = _own_task(db, driver, ref)
     if req.status != "READY_FOR_DROP":
-        raise ServiceError("Ask for udhaar when you are dropping the car back", 409)
+        raise ServiceError("Ask for credit when you are dropping the car back", 409)
     inv = invoices.find_for_booking(db, req.booking_id)
     if inv is None:
         raise ServiceError("The bill for this car isn't made yet. Call the workshop.", 409)

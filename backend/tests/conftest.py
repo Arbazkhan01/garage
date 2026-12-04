@@ -10,6 +10,8 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}"
 os.environ["DEBUG"] = "true"
 # The UPI/Razorpay tests need online payments on; tests for "pay at handover" switch it off per test.
 os.environ["ONLINE_PAYMENTS"] = "true"
+os.environ["DUE_REMINDER_JOB"] = "false"  # tests call reminders.run_daily directly
+os.environ["DUE_REMINDER_EMAILS"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402

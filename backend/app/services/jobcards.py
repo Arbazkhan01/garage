@@ -341,7 +341,7 @@ def submit_quality_check(db: Session, jc: JobCard, inspector: str, items: dict[s
 def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: str | None, actor: User,
                     payment=None, approve_due=None) -> str:
     """Dispatch (doorstep) or hand the car back. Handing back records the money received now, and refuses to
-    complete while anything is owed without the owner's udhaar approval (dues.assert_covered)."""
+    complete while anything is owed without the owner's credit approval (dues.assert_covered)."""
     if jc.job_status not in ("READY_FOR_DELIVERY", "OUT_FOR_DELIVERY"):
         raise ServiceError("Vehicle can only be delivered once the job is READY_FOR_DELIVERY", 409)
 
@@ -360,18 +360,21 @@ def deliver_vehicle(db: Session, jc: JobCard, delivery_type: str, driver_name: s
     invoice = invoices.find_for_booking(db, jc.booking_id)
     if invoice is None:
         raise ServiceError("Make the invoice first", 409)
-    if payment and payment.amount > 0 and invoices.remaining(invoice) > 0:
-        invoices.pay_invoice(db, invoice, payment.method, payment.amount, payment.transaction_id, actor.name, actor_role=actor.role)
+    if payment and payment.amount > 0:
+        # Old dues of the same customer are paid first, then this bill (dues.past_bills, oldest first).
+        invoices.allocate(db, invoice, dues.past_bills(db, invoice), payment.method, payment.amount,
+                          payment.transaction_id, actor.name, actor.role, gateway="counter")
+        db.flush()
     if approve_due:
         if not has_permission(actor, dues.CREDIT):
-            raise ServiceError("Only the owner can approve udhaar", 403)
+            raise ServiceError("Only the owner can approve credit", 403)
         if not dues.is_covered(db, invoice):
             dues.approve_inline(db, invoice, actor, approve_due.reason, approve_due.promise_date, "counter")
     dues.assert_covered(db, invoice)  # raises DueNotCovered: the router keeps the payment and stops here
     dues.cancel_pending(db, invoice)
 
     jc.job_status = "COMPLETED"
-    jc.payment_status = "PAID" if invoice.payment_status == "paid" else ("PARTIAL" if invoice.paid_amount else jc.payment_status)
+    jc.payment_status = "PAID" if invoices.is_closed(invoice) else ("PARTIAL" if invoice.paid_amount else jc.payment_status)
     _mark_work_done(jc)
     _add_note(jc, "Vehicle delivered to customer. All warranties activated.")
 

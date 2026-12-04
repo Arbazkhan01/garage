@@ -32,6 +32,7 @@ export const PayInvoicePanel = ({ invoice, onPaid }: { invoice: Invoice; onPaid?
         <span className="text-xs text-neutral-400 block">Balance due</span>
         <strong className="text-xl font-semibold text-white font-mono">{inr(p.due)}</strong>
         {invoice.duePromiseDate && p.due > 0 && <span className="text-xs text-amber-300 block">Due by {invoice.duePromiseDate}</span>}
+        {(invoice.waivedAmount ?? 0) > 0 && <span className="text-xs text-sky-300 block">₹{invoice.waivedAmount!.toLocaleString('en-IN')} waived</span>}
       </div>
       <span className="text-xs font-mono text-neutral-400">{invoice.invoiceNumber}</span>
     </div>

@@ -4,7 +4,7 @@ import { DriverTask } from '../../types';
 import { currentStop, mapsUrl, STATUS_TEXT, STEP_ACTION } from '../../services/driverService';
 import { type DriverModel } from './useDriverDashboard';
 import { DriverCollectPayment } from './DriverCollectPayment';
-import { DriverUdhaarRequest } from './DriverUdhaarRequest';
+import { DriverCreditRequest } from './DriverCreditRequest';
 
 const CONFIRM_MS = 4000;
 
@@ -21,8 +21,9 @@ export const DriverTaskCard = ({ task, m }: { task: DriverTask; m: DriverModel }
   const next = task.nextStatus;
   const busy = m.busyId === task.id;
   const delivered = task.status === 'DELIVERED';
-  // The car can be left only when the bill is covered (paid, or money in the driver's hand) or the owner approved udhaar.
-  const covered = task.uncovered !== null && (task.uncovered <= 0 || task.dueApproval?.status === 'approved');
+  // The car can be left only when the bill is covered (paid, or money in the driver's hand) or the owner approved credit.
+  const owed = task.totalOwed ?? task.uncovered;
+  const covered = owed !== null && (owed <= 0 || task.dueApproval?.status === 'approved');
   const blocked = next === 'DELIVERED' && !covered;
 
   // The step can't be undone, so the first tap only arms the button for a few seconds.
@@ -74,7 +75,7 @@ export const DriverTaskCard = ({ task, m }: { task: DriverTask; m: DriverModel }
       )}
 
       <DriverCollectPayment task={task} m={m} />
-      <DriverUdhaarRequest task={task} m={m} />
+      <DriverCreditRequest task={task} m={m} />
 
       {next === 'DELIVERED' && (
         <div>
@@ -87,7 +88,7 @@ export const DriverTaskCard = ({ task, m }: { task: DriverTask; m: DriverModel }
       {next ? (
         <button type="button" onClick={press} disabled={busy || blocked} aria-live="polite"
           className={`w-full py-4 rounded-xl text-base font-bold transition-colors disabled:opacity-60 ${armed ? 'bg-emerald-500 text-black' : 'bg-[#ff5500] hover:bg-[#ff6a1a] text-white'}`}>
-          {busy ? 'Saving...' : blocked ? (task.uncovered === null ? 'No bill yet: call the workshop' : 'Collect payment or get udhaar approval first') : armed ? 'Tap again to confirm' : STEP_ACTION[next]}
+          {busy ? 'Saving...' : blocked ? (task.uncovered === null ? 'No bill yet: call the workshop' : 'Collect payment or get credit approval first') : armed ? 'Tap again to confirm' : STEP_ACTION[next]}
         </button>
       ) : task.waitingFor === 'workshop' ? (
         <p className="text-xs text-neutral-400 flex items-center gap-2"><Wrench aria-hidden="true" className="w-4 h-4" />The workshop will mark the car ready; it will show up here for the drop.</p>

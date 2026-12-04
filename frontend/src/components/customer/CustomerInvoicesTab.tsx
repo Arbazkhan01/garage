@@ -1,4 +1,5 @@
 import { type CustomerDashboardModel } from './useCustomerDashboard';
+import { isClosed } from '../../services/paymentService';
 
 export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, invoices, setPayingInvoice } = m;
@@ -22,7 +23,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
                 </div>
                 <span
                   className={`px-3 py-0.5 rounded-full text-[11px] font-tech font-bold ${
-                    inv.paymentStatus === 'paid'
+                    isClosed(inv)
                       ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                       : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
                   }`}
@@ -51,7 +52,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
             </div>
 
             <div className="flex items-center gap-2 pt-3 border-t border-white/10">
-              {inv.paymentStatus !== 'paid' ? (
+              {!isClosed(inv) ? (
                 <button
                   onClick={() => setPayingInvoice(inv)}
                   className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold text-xs shadow"

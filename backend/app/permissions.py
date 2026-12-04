@@ -32,7 +32,7 @@ PERMISSIONS: dict[str, tuple[str, str]] = {
     "reports.view": ("Reports", "See reports and completed service history"),
     "audit.view": ("Audit trail", "See who changed what, and when"),
     # In no preset: only the owner has it unless they grant it to someone.
-    "credit.approve": ("Udhaar approval", "Approve letting a car go with money still owed"),
+    "credit.approve": ("Credit approval", "Approve letting a car go with money still owed"),
 }
 
 # Holding the key on the left also grants the keys on the right.

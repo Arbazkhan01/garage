@@ -10,7 +10,7 @@ const METHODS: { id: HandoverMethod; label: string }[] = [
 ];
 const input = 'w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5500]/60';
 
-/** Counter handover: what the customer paid now, and the owner's udhaar approval when money is still owed. */
+/** Counter handover: what the customer paid now, and the owner's credit approval when money is still owed. */
 export const TrackerHandoverModal = (props: {
   jobCardId?: string;
   invoice: Invoice | null;
@@ -43,8 +43,23 @@ export const TrackerHandoverModal = (props: {
             <dl className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="rounded-lg bg-black/40 p-2"><dt className="text-neutral-500">Bill</dt><dd className="text-white font-mono">{inr(invoice.total)}</dd></div>
               <div className="rounded-lg bg-black/40 p-2"><dt className="text-neutral-500">Paid</dt><dd className="text-white font-mono">{inr((invoice.paidAmount ?? 0) + (h.recorded ?? 0))}</dd></div>
-              <div className="rounded-lg bg-black/40 p-2"><dt className="text-neutral-500">Due</dt><dd className="text-[#ff7a33] font-mono">{inr(h.due - (h.recorded ?? 0))}</dd></div>
+              <div className="rounded-lg bg-black/40 p-2"><dt className="text-neutral-500">To collect</dt><dd className="text-[#ff7a33] font-mono">{inr(h.due - (h.recorded ?? 0))}</dd></div>
             </dl>
+
+            {h.pastDues.length > 0 && (
+              <div className="rounded-lg border border-red-500/30 bg-red-500/[0.06] p-3 space-y-1">
+                <p className="text-sm text-red-300 font-semibold">Old dues to collect first</p>
+                <ul className="text-xs text-neutral-300 space-y-0.5">
+                  {h.pastDues.map((p) => (
+                    <li key={p.invoiceId} className="flex justify-between gap-2">
+                      <span className="font-mono">{p.invoiceNumber}{p.daysLate > 0 ? ` · ${p.daysLate} days late` : ''}</span>
+                      <span className="font-mono text-white">{inr(p.remaining)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-white flex justify-between border-t border-white/10 pt-1"><span>Total to collect (old + this bill)</span><span className="font-mono">{inr(h.due)}</span></p>
+              </div>
+            )}
 
             {h.recorded === null && h.due > 0 && (
               <fieldset className="space-y-2">
@@ -63,7 +78,7 @@ export const TrackerHandoverModal = (props: {
 
             {h.left > 0 && !approved && (
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/[0.06] p-3 space-y-2">
-                <p className="text-sm text-amber-300 font-semibold">{inr(h.left)} will still be owed: needs the owner's udhaar approval.</p>
+                <p className="text-sm text-amber-300 font-semibold">{inr(h.left)} will still be owed: needs the owner's credit approval.</p>
                 {!pending && (
                   <>
                     <label htmlFor="handover-reason" className="block text-xs text-neutral-400">Why can't they pay it all now?</label>
@@ -84,12 +99,12 @@ export const TrackerHandoverModal = (props: {
                 <button type="button" onClick={h.askAgain} className="underline">ask again</button>.
               </p>
             )}
-            {approved && <p role="status" className="text-sm text-emerald-400 flex items-center gap-2"><ShieldCheck aria-hidden="true" className="w-4 h-4" />Owner approved udhaar. You can hand over the car.</p>}
+            {approved && <p role="status" className="text-sm text-emerald-400 flex items-center gap-2"><ShieldCheck aria-hidden="true" className="w-4 h-4" />Owner approved credit. You can hand over the car.</p>}
             {h.error && <p role="alert" className="text-sm text-red-400">{h.error}</p>}
 
             <button type="button" disabled={h.busy || pending || rejected} onClick={approved ? h.deliverApproved : h.submit}
               className="w-full py-3 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-bold disabled:opacity-50">
-              {h.busy ? 'Saving…' : !h.needsUdhaar ? 'Hand over the car' : h.owner ? 'Approve udhaar & hand over' : 'Save payment & ask owner'}
+              {h.busy ? 'Saving…' : !h.needsCredit ? 'Hand over the car' : h.owner ? 'Approve credit & hand over' : 'Save payment & ask owner'}
             </button>
           </>
         )}

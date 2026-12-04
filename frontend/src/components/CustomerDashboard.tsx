@@ -1,6 +1,7 @@
 import React from 'react';
 import { Car, Calendar, LayoutDashboard, FileText, Bell, User, Plus, Clock, ClipboardCheck, FileSignature, Tag, AlertTriangle } from 'lucide-react';
 import { AuthService } from '../services/authService';
+import { isClosed } from '../services/paymentService';
 import { PortalShell } from './portal/PortalShell';
 import type { PortalNavGroup } from './portal/PortalShell';
 import { useCustomerDashboard } from './customer/useCustomerDashboard';
@@ -37,7 +38,7 @@ export const CustomerDashboard: React.FC = () => {
     );
   }
 
-  const unpaid = invoices.filter((i) => !['paid', 'PAID', 'refunded'].includes(i.paymentStatus)).length;
+  const unpaid = invoices.filter((i) => !isClosed(i) && i.paymentStatus !== 'refunded').length;
   const unread = notifications.filter((n) => !n.read).length;
 
   const groups: PortalNavGroup[] = [

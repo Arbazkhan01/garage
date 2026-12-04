@@ -122,8 +122,10 @@ export interface Booking {
   id: string;
   /** Money taken before the bill was made (pending + confirmed). */
   advancePaid?: number;
-  /** Staff only: open udhaar this customer already owes on other bills. */
+  /** Staff only: open credit this customer already owes on other bills. */
   customerDue?: number;
+  /** Staff only: money the owner waived for this customer before (active waivers). */
+  customerWaived?: number;
   userId: string;
   customerName: string;
   customerPhone: string;
@@ -223,7 +225,7 @@ export interface InvoiceItem {
 
 export interface Invoice {
   id: string;
-  /** Set while an approved udhaar on this bill is still open. */
+  /** Set while an approved credit on this bill is still open. */
   duePromiseDate?: string;
   invoiceNumber: string;
   bookingId: string;
@@ -248,10 +250,66 @@ export interface Invoice {
   total: number;
   paidAmount?: number;
   remainingAmount?: number;
-  paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded' | 'partially_paid' | 'PARTIALLY_PAID' | 'PAID' | 'PENDING';
+  /** settled = closed with part of the balance waived by the owner. */
+  paymentStatus: 'pending' | 'paid' | 'settled' | 'failed' | 'refunded' | 'partially_paid' | 'PARTIALLY_PAID' | 'PAID' | 'PENDING';
+  /** Money the owner waived (a settlement): never part of paidAmount. */
+  waivedAmount?: number;
+  waivers?: InvoiceWaiver[];
   paymentMethod?: 'UPI' | 'Card' | 'Net Banking' | 'Razorpay' | 'Cash at Counter';
   transactionId?: string;
   paidAt?: string;
+}
+
+/** A bill of the same customer whose car already left and still owes money. */
+export interface PastDue {
+  invoiceId: string;
+  invoiceNumber: string;
+  remaining: number;
+  promiseDate: string | null;
+  daysLate: number;
+}
+
+/** GET /api/invoices/{id}/handover-status: what must be paid or approved before the car goes. */
+export interface HandoverStatus {
+  uncovered: number;
+  totalOwed: number;
+  pastDues: PastDue[];
+  latestApproval: DueApproval | null;
+}
+
+/** Part of a bill's balance the owner let go (POST /api/invoices/{id}/waive). */
+export interface InvoiceWaiver {
+  id: string;
+  invoiceId: string;
+  amount: number;
+  reason: string;
+  createdByName: string;
+  createdAt: string;
+  undoneAt?: string;
+  undoneByName?: string;
+}
+
+/** The latest reminder about a bill. */
+export interface ReminderInfo {
+  channel: 'whatsapp' | 'email' | 'inapp';
+  stage: ReminderStage;
+  at: string;
+  by: string;
+}
+
+export type ReminderStage = 'due_tomorrow' | 'due_today' | 'overdue' | 'final';
+
+/** One customer to remind today (GET /api/dues/reminders/today) or to call (GET /api/dues/call-list). */
+export interface ReminderRow {
+  customerKey: string;
+  customerName: string;
+  customerPhone: string;
+  stage?: ReminderStage;
+  totalDue: number;
+  daysLate: number;
+  invoices: DueInvoice[];
+  lastReminder: ReminderInfo | null;
+  message?: string;
 }
 
 export interface Technician {
@@ -407,7 +465,7 @@ export type Permission =
   | 'workshop.manage'
   | 'reports.view'
   | 'audit.view'
-  /** Owner only by default: let a car go with money still owed (udhaar). */
+  /** Owner only by default: let a car go with money still owed (credit). */
   | 'credit.approve';
 
 export interface UserProfile {
@@ -755,8 +813,12 @@ export interface DriverTask {
   /** Drop leg: still owed after money already in a driver's hand. */
   uncovered: number | null;
   dueApproval: DriverDueApproval | null;
-  /** Whom to call when an udhaar request waits too long. */
+  /** Whom to call when a credit request waits too long. */
   ownerPhone: string;
+  /** Drop leg: the customer's old bills (car already left) still owing; paid first from what the driver collects. */
+  pastDues: PastDue[];
+  /** Drop leg: this bill's uncovered amount plus old dues (null when there is no bill). */
+  totalOwed: number | null;
 }
 
 export interface DriverDueApproval {
@@ -769,7 +831,7 @@ export interface DriverDueApproval {
 
 export type DueApprovalStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
-/** An udhaar request and the owner's decision (GET /api/due-approvals). */
+/** A credit request and the owner's decision (GET /api/due-approvals). */
 export interface DueApproval {
   id: string;
   invoiceId: string;
@@ -778,7 +840,7 @@ export interface DueApproval {
   reason: string;
   promiseDate: string;
   /** driver_rejected: added automatically when driver money was rejected after the car left. */
-  source: 'counter' | 'driver' | 'driver_rejected';
+  source: 'counter' | 'driver' | 'driver_rejected' | 'waiver_undone';
   pickupRequestId?: string;
   requestedByName: string;
   requestedByRole: string;
@@ -791,9 +853,11 @@ export interface DueApproval {
   customerName?: string;
   customerPhone?: string;
   invoiceTotal?: number;
+  /** Pending requests: what this customer already owes on bills whose car has left. */
+  customerOpenDues?: { total: number; oldestPromiseDate: string | null; daysLate: number } | null;
 }
 
-/** One customer in the Baaki khata (GET /api/dues). */
+/** One customer in the Dues list (GET /api/dues). */
 export interface DueCustomer {
   customerKey: string;
   customerName: string;
@@ -818,6 +882,7 @@ export interface DueInvoice {
   approvedAt: string;
   daysSinceApproval: number;
   reason: string;
+  lastReminder?: ReminderInfo | null;
 }
 
 export interface AuditLog {

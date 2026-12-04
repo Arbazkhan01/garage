@@ -115,7 +115,7 @@ export class JobCardService {
 
   /**
    * Dispatch (doorstep) or hand over the vehicle. Handing over records `payment` (money received now) and fails with
-   * ApiError code 'DUE_NEEDS_APPROVAL' while money is owed without udhaar. `approveDue` works for the owner only.
+   * ApiError code 'DUE_NEEDS_APPROVAL' while money is owed without credit. `approveDue` works for the owner only.
    */
   public static async deliverVehicle(
     jobCardId: string,

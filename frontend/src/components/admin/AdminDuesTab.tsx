@@ -4,31 +4,40 @@ import { DueCustomer, Invoice } from '../../types';
 import { DueService } from '../../services/dueService';
 import { reportError } from '../../services/apiClient';
 import { AdminRecordPaymentModal } from './AdminRecordPaymentModal';
+import { AdminWaiveModal } from './AdminWaiveModal';
+import { AdminRemindToday } from './AdminRemindToday';
+import { AdminCallList } from './AdminCallList';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const digits = (p: string) => p.replace(/\D/g, '').slice(-10);
 
-/** Baaki khata: who still owes money on approved udhaar, oldest promise first. */
+/** Dues list: who still owes money on approved credit, oldest promise first. */
 export const AdminDuesTab = ({ m }: { m: AdminDashboardModel }) => {
   const { allowed, invoices } = m;
   const [rows, setRows] = useState<DueCustomer[] | null>(null);
   const [paying, setPaying] = useState<Invoice | null>(null);
+  const [waiving, setWaiving] = useState<string | null>(null);
 
-  const load = () => DueService.khata().then(setRows).catch((err) => { reportError(err); setRows([]); });
+  const load = () => DueService.customers().then(setRows).catch((err) => { reportError(err); setRows([]); });
   useEffect(() => { load(); }, [invoices]);
 
   const total = (rows ?? []).reduce((s, r) => s + r.totalDue, 0);
   const overdue = (rows ?? []).filter((r) => r.overdue);
   const overdueTotal = overdue.reduce((s, r) => s + r.totalDue, 0);
+  const waivedTotal = invoices.reduce((s, i) => s + (i.waivedAmount ?? 0), 0);
 
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-5">
-      <dl className="grid grid-cols-3 gap-3 text-center">
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
         <div className="rounded-lg bg-black/40 p-3"><dt className="text-xs text-neutral-500">Total owed</dt><dd className="text-white font-mono text-lg font-bold">{inr(total)}</dd></div>
         <div className="rounded-lg bg-black/40 p-3"><dt className="text-xs text-neutral-500">Customers</dt><dd className="text-white font-mono text-lg font-bold">{rows?.length ?? 0}</dd></div>
         <div className="rounded-lg bg-red-500/10 p-3"><dt className="text-xs text-red-300">Past promise date</dt><dd className="text-red-300 font-mono text-lg font-bold">{inr(overdueTotal)}</dd></div>
+        <div className="rounded-lg bg-black/40 p-3"><dt className="text-xs text-neutral-500">Waived (all bills)</dt><dd className="text-sky-300 font-mono text-lg font-bold">{inr(waivedTotal)}</dd></div>
       </dl>
+
+      {allowed.invoices && <AdminRemindToday refreshKey={rows} />}
+      {allowed.invoices && <AdminCallList refreshKey={rows} />}
 
       {rows === null && <p role="status" className="text-sm text-neutral-400">Loading…</p>}
       {rows?.length === 0 && (
@@ -54,7 +63,7 @@ export const AdminDuesTab = ({ m }: { m: AdminDashboardModel }) => {
             {c.customerPhone && (
               <div className="flex gap-2">
                 <a href={`tel:+91${digits(c.customerPhone)}`} className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white text-xs flex items-center gap-1"><Phone aria-hidden="true" className="w-3.5 h-3.5" />Call</a>
-                <a href={`https://wa.me/91${digits(c.customerPhone)}?text=${encodeURIComponent(`Namaste ${c.customerName}, ${inr(c.totalDue)} is still due at our garage. Please pay when you can.`)}`}
+                <a href={`https://wa.me/91${digits(c.customerPhone)}?text=${encodeURIComponent(`Hello ${c.customerName}, ${inr(c.totalDue)} is still due at our garage. Please pay when you can.`)}`}
                   target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white text-xs flex items-center gap-1"><MessageCircle aria-hidden="true" className="w-3.5 h-3.5" />WhatsApp</a>
               </div>
             )}
@@ -69,8 +78,14 @@ export const AdminDuesTab = ({ m }: { m: AdminDashboardModel }) => {
                       <td className="py-2 pr-3 font-mono text-white">{i.invoiceNumber}</td>
                       <td className="pr-3 text-neutral-300">{i.vehicle}</td>
                       <td className="pr-4 text-right font-mono text-white">{inr(i.remaining)}</td>
-                      <td className="pr-3 text-neutral-400 max-w-[14rem] truncate" title={`${i.reason} (approved by ${i.approvedBy ?? 'owner'})`}>{i.reason}</td>
-                      <td className="text-right">
+                      <td className="pr-3 text-neutral-400 max-w-[14rem] truncate" title={`${i.reason} (approved by ${i.approvedBy ?? 'owner'})`}>
+                        {i.reason}
+                        {i.lastReminder && <span className="block text-[10px] text-neutral-500">Last reminded {i.lastReminder.at.slice(0, 10)} by {i.lastReminder.by} ({i.lastReminder.channel})</span>}
+                      </td>
+                      <td className="text-right whitespace-nowrap space-x-1">
+                        {allowed.credit && (
+                          <button type="button" onClick={() => setWaiving(i.invoiceId)} className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white font-bold">Waive</button>
+                        )}
                         {allowed.invoices && inv && (
                           <button type="button" onClick={() => setPaying(inv)} className="px-2.5 py-1 rounded-lg bg-[#ff5500]/15 hover:bg-[#ff5500]/25 text-[#ff5500] font-bold">Record payment</button>
                         )}
@@ -84,6 +99,7 @@ export const AdminDuesTab = ({ m }: { m: AdminDashboardModel }) => {
         ))}
       </ul>
       {paying && <AdminRecordPaymentModal invoice={paying} onClose={() => { setPaying(null); load(); }} />}
+      {waiving && <AdminWaiveModal invoiceId={waiving} onClose={() => { setWaiving(null); load(); }} />}
     </div>
   );
 };

@@ -3,20 +3,27 @@
  * Base URL comes from VITE_API_URL (see .env.example), default http://127.0.0.1:8000.
  */
 const API_URL: string = ((import.meta.env.VITE_API_URL as string | undefined) || 'http://127.0.0.1:8000').replace(/\/$/, '');
+import type { PastDue } from '../types';
+
 const TOKEN_KEY = 'torqx_token';
 
 export class ApiError extends Error {
   status: number;
-  /** Machine-readable reason, e.g. 'DUE_NEEDS_APPROVAL' (the car can't go: money owed without udhaar). */
+  /** Machine-readable reason, e.g. 'DUE_NEEDS_APPROVAL' (the car can't go: money owed without credit). */
   code?: string;
   /** With DUE_NEEDS_APPROVAL: the amount still owed. */
   uncovered?: number;
+  /** With DUE_NEEDS_APPROVAL: this bill plus the customer's old dues, and those old bills. */
+  totalOwed?: number;
+  pastDues?: PastDue[];
   constructor(message: string, status: number, body?: any) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     if (typeof body?.code === 'string') this.code = body.code;
     if (typeof body?.uncovered === 'number') this.uncovered = body.uncovered;
+    if (typeof body?.totalOwed === 'number') this.totalOwed = body.totalOwed;
+    if (Array.isArray(body?.pastDues)) this.pastDues = body.pastDues;
   }
 }
 

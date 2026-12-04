@@ -18,7 +18,7 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
                   : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
               }`}
             >
-              {invoicePaid ? 'Paid' : 'Payment due'}
+              {invoice.paymentStatus === 'settled' ? 'Settled' : invoicePaid ? 'Paid' : 'Payment due'}
             </span>
           </div>
           <p className="text-xs text-neutral-400 mt-1">
@@ -115,6 +115,12 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
           <span>Amount Paid</span>
           <span className="font-mono text-emerald-400">₹{(invoice.paidAmount || 0).toLocaleString('en-IN')}</span>
         </div>
+        {(invoice.waivedAmount ?? 0) > 0 && (
+          <div className="flex justify-between text-neutral-300">
+            <span>Waived</span>
+            <span className="font-mono text-sky-300">₹{invoice.waivedAmount!.toLocaleString('en-IN')}</span>
+          </div>
+        )}
         <div className="flex justify-between text-base font-semibold text-white pt-2 border-t border-white/10">
           <span className="font-tech">Balance Due</span>
           <span className="font-mono text-amber-400">₹{remainingBalance.toLocaleString('en-IN')}</span>

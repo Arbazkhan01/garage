@@ -64,11 +64,13 @@ def create_booking(body: BookingCreateIn, user: User | None = Depends(get_option
     if body.service_date < date.today().isoformat():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Service date cannot be in the past")
     booking = booking_service.create_booking(db, body, user if user and user.role == "customer" else None)
-    late = dues.overdue_for(db, booking.customer_phone, booking.customer_email)
-    if late:
-        notify_admins(db, "Booking from a customer with overdue udhaar",
-                      f"{booking.customer_name} has ₹{late['totalDue']:,} overdue since {late['oldestPromiseDate']} "
-                      f"and just booked {booking.id}. Collect it at check-in.", "warning", "/admin", permission="bookings.manage")
+    owing = dues.open_dues_for(db, booking.customer_phone, booking.customer_email)
+    if owing:
+        late = ", overdue" if owing["overdue"] else ""
+        notify_admins(db, "Booking from a customer who owes money",
+                      f"Booking from a customer who owes ₹{owing['totalDue']:,} (oldest promise {owing['oldestPromiseDate']}{late}): "
+                      f"{booking.customer_name} just booked {booking.id}. The old dues must be paid before the next car goes.",
+                      "warning", "/admin", permission="bookings.manage")
     db.commit()
     return serialize(booking)
 
@@ -89,10 +91,13 @@ def list_bookings(
     out = serialize_many(rows)
     advances = dues.advance_by_booking(db, [b.id for b in rows])
     owed = dues.due_by_customer(db) if user.role != CUSTOMER else {}
+    waived = dues.waived_by_customer(db) if user.role != CUSTOMER else {}
     for data, b in zip(out, rows):
         data["advancePaid"] = advances.get(b.id, 0)
         if user.role != CUSTOMER:
-            data["customerDue"] = owed.get(dues.customer_key(b.customer_phone, b.customer_email), 0)
+            key = dues.customer_key(b.customer_phone, b.customer_email)
+            data["customerDue"] = owed.get(key, 0)
+            data["customerWaived"] = waived.get(key, 0)
     return out
 
 

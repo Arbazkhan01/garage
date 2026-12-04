@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -11,10 +12,41 @@ from .config import get_settings
 from .database import SessionLocal, engine
 from .migrations import schema_status
 from .routers import auth, bookings, catalog, contact, driver, dues, inventory, invoices, job_cards, notifications, payments, staff, technician, vehicles, workshop
+from .services import common as common_service, reminders
 from .services.common import ServiceError
 
 settings = get_settings()
 logger = logging.getLogger("uvicorn.error")
+
+
+REMINDER_HOUR_IST = 10
+REMINDER_TICK_SECONDS = 15 * 60
+
+
+def _reminder_tick() -> None:
+    """At or after 10:00 IST, the first process to claim today runs the daily payment reminders."""
+    now = common_service.ist_now()
+    if now.hour < REMINDER_HOUR_IST:
+        return
+    with SessionLocal() as db:
+        if reminders.claim_day(db, now.date()):
+            try:
+                counts = reminders.run_daily(db, now.date())
+                db.commit()
+            except Exception:
+                db.rollback()
+                reminders.release_day(db, now.date())  # retried at the next tick; reminded customers are skipped
+                raise
+            logger.info("Daily payment reminders: %s", counts)
+
+
+async def _reminder_loop() -> None:
+    while True:
+        try:
+            await asyncio.to_thread(_reminder_tick)
+        except Exception:  # never let reminders take the API down
+            logger.exception("Daily payment reminders failed")
+        await asyncio.sleep(REMINDER_TICK_SECONDS)
 
 
 @asynccontextmanager
@@ -28,7 +60,10 @@ async def lifespan(_: FastAPI):
         if not settings.debug:
             raise RuntimeError(problem)
         logger.warning(problem)
+    job = asyncio.create_task(_reminder_loop()) if settings.due_reminder_job and not problem else None
     yield
+    if job:
+        job.cancel()
 
 
 app = FastAPI(

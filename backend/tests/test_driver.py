@@ -59,7 +59,7 @@ def test_assign_from_team_list_and_full_driver_flow(client, admin, customer):
     assert task["nextStatus"] is None and task["waitingFor"] == "workshop"
 
     assert client.post(f"/api/pickup-drop/{rid}/status", headers=admin, json={"status": "READY_FOR_DROP"}).status_code == 200
-    # the car goes back only with its bill settled (udhaar rules: tests/test_udhaar.py)
+    # the car goes back only with its bill settled (credit rules: tests/test_dues.py)
     booking_id = client.get(f"/api/pickup-drop/{rid}", headers=admin).json()["bookingId"]
     inv = client.post(f"/api/invoices/from-booking/{booking_id}", headers=admin).json()
     client.post(f"/api/invoices/{inv['id']}/pay", headers=admin, json={"method": "Cash at Counter"})

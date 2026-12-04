@@ -106,7 +106,8 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 | Job cards | `GET /api/job-cards` · `POST /api/job-cards/{id}/status, complete, parts, labour, additional-work, diagnosis, photos, quality-check, deliver, cancel` | technician (assigned) / admin |
 | Invoices | `GET /api/invoices`, `GET /api/invoices/{id}`, `GET /api/invoices/{id}/payments` · `POST /api/invoices/{id}/pay` (counter payment) | owner / `invoices.view`; pay: `invoices.manage` |
 | Payments | `POST /api/invoices/{id}/upi-claim`, `POST /api/invoices/{id}/razorpay/order`, `POST /api/payments/razorpay/verify` · `GET /api/payments`, `POST /api/payments/{id}/verify, reject` · `GET /api/payments/config` · `POST /api/webhooks/razorpay` | owner (pay) / `invoices.view` (list) / `invoices.manage` (verify) / public (config, signed webhook) |
-| Udhaar & advances | `POST /api/invoices/{id}/due-approval`, `GET /api/invoices/{id}/due-approval` (latest, for the counter) · `GET /api/due-approvals`, `GET /api/due-approvals/{id}`, `POST /api/due-approvals/{id}/approve, reject` · `GET /api/dues` · `POST /api/bookings/{id}/advance` · `POST /api/driver/tasks/{id}/due-approval` | `invoices.manage`/`jobcards.manage` (ask) / `credit.approve` (list, decide) / owner or requester (one) / `invoices.view` (khata) / `invoices.manage` (advance) / driver |
+| Waivers, reminders | `POST /api/invoices/{id}/waive`, `POST /api/invoices/{id}/waivers/{wid}/undo` · `GET /api/invoices/{id}/handover-status` · `GET /api/dues/reminders/today`, `POST /api/dues/reminders`, `GET /api/dues/call-list` | `credit.approve` (waive, undo) / `invoices.manage` or `jobcards.manage` (handover status) / `invoices.manage` (reminders) |
+| Credit & advances | `POST /api/invoices/{id}/due-approval`, `GET /api/invoices/{id}/due-approval` (latest, for the counter) · `GET /api/due-approvals`, `GET /api/due-approvals/{id}`, `POST /api/due-approvals/{id}/approve, reject` · `GET /api/dues` · `POST /api/bookings/{id}/advance` · `POST /api/driver/tasks/{id}/due-approval` | `invoices.manage`/`jobcards.manage` (ask) / `credit.approve` (list, decide) / owner or requester (one) / `invoices.view` (dues list) / `invoices.manage` (advance) / driver |
 | Staff, permissions, driver, technician | `/api/admin/staff`, `/api/admin/permissions` · `/api/driver/tasks` · `/api/technician/me/summary`, `/api/technicians/performance` | owner / driver / technician / workshop staff |
 | Price editing | `PUT /api/catalog/services/{id}/prices`, `PUT /api/catalog/addons/{id}/prices`, `PUT /api/catalog/pickup-drop-prices` | `pricing.manage` |
 | Inventory | `/api/inventory/parts`, `/api/inventory/part-requests` (+ `approve`, `reject`) | staff / admin |
@@ -142,30 +143,44 @@ message is accepted but dropped.
     the HMAC signature check (`/api/payments/razorpay/verify`) or a signed `payment.captured` webhook
     (`/api/webhooks/razorpay`, needs `RAZORPAY_WEBHOOK_SECRET`). Both are idempotent.
   Staff record cash/card/UPI taken at the counter with `POST /api/invoices/{id}/pay`. Delivering a car no longer
-  marks the balance paid: see udhaar below.
+  marks the balance paid: see credit below.
 - **Online payment switch**: `ONLINE_PAYMENTS=false` (the default) turns off both ways above for customers
   (`upi-claim` and `razorpay/order` answer 409, `GET /api/payments/config` says `online: false`, the website shows
   "pay at handover"). Drivers then record what they took at the drop with `POST /api/driver/tasks/{id}/collect`
   (cash or UPI, only on the drop leg, only up to the balance, one pending per invoice). That is a `pending` payment
   with gateway `driver` in the same staff queue: `verify` when the money reaches the garage; `reject` only writes the
   audit log (the customer is not messaged). Driver trips show `amountDue` on the drop leg.
-- **Udhaar (car leaves with money owed)**: every way a car is handed over (job card delivery, driver `DELIVERED`, staff
+- **Credit (car leaves with money owed)**: every way a car is handed over (job card delivery, driver `DELIVERED`, staff
   pickup status `DELIVERED`) goes through `dues.assert_covered` (`app/services/dues.py`). It passes only when the
-  invoice exists and `remaining − pending driver collections` is 0, or an **approved** udhaar covers it. Otherwise 409
+  invoice exists and `remaining − pending driver collections` is 0, or an **approved** credit covers it. Otherwise 409
   with `code: "DUE_NEEDS_APPROVAL"` and `uncovered`. Counter staff ask with `POST /api/invoices/{id}/due-approval`,
   drivers with `POST /api/driver/tasks/{id}/due-approval` (only at `READY_FOR_DROP`); both need a reason and a promise
   date (today or later). Only `credit.approve` (in no preset: the owner) decides, via `POST /api/due-approvals/{id}/
   approve|reject`; an owner delivering can approve inline (`approveDue` on deliver). The requester polls its own
   request with `GET /api/due-approvals/{id}`. Approving tells the customer the amount and date; delivery cancels any
-  leftover pending request. `GET /api/dues` (`invoices.view`) is the Baaki khata grouped by customer (overdue =
+  leftover pending request. `GET /api/dues` (`invoices.view`) is the Dues list grouped by customer (overdue =
   past promise date); bookings list `customerDue` for staff and the admins are told when a customer with overdue
-  udhaar books again. Any payment that clears the balance cancels a waiting request; if driver money is rejected after
-  the car left, the debt is added to the khata automatically (source `driver_rejected`) and the owner is told.
+  credit books again. Any payment that clears the balance cancels a waiting request; if driver money is rejected after
+  the car left, the debt is added to the Dues list automatically (source `driver_rejected`) and the owner is told.
 - **Advance before the bill**: `POST /api/bookings/{id}/advance` (`invoices.manage`, counter) and the driver's
   `collect` on the pickup leg (no invoice yet, gateway `driver`, pending until verified) store a payment with
   `booking_id` and no invoice, each capped at the booking estimate (one pending driver advance per booking; a counter
   advance with the same `transactionId` is recorded once). Creating the invoice applies them
   (`invoices.apply_prebill`); an advance larger than the bill is cut down with a refund note and admins are told.
+- **Waivers (settlements)**: only `credit.approve` may waive part of a bill (`POST /api/invoices/{id}/waive`, reason
+  required, at most the balance minus money still pending). `waived_amount` is never part of `paid_amount`; the
+  balance is `total - paid - waived` and a bill closed this way is `settled`. Undo puts the amount back; if the car
+  already left, the money goes into the Dues list automatically (source `waiver_undone`, promise in 7 days).
+- **Old dues at handover**: `assert_covered` adds the same customer's (last 10 phone digits, else email) other bills
+  whose car already left and still owe money. The 409 carries `totalOwed` and `pastDues`; a new credit approval covers
+  the total. Money given at handover (counter or driver) pays the oldest old bill first (`invoices.allocate`); more than
+  what is owed is refused (422). `GET /api/invoices/{id}/handover-status` shows this before any money is taken.
+- **Payment reminders**: stages `due_tomorrow`, `due_today`, `overdue` (1-14 days late), `final` (15+), by IST date.
+  `GET /api/dues/reminders/today` lists one WhatsApp message per customer (due-day messages once, late customers every
+  3 days); staff mark it sent. Customers with two `final` reminders (WhatsApp or email) go to `GET /api/dues/call-list`.
+  A loop in `main.py` runs `reminders.run_daily` once per IST day after 10:00 (claimed with a unique `settings` key):
+  in-app reminders, emails when `DUE_REMINDER_EMAILS=true` and SMTP is set (day before, due day, then weekly), and an
+  owner alert for the call list. `DUE_REMINDER_JOB=false` turns the loop off.
 - **Password reset**: `forgot-password` emails a 6-digit code (SMTP, `SMTP_*` in `.env`) to the account's email
   address and returns only a signed challenge; `verify-reset-code` checks the code (5 wrong tries per code, 15 minutes)
   and returns a one-time reset token for `reset-password`. The reply never contains the code and is the same for

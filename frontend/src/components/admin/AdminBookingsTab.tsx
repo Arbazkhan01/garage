@@ -70,7 +70,10 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                   <strong className="text-white block">{b.customerName}</strong>
                   <span className="text-neutral-400 text-[11px] font-mono">{b.customerPhone}</span>
                   {(b.customerDue ?? 0) > 0 && (
-                    <span className="mt-1 inline-block px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 text-[10px] font-bold" title="Udhaar still owed on earlier bills">₹{b.customerDue!.toLocaleString('en-IN')} baaki</span>
+                    <span className="mt-1 inline-block px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 text-[10px] font-bold" title="Still owed on earlier bills">₹{b.customerDue!.toLocaleString('en-IN')} due</span>
+                  )}
+                  {(b.customerWaived ?? 0) > 0 && (
+                    <span className="mt-1 ml-1 inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold" title="The owner waived money for this customer before">₹{b.customerWaived!.toLocaleString('en-IN')} waived before</span>
                   )}
                 </td>
                 <td className="py-3.5 px-3">

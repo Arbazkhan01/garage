@@ -22,7 +22,10 @@ interface RazorpayOrder {
 }
 
 /** What is still owed on an invoice. */
-export const balanceDue = (inv: Invoice) => inv.remainingAmount ?? inv.total - (inv.paidAmount ?? 0);
+export const balanceDue = (inv: Invoice) => inv.remainingAmount ?? Math.max(0, inv.total - (inv.paidAmount ?? 0) - (inv.waivedAmount ?? 0));
+
+/** Nothing more to collect: paid in full, or settled with a waiver. */
+export const isClosed = (inv: Pick<Invoice, 'paymentStatus'>) => ['paid', 'PAID', 'settled'].includes(inv.paymentStatus);
 
 /** upi:// link that opens any UPI app with the garage's UPI id, the amount and the invoice number filled in. */
 // Built by hand: URLSearchParams turns spaces into "+", which some UPI apps show literally. The UPI id keeps its "@".

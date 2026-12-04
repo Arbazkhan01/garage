@@ -1,5 +1,7 @@
 from functools import lru_cache
 
+from typing import Optional
+
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
@@ -32,6 +34,10 @@ class Settings(BaseSettings):
     # Customers paying invoices from the website (UPI claim + Razorpay). false = pay at handover only: cash/UPI
     # to the driver (recorded in the driver app) or at the counter (recorded by staff).
     online_payments: bool = False
+    # Daily payment reminders (app/services/reminders.py): the job itself, and whether it emails customers.
+    due_reminder_job: bool = True
+    # None = on in production, off with DEBUG=true (a dev copy of the data must not email real customers).
+    due_reminder_emails: Optional[bool] = None
 
     # Razorpay online payments: switched on only when both keys are set (and online_payments is true).
     razorpay_key_id: str = ""

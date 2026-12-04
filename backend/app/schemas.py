@@ -287,7 +287,7 @@ class DeliverIn(CamelModel):
     delivery_type: Literal["workshop_pickup", "doorstep_delivery"] = "workshop_pickup"
     driver_name: Optional[str] = None
     payment: Optional[DeliverPaymentIn] = None
-    # Owner only: approve udhaar for whatever is still owed, in the same step.
+    # Owner only: approve credit for whatever is still owed, in the same step.
     approve_due: Optional["DueRequestIn"] = None
 
 
@@ -383,7 +383,7 @@ class DriverAdvanceIn(CamelModel):
 
 
 class DueRequestIn(CamelModel):
-    """Udhaar request: why the customer can't pay now and when they promise to."""
+    """Credit request: why the customer can't pay now and when they promise to."""
     reason: str = Field(max_length=300)
     promise_date: str
 
@@ -398,11 +398,13 @@ class DueRequestIn(CamelModel):
     @classmethod
     def _promise(cls, v: str) -> str:
         from datetime import date as _date
+
+        from .services import common  # IST date: the server may run in UTC
         try:
             day = _date.fromisoformat(v)
         except ValueError:
             raise ValueError("Use a date like 2026-12-15") from None
-        if day < _date.today():
+        if day < common.ist_today():
             raise ValueError("The promise date can't be in the past")
         return day.isoformat()
 
@@ -413,6 +415,26 @@ class DueDecisionIn(CamelModel):
 
 class DueRejectIn(CamelModel):
     reason: str = Field(min_length=1, max_length=300)
+
+
+class ReminderSentIn(CamelModel):
+    """Staff sent the WhatsApp reminder to this customer."""
+    customer_key: str = Field(min_length=1, max_length=190)
+    stage: Literal["due_tomorrow", "due_today", "overdue", "final"]
+
+
+class WaiveIn(CamelModel):
+    """Owner lets part of a bill's balance go (settlement)."""
+    amount: int = Field(ge=1)
+    reason: str = Field(min_length=1, max_length=300)
+    request_id: Optional[str] = Field(default=None, max_length=80)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Write why the money is waived")
+        return v.strip()
 
 
 class AdvanceIn(CamelModel):
@@ -427,6 +449,7 @@ class DriverCollectIn(CamelModel):
     method: Literal["Cash", "UPI"]
     amount: int = Field(gt=0)
     reference: Optional[str] = Field(default=None, max_length=40)  # UPI reference (UTR), if the driver noted it
+    request_id: Optional[str] = Field(default=None, max_length=60)  # one per collect form: a retry is recorded once
 
     @field_validator("reference")
     @classmethod

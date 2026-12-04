@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Check, Clock, IndianRupee, QrCode } from 'lucide-react';
 import { DriverTask } from '../../types';
 import { upiLink } from '../../services/paymentService';
@@ -14,12 +14,16 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
  */
 export const DriverCollectPayment = ({ task, m }: { task: DriverTask; m: DriverModel }) => {
   const [method, setMethod] = useState<'Cash' | 'UPI'>('Cash');
-  const [amount, setAmount] = useState(String(task.amountDue ?? ''));
+  const [amount, setAmount] = useState(task.amountDue === null ? '' : String(task.amountDue + (task.pastDues ?? []).reduce((s, p) => s + p.remaining, 0)));
   const [reference, setReference] = useState('');
   const [showQr, setShowQr] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** One id per form: a retried submit is recorded once by the server. */
+  const requestId = useRef(`COL-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
   const busy = m.busyId === task.id;
-  const due = task.amountDue;
+  /** This bill plus the customer's old bills (paid first by the server). */
+  const pastTotal = (task.pastDues ?? []).reduce((s, p) => s + p.remaining, 0);
+  const due = task.amountDue === null ? null : task.amountDue + pastTotal;
   const advanceMode = task.collectMode === 'advance';
 
   if (!advanceMode && task.status !== 'READY_FOR_DROP' && task.status !== 'DELIVERED') return null;
@@ -49,9 +53,9 @@ export const DriverCollectPayment = ({ task, m }: { task: DriverTask; m: DriverM
     e.preventDefault();
     const value = Number(amount);
     if (!Number.isInteger(value) || value <= 0) return setError('Enter the amount you received, in rupees.');
-    if (!advanceMode && due !== null && value > due) return setError(`The bill is ${inr(due)}. You can't record more than that.`);
+    if (!advanceMode && due !== null && value > due) return setError(`The customer owes ${inr(due)}. You can't record more than that.`);
     setError(null);
-    m.collect(task, method, value, method === 'UPI' ? reference.trim() : undefined);
+    m.collect(task, method, value, method === 'UPI' ? reference.trim() : undefined, advanceMode ? undefined : requestId.current);
   };
 
   const id = (s: string) => `${s}-${task.id}`;
@@ -67,6 +71,14 @@ export const DriverCollectPayment = ({ task, m }: { task: DriverTask; m: DriverM
           <span className="text-xs text-neutral-400">Collect from customer</span>
           <strong className="text-xl text-white font-mono">{inr(due ?? 0)}</strong>
         </p>
+      )}
+      {!advanceMode && pastTotal > 0 && (
+        <ul className="text-xs text-red-300 space-y-0.5" aria-label="Old dues included">
+          {task.pastDues.map((p) => (
+            <li key={p.invoiceId} className="flex justify-between"><span>Old bill {p.invoiceNumber}{p.daysLate > 0 ? ` (${p.daysLate} days late)` : ''}</span><span className="font-mono">{inr(p.remaining)}</span></li>
+          ))}
+          <li className="flex justify-between text-neutral-400"><span>This bill</span><span className="font-mono">{inr(task.amountDue ?? 0)}</span></li>
+        </ul>
       )}
 
       <fieldset className="grid grid-cols-2 gap-2">

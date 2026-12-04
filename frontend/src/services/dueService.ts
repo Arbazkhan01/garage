@@ -1,10 +1,10 @@
-import { DueApproval, DueApprovalStatus, DueCustomer } from '../types';
+import { DueApproval, DueApprovalStatus, DueCustomer, HandoverStatus, Invoice } from '../types';
 import { Api } from './apiClient';
 import { DataStore } from './dataStore';
 
-/** Udhaar: asking the owner to let a car go with money owed, the owner's decisions, and the Baaki khata. */
+/** Credit: asking the owner to let a car go with money owed, the owner's decisions, and the Dues list. */
 export class DueService {
-  /** Counter staff: ask the owner for udhaar on this bill. */
+  /** Counter staff: ask the owner for credit on this bill. */
   static requestForInvoice(invoiceId: string, reason: string, promiseDate: string): Promise<DueApproval> {
     return Api.post<DueApproval>(`/api/invoices/${invoiceId}/due-approval`, { reason, promiseDate });
   }
@@ -36,8 +36,31 @@ export class DueService {
     return res;
   }
 
-  /** Who owes what on approved udhaar (invoices.view). */
-  static khata(): Promise<DueCustomer[]> {
+  /** Owner: let part of a bill's balance go (settlement). The same requestId is recorded once. */
+  static async waive(invoiceId: string, amount: number, reason: string, requestId: string): Promise<Invoice> {
+    const res = await Api.post<Invoice>(`/api/invoices/${invoiceId}/waive`, { amount, reason, requestId });
+    await DataStore.refresh();
+    return res;
+  }
+
+  static async undoWaiver(invoiceId: string, waiverId: string): Promise<Invoice> {
+    const res = await Api.post<Invoice>(`/api/invoices/${invoiceId}/waivers/${waiverId}/undo`);
+    await DataStore.refresh();
+    return res;
+  }
+
+  /** Counter: this bill + the customer's old dues + the latest credit request, before taking any money. */
+  static handoverStatus(invoiceId: string): Promise<HandoverStatus> {
+    return Api.get<HandoverStatus>(`/api/invoices/${invoiceId}/handover-status`);
+  }
+
+  /** One invoice with its waiver history. */
+  static invoice(invoiceId: string): Promise<Invoice> {
+    return Api.get<Invoice>(`/api/invoices/${invoiceId}`);
+  }
+
+  /** Who owes what on approved credit (invoices.view). */
+  static customers(): Promise<DueCustomer[]> {
     return Api.get<DueCustomer[]>('/api/dues');
   }
 }

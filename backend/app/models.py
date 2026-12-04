@@ -359,6 +359,8 @@ class Invoice(Base):
     total: Mapped[int] = mapped_column(Integer, default=0)
     paid_amount: Mapped[int] = mapped_column(Integer, default=0)
     remaining_amount: Mapped[int] = mapped_column(Integer, default=0)
+    # Settlement waivers by the owner (never part of paid_amount: cash stays true). remaining = total - paid - waived.
+    waived_amount: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     payment_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     payment_method: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     transaction_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
@@ -390,7 +392,7 @@ class Payment(Base):
 
 
 class DueApproval(Base):
-    """Udhaar: a request to let a car go with money still owed on its invoice, and the owner's decision."""
+    """Credit: a request to let a car go with money still owed on its invoice, and the owner's decision."""
     __tablename__ = "due_approvals"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
@@ -408,6 +410,36 @@ class DueApproval(Base):
     decided_by_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     decision_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class InvoiceWaiver(Base):
+    """Part of a bill's balance the owner let go (a settlement). Undo puts it back on the bill."""
+    __tablename__ = "invoice_waivers"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
+    booking_id: Mapped[str] = mapped_column(String(40), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str] = mapped_column(Text)
+    request_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    created_by_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    created_by_name: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    undone_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    undone_by_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+
+
+class DueReminder(Base):
+    """One reminder about one bill: WhatsApp (marked sent by staff) or email (sent by the daily job)."""
+    __tablename__ = "due_reminders"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
+    customer_key: Mapped[str] = mapped_column(String(190), index=True)
+    channel: Mapped[str] = mapped_column(String(16))  # whatsapp | email
+    stage: Mapped[str] = mapped_column(String(16))  # due_tomorrow | due_today | overdue | final
+    sent_by_name: Mapped[str] = mapped_column(String(120))  # staff name, or "system"
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

@@ -60,7 +60,7 @@ export const AdminDashboard: React.FC = () => {
       items: [
         allow(...VIEW_PARTS) && { id: 'inventory', label: 'Parts & stock', icon: Package, count: lowStock || inventoryParts.length, alert: lowStock > 0, description: 'Parts catalogue, stock levels and restock alerts.' },
         allow('invoices.view') && { id: 'invoices', label: 'Invoices', icon: FileCheck, count: invoices.length, description: 'GST invoices and payment status.' },
-        allow('invoices.view') && { id: 'dues', label: 'Baaki khata', icon: Wallet, description: 'Customers who took their car with money still owed (owner-approved udhaar).' },
+        allow('invoices.view') && { id: 'dues', label: 'Dues', icon: Wallet, description: 'Customers who took their car with money still owed (owner-approved credit).' },
         allow('pricing.manage') && { id: 'pricing', label: 'Pricing', icon: IndianRupee, description: 'Live service, add-on and pickup & drop prices.' },
         allow('coupons.manage') && { id: 'coupons', label: 'Coupons', icon: Tag, count: coupons.length, description: 'Discount codes and their usage.' },
       ],
