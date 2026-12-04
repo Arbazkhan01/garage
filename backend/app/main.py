@@ -19,6 +19,25 @@ settings = get_settings()
 logger = logging.getLogger("uvicorn.error")
 
 
+def docs_urls(debug: bool) -> dict:
+    """Swagger/OpenAPI only in development: a live site shouldn't publish its whole API map."""
+    if debug:
+        return {"docs_url": "/docs", "redoc_url": "/redoc", "openapi_url": "/openapi.json"}
+    return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+
+
+def production_warnings(s) -> list[str]:
+    """Settings that work locally but break or weaken a live site. Logged at startup when DEBUG=false."""
+    out = []
+    if all(("localhost" in o or "127.0.0.1" in o) for o in s.cors_origin_list):
+        out.append("CORS_ORIGINS only allows localhost: add your website's address (https://...) or the site can't reach the API.")
+    if not (s.smtp_host and s.smtp_from):
+        out.append("SMTP is not set (SMTP_HOST/SMTP_FROM): password reset codes and reminder emails won't be sent.")
+    if not s.trust_proxy_headers:
+        out.append("TRUST_PROXY_HEADERS=false: behind nginx or a hosting proxy every visitor shares one rate limit. Set it to true there.")
+    return out
+
+
 REMINDER_HOUR_IST = 10
 REMINDER_TICK_SECONDS = 15 * 60
 
@@ -60,6 +79,9 @@ async def lifespan(_: FastAPI):
         if not settings.debug:
             raise RuntimeError(problem)
         logger.warning(problem)
+    if not settings.debug:
+        for warning in production_warnings(settings):
+            logger.warning("PRODUCTION CHECK: %s", warning)
     job = asyncio.create_task(_reminder_loop()) if settings.due_reminder_job and not problem else None
     yield
     if job:
@@ -71,6 +93,7 @@ app = FastAPI(
     version="1.0.0",
     description="Backend for the garage website and workshop platform (FastAPI + MySQL).",
     lifespan=lifespan,
+    **docs_urls(settings.debug),
 )
 
 app.add_middleware(

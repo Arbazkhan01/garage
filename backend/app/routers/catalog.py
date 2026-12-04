@@ -217,10 +217,14 @@ def delete_review(review_id: str, admin: User = Depends(require_permission("revi
 
 
 # ------------------------------------------------------------------ settings
+# Only these settings are public; internal rows (e.g. the daily reminder job's run markers) stay private.
+PUBLIC_SETTINGS = ("brand_info", "garage", "pickup_drop_prices")
+
+
 @router.get("/settings")
 def get_settings_public(db: Session = Depends(get_db)):
-    """Garage info, GST rate, fees, pickup/drop prices (nothing secret lives here)."""
-    return {row.key: row.value for row in db.scalars(select(Setting))}
+    """Garage info, GST rate, fees, pickup/drop prices."""
+    return {row.key: row.value for row in db.scalars(select(Setting).where(Setting.key.in_(PUBLIC_SETTINGS)))}
 
 
 @router.put("/settings")

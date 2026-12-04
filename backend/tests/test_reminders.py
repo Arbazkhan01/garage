@@ -234,3 +234,11 @@ def test_daily_job_keeps_progress_when_it_fails_midway(client, admin, monkeypatc
     with SessionLocal() as db:
         logged = db.query(DueReminder).filter(DueReminder.invoice_id.in_([inv1["id"], inv2["id"]])).count()
     assert logged == 1
+
+
+def test_empty_due_reminder_emails_env_means_default(monkeypatch):
+    """`.env.example` ships `DUE_REMINDER_EMAILS=` empty: that must mean "default", not crash the API at startup."""
+    from app.config import Settings
+
+    monkeypatch.setenv("DUE_REMINDER_EMAILS", "")
+    assert Settings().due_reminder_emails is None

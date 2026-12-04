@@ -2,7 +2,7 @@ from functools import lru_cache
 
 from typing import Optional
 
-from pydantic import model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -12,15 +12,15 @@ class Settings(BaseSettings):
 
     # Database: set the MYSQL_* parts below, or a full DATABASE_URL (which wins if both are set;
     # the tests use DATABASE_URL=sqlite:///...).
-    database_url: str = ""
+    database_url: str = Field(default="", repr=False)
     mysql_host: str = "localhost"
     mysql_port: int = 3306
     mysql_user: str = "root"
-    mysql_password: str = ""
+    mysql_password: str = Field(default="", repr=False)
     mysql_database: str = "caronmechanic"
     mysql_ssl: bool = False  # true for cloud MySQL that enforces TLS (e.g. Azure Database for MySQL)
 
-    jwt_secret: str = "change-me-in-production"
+    jwt_secret: str = Field(default="change-me-in-production", repr=False)
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
@@ -41,17 +41,23 @@ class Settings(BaseSettings):
 
     # Razorpay online payments: switched on only when both keys are set (and online_payments is true).
     razorpay_key_id: str = ""
-    razorpay_key_secret: str = ""
-    razorpay_webhook_secret: str = ""  # Dashboard > Webhooks; needed for payment.captured events
+    razorpay_key_secret: str = Field(default="", repr=False)
+    razorpay_webhook_secret: str = Field(default="", repr=False)  # Dashboard > Webhooks; needed for payment.captured events
 
     # Outgoing email (password reset codes). Off until SMTP_HOST and SMTP_FROM are set; port 465 uses SSL,
     # any other port uses STARTTLS unless SMTP_STARTTLS=false.
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
-    smtp_password: str = ""
+    smtp_password: str = Field(default="", repr=False)
     smtp_from: str = ""  # e.g. "Car On Mechanic <no-reply@example.com>"
     smtp_starttls: bool = True
+
+    @field_validator("due_reminder_emails", mode="before")
+    @classmethod
+    def _empty_is_default(cls, v):
+        # `DUE_REMINDER_EMAILS=` (empty, as in .env.example) means "use the default", not an invalid boolean.
+        return None if isinstance(v, str) and not v.strip() else v
 
     @model_validator(mode="after")
     def _build_database_url(self) -> "Settings":

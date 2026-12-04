@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { siteConfigPlugin } from './vite.site-config-plugin';
 
 /**
@@ -26,7 +26,24 @@ function prerenderedRoutesPreview(): Plugin {
   };
 }
 
-export default defineConfig(({ isSsrBuild }) => ({
+/** A production build without VITE_API_URL talks to http://127.0.0.1:8000, i.e. the visitor's own computer. */
+function warnMissingApiUrl(command: string, mode: string, isSsrBuild?: boolean) {
+  if (command !== 'build' || isSsrBuild) return;
+  const env = loadEnv(mode, __dirname, 'VITE_');
+  if (!env.VITE_API_URL || /127\.0\.0\.1|localhost/.test(env.VITE_API_URL)) {
+    console.warn(
+      [
+        '',
+        `!! VITE_API_URL is not set to your live API (now: ${env.VITE_API_URL || 'unset, defaults to http://127.0.0.1:8000'}).`,
+        '!! Login, booking and the portals will not work on the live site. Set it in frontend/.env.production, e.g.',
+        '!!   VITE_API_URL=https://api.your-domain.com',
+        '',
+      ].join('\n'),
+    );
+  }
+}
+
+export default defineConfig(({ isSsrBuild, command, mode }) => (warnMissingApiUrl(command, mode, isSsrBuild), {
   plugins: [react(), tailwindcss(), siteConfigPlugin(), prerenderedRoutesPreview()],
   resolve: {
     alias: {

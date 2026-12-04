@@ -39,7 +39,8 @@ Backend (run inside `backend/`, venv active; needs MySQL, see `backend/.env.exam
 
 ```bash
 pip install -r requirements.txt
-python -m scripts.seed                      # alembic upgrade head + demo data (--reset drops everything!)
+python -m scripts.seed                      # alembic upgrade head + demo data (--reset drops everything!) - dev only
+python -m scripts.setup_production --owner-email ... --owner-name ...   # LIVE DB: catalogue + owner login, no demo data (DEPLOYMENT.md)
 alembic upgrade head                        # apply schema migrations (every deploy)
 alembic revision --autogenerate -m "..."    # after changing app/models.py; tests/test_migrations.py fails if you forget
 uvicorn app.main:app --reload --port 8000   # API + Swagger at /docs

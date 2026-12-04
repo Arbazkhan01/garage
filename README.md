@@ -87,6 +87,11 @@ creates accounts in **Admin → Staff & access**; new accounts must set their ow
 
 In dev mode a floating **role switcher** signs you in as one of these demo accounts.
 
+## Going live
+
+Follow [DEPLOYMENT.md](DEPLOYMENT.md): live settings, a fresh database with `python -m scripts.setup_production`
+(owner login, no demo data), the frontend's `VITE_API_URL`, and the checks to run after deploying.
+
 ## Docs
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): structure, routes, services, data flow, state machine, known limitations

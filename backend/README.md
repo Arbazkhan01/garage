@@ -34,7 +34,9 @@ uvicorn app.main:app --reload --port 8000    # http://localhost:8000/docs  (Swag
 `python -m scripts.seed --reset` **drops every table** and re-seeds. Demo logins (password `password123`):
 `vikram@torqx.com` (customer), `admin@torqx.com` (owner), `rahul@torqx.com` (technician), `ramesh@torqx.com` (driver),
 `priya@torqx.com` / `neha@torqx.com` / `amit@torqx.com` (staff with the manager / front desk / accountant presets).
-Never run the seed against a production database: these passwords are public.
+Never run the seed against a production database: these passwords are public. For a live database use
+`python -m scripts.setup_production --owner-email ... --owner-name ...` instead (catalogue, settings, bays and your
+owner login, no demo data); see [../DEPLOYMENT.md](../DEPLOYMENT.md).
 
 ## Database migrations (Alembic)
 
