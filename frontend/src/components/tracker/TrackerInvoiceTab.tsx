@@ -1,6 +1,7 @@
 import { CheckCircle2, ShieldCheck, Download, CreditCard, Printer } from 'lucide-react';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { type ServiceTrackerModel } from './useServiceTracker';
+import { InsuranceLine } from '../payment/InsuranceLine';
 
 export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
   const { invoice, setShowPaymentModal, invoicePaid, remainingBalance, activeTab } = m;
@@ -111,6 +112,13 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
           <span className="font-tech">Grand Total (Incl. GST)</span>
           <span className="font-mono text-[#ff5500]">₹{invoice.total.toLocaleString('en-IN')}</span>
         </div>
+        {(invoice.insurerShare ?? 0) > 0 && (
+          <div className="flex justify-between text-neutral-300 pt-1">
+            <span>Insurer pays</span>
+            <span className="font-mono text-sky-300">₹{invoice.insurerShare!.toLocaleString('en-IN')}</span>
+          </div>
+        )}
+        <InsuranceLine invoice={invoice} />
         <div className="flex justify-between text-neutral-300 pt-1">
           <span>Amount Paid</span>
           <span className="font-mono text-emerald-400">₹{(invoice.paidAmount || 0).toLocaleString('en-IN')}</span>

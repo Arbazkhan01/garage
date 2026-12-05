@@ -111,6 +111,14 @@ export const TrackerHeader = ({ m }: { m: ServiceTrackerModel }) => {
           </div>
         </div>
 
+        {/* Part 3: the customer sees what to pay before work starts */}
+        {!isStaff && booking.advanceRequirement && !booking.advanceRequirement.workStarted && !booking.advanceRequirement.canStart && (
+          <p role="status" className="px-5 sm:px-6 py-3 border-t border-amber-500/20 bg-amber-500/[0.06] text-sm text-amber-300">
+            ₹{(booking.advanceRequirement.missing + booking.advanceRequirement.oldDuesTotal).toLocaleString('en-IN')} advance needed to start work
+            {booking.advanceRequirement.paid > 0 && ` (₹${booking.advanceRequirement.paid.toLocaleString('en-IN')} paid)`}. Please pay at the workshop or to our driver.
+          </p>
+        )}
+
         {/* Staff controls */}
         {isStaff && !restricted && (
           <div className="px-5 sm:px-6 py-3 border-t border-white/[0.06] bg-white/[0.02] flex flex-wrap items-center gap-2 text-xs">

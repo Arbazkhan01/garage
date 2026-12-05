@@ -262,6 +262,10 @@ def ready_job(client, admin, **kw) -> tuple[dict, dict, dict]:
     tid = next(t["id"] for t in client.get("/api/technicians", headers=admin).json() if t["name"] == f"Ud Tech {n}")
     b = new_booking(client, **kw)
     jc = client.post(f"/api/bookings/{b['id']}/check-in", json={"technicianId": tid}, headers=admin).json()["jobCard"]
+    if not client.get(f"/api/bookings/{b['id']}", headers=admin).json()["advanceRequirement"]["canStart"]:
+        # Part 3: a customer with old dues can't start work without clearing them; these Part 2 tests are about the
+        # car that the owner let in anyway (override), whose old dues are then collected at handover.
+        client.post(f"/api/bookings/{b['id']}/advance-override", headers=admin, json={"reason": "Old dues collected at handover"})
     for step in ("DIAGNOSIS", "WORK_IN_PROGRESS"):
         assert client.post(f"/api/job-cards/{jc['id']}/status", json={"status": step}, headers=tech).status_code == 200
     r = client.post(f"/api/job-cards/{jc['id']}/quality-check", headers=tech, json={"inspectorName": "QA", "items": {k: "PASS" for k in QC_KEYS}})

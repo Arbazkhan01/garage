@@ -72,6 +72,9 @@ export const DriverCollectPayment = ({ task, m }: { task: DriverTask; m: DriverM
           <strong className="text-xl text-white font-mono">{inr(due ?? 0)}</strong>
         </p>
       )}
+      {!advanceMode && task.insurerShare > 0 && (
+        <p className="text-xs text-sky-300">Insurer pays ₹{task.insurerShare.toLocaleString('en-IN')} to the garage. Collect only the amount above.</p>
+      )}
       {!advanceMode && pastTotal > 0 && (
         <ul className="text-xs text-red-300 space-y-0.5" aria-label="Old dues included">
           {task.pastDues.map((p) => (

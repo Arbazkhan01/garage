@@ -46,6 +46,9 @@ export const TrackerHandoverModal = (props: {
               <div className="rounded-lg bg-black/40 p-2"><dt className="text-neutral-500">To collect</dt><dd className="text-[#ff7a33] font-mono">{inr(h.due - (h.recorded ?? 0))}</dd></div>
             </dl>
 
+            {(invoice.insurerShare ?? 0) > 0 && (
+              <p className="text-xs text-sky-300">Insurer pays ₹{invoice.insurerShare!.toLocaleString('en-IN')} directly; collect only the customer's share.</p>
+            )}
             {h.pastDues.length > 0 && (
               <div className="rounded-lg border border-red-500/30 bg-red-500/[0.06] p-3 space-y-1">
                 <p className="text-sm text-red-300 font-semibold">Old dues to collect first</p>

@@ -50,7 +50,7 @@ def _task(db: Session, req: PickupDropRequest) -> dict:
     data["waitingFor"] = "workshop" if req.status == "AT_WORKSHOP" else None
     # Money to collect at the drop (None = nothing to show: not on the drop leg yet, or no invoice made).
     data.update(amountDue=None, invoiceNumber=None, collectionPending=False, collectMode=None, uncovered=None, dueApproval=None,
-                pastDues=[], totalOwed=None)
+                pastDues=[], totalOwed=None, insurerShare=0)
     data["ownerPhone"] = _owner_phone(db)
     bill = invoices.find_for_booking(db, req.booking_id)
     data["advancePaid"] = sum(p.amount for p in invoices.prebill_payments(db, req.booking_id))
@@ -60,6 +60,7 @@ def _task(db: Session, req: PickupDropRequest) -> dict:
     if inv:
         data["collectMode"] = "bill"
         data["amountDue"] = invoices.remaining(inv)
+        data["insurerShare"] = inv.insurer_share or 0
         data["invoiceNumber"] = inv.invoice_number
         data["collectionPending"] = invoices.pending_driver_collection(db, inv.id) is not None
         data["uncovered"] = dues.uncovered(db, inv)

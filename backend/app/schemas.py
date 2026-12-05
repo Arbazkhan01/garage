@@ -417,6 +417,46 @@ class DueRejectIn(CamelModel):
     reason: str = Field(min_length=1, max_length=300)
 
 
+class AdvanceOverrideIn(CamelModel):
+    """Owner: start work without the required advance."""
+    reason: str = Field(min_length=1, max_length=300)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Write why work may start without the advance")
+        return v.strip()
+
+
+class AdvanceRulesIn(CamelModel):
+    enabled: bool = True
+    quote_threshold: int = Field(ge=0, le=10_000_000)
+    percent: int = Field(ge=0, le=100)
+
+
+class InsuranceClaimIn(CamelModel):
+    """Insurance claim on a booking. Cashless: `approved_amount` is what the insurer pays the garage."""
+    mode: Literal["cashless", "reimbursement"]
+    insurer_name: str = Field(min_length=1, max_length=120)
+    policy_number: str = Field(default="", max_length=80)
+    claim_number: str = Field(default="", max_length=80)
+    surveyor_name: Optional[str] = Field(default=None, max_length=120)
+    approved_amount: Optional[int] = Field(default=None, ge=0, le=10_000_000)
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+
+class InsurerPaymentIn(CamelModel):
+    amount: int = Field(gt=0)
+    reference: Optional[str] = Field(default=None, max_length=80)
+    request_id: Optional[str] = Field(default=None, max_length=80)
+
+
+class InsuranceShortIn(CamelModel):
+    action: Literal["customer_pays", "waive"]
+    reason: str = Field(min_length=1, max_length=300)
+
+
 class ReminderSentIn(CamelModel):
     """Staff sent the WhatsApp reminder to this customer."""
     customer_key: str = Field(min_length=1, max_length=190)

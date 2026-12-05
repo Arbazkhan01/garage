@@ -75,6 +75,9 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                   {(b.customerWaived ?? 0) > 0 && (
                     <span className="mt-1 ml-1 inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold" title="The owner waived money for this customer before">₹{b.customerWaived!.toLocaleString('en-IN')} waived before</span>
                   )}
+                  {(b.advanceMissing ?? 0) > 0 && (
+                    <span className="mt-1 ml-1 inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold" title="Collect this before work starts">Advance ₹{b.advanceMissing!.toLocaleString('en-IN')} needed</span>
+                  )}
                 </td>
                 <td className="py-3.5 px-3">
                   <span className="text-white block font-medium">

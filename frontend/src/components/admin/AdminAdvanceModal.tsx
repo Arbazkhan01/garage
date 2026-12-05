@@ -12,9 +12,10 @@ const METHODS = [
 ];
 
 /** Money taken at the counter before the bill exists. It is applied to the invoice when that is made. */
-export const AdminAdvanceModal = ({ booking, onClose }: { booking: Booking; onClose: () => void }) => {
+/** `cap`: the most the server accepts (the booking estimate, or the approved quotation when that is larger). */
+export const AdminAdvanceModal = ({ booking, onClose, cap }: { booking: Booking; onClose: () => void; cap?: number }) => {
   const ref = useDialogA11y<HTMLDivElement>(true, onClose);
-  const estimate = booking.priceBreakdown.grandTotal;
+  const estimate = Math.max(booking.priceBreakdown.grandTotal, cap ?? 0);
   const [method, setMethod] = useState(METHODS[0].id);
   const [amount, setAmount] = useState('');
   const [reference, setReference] = useState('');
@@ -50,7 +51,7 @@ export const AdminAdvanceModal = ({ booking, onClose }: { booking: Booking; onCl
           <button aria-label="Close" onClick={onClose} className="text-neutral-400 hover:text-white"><X aria-hidden="true" className="w-5 h-5" /></button>
         </div>
         <p className="text-neutral-400">
-          {booking.customerName} · estimate <strong className="text-white font-mono">₹{estimate.toLocaleString('en-IN')}</strong>
+          {booking.customerName} · limit (estimate or approved quotation) <strong className="text-white font-mono">₹{estimate.toLocaleString('en-IN')}</strong>
           {(booking.advancePaid ?? 0) > 0 && <> · already paid <strong className="text-white font-mono">₹{booking.advancePaid!.toLocaleString('en-IN')}</strong></>}
         </p>
         <p className="text-neutral-500">No bill yet. This amount is taken off the bill automatically when it's made.</p>
@@ -77,7 +78,7 @@ export const AdminAdvanceModal = ({ booking, onClose }: { booking: Booking; onCl
               className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white" />
           </div>
         </div>
-        {amount !== '' && !valid && <p role="alert" className="text-red-400">Enter an amount up to the estimate (₹{estimate.toLocaleString('en-IN')}).</p>}
+        {amount !== '' && !valid && <p role="alert" className="text-red-400">Enter an amount up to ₹{estimate.toLocaleString('en-IN')}.</p>}
 
         <button type="button" disabled={!valid || saving} onClick={save}
           className="w-full py-2.5 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-bold disabled:opacity-50">

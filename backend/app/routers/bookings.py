@@ -13,6 +13,7 @@ from ..models import Booking, Inspection, Invoice, JobCard, Quotation, Technicia
 from ..permissions import CUSTOMER, has_permission
 from ..schemas import (
     AdvanceIn,
+    AdvanceOverrideIn,
     AssignIn,
     BookingCreateIn,
     CancelIn,
@@ -23,7 +24,8 @@ from ..schemas import (
     StatusUpdateIn,
 )
 from ..services import bookings as booking_service
-from ..services import dues
+from ..services import advances as advance_rules
+from ..services import dues, insurance
 from ..services import invoices as invoice_service
 from ..services import jobcards
 from ..services.common import ServiceError, js_round, log_action, new_id, notify_admins, notify_user
@@ -98,6 +100,8 @@ def list_bookings(
             key = dues.customer_key(b.customer_phone, b.customer_email)
             data["customerDue"] = owed.get(key, 0)
             data["customerWaived"] = waived.get(key, 0)
+            started = b.work_started_at is not None or normalize_status(b.status) in ("CANCELLED", "COMPLETED")
+            data["advanceMissing"] = 0 if started else advance_rules.requirement(db, b)["missing"]
     return out
 
 
@@ -107,7 +111,22 @@ def get_booking(booking_id: str, user: User = Depends(get_current_user), db: Ses
     data = serialize(booking)
     data["allowedTransitions"] = allowed_transitions(booking.status)
     data["advancePaid"] = dues.advance_by_booking(db, [booking.id]).get(booking.id, 0)
+    req = advance_rules.requirement(db, booking)
+    data["advanceRequirement"] = advance_rules.for_customer(req) if user.role == CUSTOMER else req
+    claim = insurance.to_dict(db, insurance.for_booking(db, booking.id), for_customer=user.role == CUSTOMER)
+    if claim:
+        data["insuranceClaim"] = claim
     return data
+
+
+@router.post("/{booking_id}/advance-override")
+def advance_override(booking_id: str, body: AdvanceOverrideIn, owner: User = Depends(require_permission("credit.approve")),
+                     db: Session = Depends(get_db)):
+    """Owner: let work start without the required advance (Part 3)."""
+    booking = booking_service.get_booking(db, booking_id)
+    req = advance_rules.override(db, booking, body.reason, owner)
+    db.commit()
+    return req
 
 
 # What anyone holding a booking id may see. Allow-list: new booking columns stay private by default.
@@ -168,6 +187,13 @@ def public_tracking(booking_id: str, user: User | None = Depends(get_optional_us
     if _can_see_invoice(user, booking):
         inv = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id))
         invoice = serialize(inv) if inv else None
+    claim = insurance.to_dict(db, insurance.for_booking(db, booking.id), for_customer=user.role == CUSTOMER)
+    if claim:
+        data["insuranceClaim"] = claim
+        if invoice:
+            invoice["insuranceClaim"] = claim
+    req = advance_rules.requirement(db, booking)
+    data["advanceRequirement"] = advance_rules.for_customer(req) if user.role == CUSTOMER else req
 
     return {
         "booking": data,
@@ -362,19 +388,38 @@ def respond_quotation(booking_id: str, body: QuotationRespondIn, user: User = De
         quote.customer_notes = body.customer_notes
 
     jc = db.scalar(select(JobCard).where(JobCard.booking_id == booking.id))
+    advance_needed = None
     if body.status == "approved":
+        db.flush()  # the approved quotation sets the advance base
         if jc:
             jc.approval_status = "APPROVED"
-            jobcards.update_status(db, jc, "WORK_IN_PROGRESS", "Quotation approved by customer", actor=user.name)
+        req = advance_rules.requirement(db, booking)
+        if booking.work_started_at is None and not req["canStart"]:
+            # Approved, but work waits for the advance (Part 3): staff press "Next stage" once it is in.
+            advance_needed = req
+            notify_user(db, booking.customer_email, "Advance needed to start work",
+                        f"Your quotation is approved. Please pay ₹{req['missing'] + req['oldDuesTotal']:,} so we can start work "
+                        f"on booking #{booking.id}.", "warning", f"/service/{booking.id}")
+            notify_admins(db, "Quotation approved: advance needed",
+                          f"Booking #{booking.id}: collect ₹{req['missing']:,} advance"
+                          + (f" and ₹{req['oldDuesTotal']:,} old dues" if req["oldDuesTotal"] else "") + " before work starts.",
+                          "warning", "/admin", permission="bookings.manage")
         else:
-            booking.status = "WORK_IN_PROGRESS"
-        notify_user(db, booking.technician_id, "Quotation Approved",
-                    f"Customer approved the quotation for booking #{booking.id}. Work can begin.", "success")
+            if jc:
+                jobcards.update_status(db, jc, "WORK_IN_PROGRESS", "Quotation approved by customer", actor=user.name)
+            else:
+                advance_rules.mark_work_started(db, booking)
+                booking.status = "WORK_IN_PROGRESS"
+            notify_user(db, booking.technician_id, "Quotation Approved",
+                        f"Customer approved the quotation for booking #{booking.id}. Work can begin.", "success")
     elif jc:
         jc.approval_status = "REJECTED" if body.status == "rejected" else "PENDING"
     log_action(db, user.role, user.name, "QUOTATION_RESPONSE", f"Quotation {quote.quotation_number} {body.status}.", user_id=user.id, entity="Quotation", entity_id=quote.id)
     db.commit()
-    return serialize(quote)
+    out = serialize(quote)
+    if advance_needed is not None:
+        out["advanceNeeded"] = advance_rules.for_customer(advance_needed) if user.role == CUSTOMER else advance_needed
+    return out
 
 
 @router.get("/{booking_id}/invoice")

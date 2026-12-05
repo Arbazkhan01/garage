@@ -174,6 +174,9 @@ def update_status_without_job_card(db: Session, booking: Booking, status: str, e
         raise ServiceError(f"Invalid transition: {normalize_status(booking.status)} -> {new}", 409)
     if new in TERMINAL and new == "COMPLETED":
         raise ServiceError("A booking can only be completed through a job card delivery", 409)
+    if new == "WORK_IN_PROGRESS":
+        from . import advances  # local: advances imports dues, which imports invoices
+        advances.mark_work_started(db, booking)
     booking.status = new
     if estimated_completion:
         booking.estimated_completion = estimated_completion

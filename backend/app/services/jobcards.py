@@ -21,7 +21,7 @@ from ..models import (
     Technician,
     utcnow,
 )
-from . import dues, inventory, invoices
+from . import advances as advance_rules, dues, inventory, invoices
 from ..models import User
 from ..permissions import has_permission
 from .common import ServiceError, ist_now, inr, log_action, new_id, note_stamp, notify_user
@@ -82,6 +82,8 @@ def sync_booking(db: Session, booking_id: str, status: str, **links) -> None:
     booking = db.get(Booking, booking_id)
     if booking is None:
         return
+    if normalize_status(status) == "WORK_IN_PROGRESS":
+        advance_rules.mark_work_started(db, booking)  # first start only: needs the advance (Part 3)
     booking.status = normalize_status(status)
     for key, value in links.items():
         if value:

@@ -3,6 +3,7 @@ import { reportError, showToast } from '../../services/apiClient';
 import { PricingAdminService, useCatalog } from '../../services/catalogStore';
 import { AdminPriceRow } from './AdminPriceRow';
 import { AdminPriceCalculator } from './AdminPriceCalculator';
+import { AdminAdvanceRules } from './AdminAdvanceRules';
 
 const Head = ({ first }: { first: string }) => (
   <thead>
@@ -51,6 +52,7 @@ export const AdminPricingTab = () => {
   return (
     <div className="space-y-6">
       <h2 className="sr-only">Pricing</h2>
+      <AdminAdvanceRules />
       <p className="text-xs text-neutral-400 max-w-3xl">
         These are the prices customers see and pay. A change applies to new bookings straight away; existing bookings and invoices keep
         their price. Final price = segment base × trim multiplier + parts (35%) + labour (25%) + add-ons + pickup + 18% GST.

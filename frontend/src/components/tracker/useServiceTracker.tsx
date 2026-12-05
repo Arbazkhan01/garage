@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Booking, ServiceStatus, InspectionReport, Quotation, Technician, Invoice, ServiceLifecycleStatus } from '../../types';
+import { AdvanceRequirement, Booking, ServiceStatus, InspectionReport, Quotation, Technician, Invoice, ServiceLifecycleStatus } from '../../types';
 import { BookingService } from '../../services/bookingService';
 import { AuthService } from '../../services/authService';
-import { reportError } from '../../services/apiClient';
+import { ApiError, reportError } from '../../services/apiClient';
 import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceStateMachine';
 import { JobCardService } from '../../services/jobCardService';
 import { isClosed } from '../../services/paymentService';
@@ -38,6 +38,8 @@ export function useServiceTracker() {
   const [showChangeModal, setShowChangeModal] = useState(false);
 
   // Counter handover pop-up (payment now + credit approval when money is still owed)
+  // Part 3: work can't start until the advance is in (the server answered ADVANCE_NEEDED).
+  const [advanceGate, setAdvanceGate] = useState<{ requirement: AdvanceRequirement; target: ServiceLifecycleStatus } | null>(null);
   const [handover, setHandover] = useState<{ deliveryType: 'workshop_pickup' | 'doorstep_delivery' } | null>(null);
   const paymentDialogRef = useDialogA11y<HTMLDivElement>(showPaymentModal && invoice !== null, () => setShowPaymentModal(false));
   const changeDialogRef = useDialogA11y<HTMLDivElement>(showChangeModal, () => setShowChangeModal(false));
@@ -98,30 +100,45 @@ export function useServiceTracker() {
     await loadData();
   };
 
-  const handleAdvanceStatus = async () => {
-    const allowed = ServiceStateMachine.getAllowedTransitions(normalizedStatus);
-    const nextStatus = allowed.length > 0 ? allowed[0] : 'COMPLETED';
+  /** Move, and when the server asks for an advance first, open the advance dialog instead of an error. */
+  const tryMove = async (target: ServiceLifecycleStatus) => {
     try {
-      await moveToStage(nextStatus);
+      await moveToStage(target);
+      setAdvanceGate(null);
     } catch (err) {
-      reportError(err);
+      if (err instanceof ApiError && err.requirement) setAdvanceGate({ requirement: err.requirement, target });
+      else reportError(err);
     }
   };
 
+  const handleAdvanceStatus = async () => {
+    const allowed = ServiceStateMachine.getAllowedTransitions(normalizedStatus);
+    await tryMove(allowed.length > 0 ? allowed[0] : 'COMPLETED');
+  };
+
   const handleSetStatus = async (status: ServiceStatus) => {
-    try {
-      await moveToStage(ServiceStateMachine.normalizeStatus(status));
-    } catch (err) {
-      reportError(err);
-    }
+    await tryMove(ServiceStateMachine.normalizeStatus(status));
+  };
+
+  /** After recording the advance (or the owner's override): reload and try the stage move again. */
+  const retryAfterAdvance = async () => {
+    const target = advanceGate?.target;
+    setAdvanceGate(null);
+    await loadData();
+    if (target) await tryMove(target);
   };
 
   // Customer Quotation Approval Workflow (server moves the job to WORK_IN_PROGRESS and notifies the team)
   const handleApproveQuotation = async () => {
     if (!booking) return;
     try {
-      await BookingService.updateQuotationStatus(booking.id, 'approved');
-      setQuoteSuccessMsg('Quotation approved! Genuine parts reserved and workshop team has commenced work.');
+      const quote = await BookingService.updateQuotationStatus(booking.id, 'approved');
+      const need = quote.advanceNeeded;
+      setQuoteSuccessMsg(
+        need
+          ? `Quotation approved. Please pay ₹${(need.missing + need.oldDuesTotal).toLocaleString('en-IN')} advance so we can start work.`
+          : 'Quotation approved! Genuine parts reserved and workshop team has commenced work.',
+      );
       setTimeout(() => setQuoteSuccessMsg(null), 5000);
       await loadData();
     } catch (err) {
@@ -185,6 +202,9 @@ export function useServiceTracker() {
     setShowChangeModal,
     handover,
     setHandover,
+    advanceGate,
+    setAdvanceGate,
+    retryAfterAdvance,
     paymentDialogRef,
     changeDialogRef,
     changeNotes,

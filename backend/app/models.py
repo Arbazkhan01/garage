@@ -243,6 +243,11 @@ class Booking(Base):
     estimated_completion: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    # Part 3: when work first started (the advance gate applies only before this), and the owner's override.
+    work_started_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    advance_override_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    advance_override_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    advance_override_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
 
 class Inspection(Base):
@@ -361,6 +366,8 @@ class Invoice(Base):
     remaining_amount: Mapped[int] = mapped_column(Integer, default=0)
     # Settlement waivers by the owner (never part of paid_amount: cash stays true). remaining = total - paid - waived.
     waived_amount: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Part 4: what a cashless insurer pays (from the claim's approved amount). Not the customer's debt.
+    insurer_share: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     payment_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     payment_method: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     transaction_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
@@ -423,11 +430,35 @@ class InvoiceWaiver(Base):
     amount: Mapped[int] = mapped_column(Integer)
     reason: Mapped[str] = mapped_column(Text)
     request_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    source: Mapped[str] = mapped_column(String(16), default="owner", server_default="owner")  # owner | insurer_short
     created_by_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     created_by_name: Mapped[str] = mapped_column(String(120))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     undone_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     undone_by_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+
+
+class InsuranceClaim(Base):
+    """One insurance claim per booking. Cashless: the insurer pays `approved_amount` to the garage.
+    Reimbursement: details only (the customer pays the whole bill)."""
+    __tablename__ = "insurance_claims"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    booking_id: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    invoice_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
+    mode: Mapped[str] = mapped_column(String(16))  # cashless | reimbursement
+    insurer_name: Mapped[str] = mapped_column(String(120))
+    policy_number: Mapped[str] = mapped_column(String(80), default="")
+    claim_number: Mapped[str] = mapped_column(String(80), default="")
+    surveyor_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    approved_amount: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    insurer_paid: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    customer_refund_due: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    status: Mapped[str] = mapped_column(String(16), default="open", index=True)  # open|approved|settled|closed_short
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_by_name: Mapped[str] = mapped_column(String(120), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
 class DueReminder(Base):

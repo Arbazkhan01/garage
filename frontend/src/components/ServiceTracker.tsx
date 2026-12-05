@@ -12,6 +12,8 @@ import { TrackerInvoiceTab } from './tracker/TrackerInvoiceTab';
 import { TrackerPaymentModal } from './tracker/TrackerPaymentModal';
 import { TrackerChangeRequestModal } from './tracker/TrackerChangeRequestModal';
 import { TrackerHandoverModal } from './tracker/TrackerHandoverModal';
+import { TrackerAdvanceModal } from './tracker/TrackerAdvanceModal';
+import { TrackerInsuranceCard } from './tracker/TrackerInsuranceCard';
 
 const EmptyPanel = ({ title, text }: { title: string; text: string }) => (
   <div role="status" className="rounded-xl border border-dashed border-white/10 py-14 px-6 text-center">
@@ -56,6 +58,7 @@ export const ServiceTracker: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 space-y-5">
       <TrackerHeader m={m} />
+      {m.isStaff && !restricted && booking && <TrackerInsuranceCard bookingId={booking.id} claim={booking.insuranceClaim} onSaved={m.loadData} />}
 
       {restricted ? (
         <>
@@ -90,6 +93,9 @@ export const ServiceTracker: React.FC = () => {
 
       <AnimatePresence>{showPaymentModal && invoice && <TrackerPaymentModal m={m} />}</AnimatePresence>
       <AnimatePresence>{showChangeModal && <TrackerChangeRequestModal m={m} />}</AnimatePresence>
+      {m.advanceGate && booking && (
+        <TrackerAdvanceModal booking={booking} requirement={m.advanceGate.requirement} onClose={() => m.setAdvanceGate(null)} onReady={m.retryAfterAdvance} />
+      )}
       {m.handover && booking && (
         <TrackerHandoverModal
           jobCardId={booking.jobCardId}

@@ -57,3 +57,12 @@ def can_transition(current: str, nxt: str) -> bool:
 
 def allowed_transitions(current: str) -> list[str]:
     return VALID_TRANSITIONS.get(normalize_status(current), [])
+
+
+# Work hasn't started yet in these states (the advance gate applies only before work starts; see services/advances.py).
+# Migration 0008 keeps a frozen copy of the opposite list (every alias of the other states).
+PRE_WORK = {"BOOKING_CONFIRMED", "VEHICLE_RECEIVED", "INSPECTION", "DIAGNOSIS", "QUOTE_PENDING", "CANCELLED"}
+
+
+def work_not_started(status: str | None) -> bool:
+    return normalize_status(status) in PRE_WORK

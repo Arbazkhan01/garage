@@ -109,6 +109,7 @@ Interactive docs: `/docs`. Auth is `Authorization: Bearer <accessToken>` from `P
 | Invoices | `GET /api/invoices`, `GET /api/invoices/{id}`, `GET /api/invoices/{id}/payments` · `POST /api/invoices/{id}/pay` (counter payment) | owner / `invoices.view`; pay: `invoices.manage` |
 | Payments | `POST /api/invoices/{id}/upi-claim`, `POST /api/invoices/{id}/razorpay/order`, `POST /api/payments/razorpay/verify` · `GET /api/payments`, `POST /api/payments/{id}/verify, reject` · `GET /api/payments/config` · `POST /api/webhooks/razorpay` | owner (pay) / `invoices.view` (list) / `invoices.manage` (verify) / public (config, signed webhook) |
 | Waivers, reminders | `POST /api/invoices/{id}/waive`, `POST /api/invoices/{id}/waivers/{wid}/undo` · `GET /api/invoices/{id}/handover-status` · `GET /api/dues/reminders/today`, `POST /api/dues/reminders`, `GET /api/dues/call-list` | `credit.approve` (waive, undo) / `invoices.manage` or `jobcards.manage` (handover status) / `invoices.manage` (reminders) |
+| Advance rules, insurance | `GET/PUT /api/advance-rules` · `POST /api/bookings/{id}/advance-override` · `PUT/DELETE /api/bookings/{id}/insurance-claim` · `GET /api/insurance-claims` · `POST /api/insurance-claims/{id}/payments`, `POST /api/insurance-claims/{id}/close-short` | staff with `bookings.manage`/`pricing.manage`/`invoices.manage` (read rules), `pricing.manage` (edit rules) / `credit.approve` (override, close short) / `jobcards.manage` or `invoices.manage` (claim) / `invoices.view` (receivables) / `invoices.manage` (insurer payment) |
 | Credit & advances | `POST /api/invoices/{id}/due-approval`, `GET /api/invoices/{id}/due-approval` (latest, for the counter) · `GET /api/due-approvals`, `GET /api/due-approvals/{id}`, `POST /api/due-approvals/{id}/approve, reject` · `GET /api/dues` · `POST /api/bookings/{id}/advance` · `POST /api/driver/tasks/{id}/due-approval` | `invoices.manage`/`jobcards.manage` (ask) / `credit.approve` (list, decide) / owner or requester (one) / `invoices.view` (dues list) / `invoices.manage` (advance) / driver |
 | Staff, permissions, driver, technician | `/api/admin/staff`, `/api/admin/permissions` · `/api/driver/tasks` · `/api/technician/me/summary`, `/api/technicians/performance` | owner / driver / technician / workshop staff |
 | Price editing | `PUT /api/catalog/services/{id}/prices`, `PUT /api/catalog/addons/{id}/prices`, `PUT /api/catalog/pickup-drop-prices` | `pricing.manage` |
@@ -177,6 +178,21 @@ message is accepted but dropped.
   whose car already left and still owe money. The 409 carries `totalOwed` and `pastDues`; a new credit approval covers
   the total. Money given at handover (counter or driver) pays the oldest old bill first (`invoices.allocate`); more than
   what is owed is refused (422). `GET /api/invoices/{id}/handover-status` shows this before any money is taken.
+- **Advance before work starts**: `services/advances.py`. Rule 1: an approved quotation (else the booking estimate)
+  of at least `quoteThreshold` needs `percent`% before work starts. Rule 2: a customer with old dues (bills whose car
+  left) or an earlier owner waiver must clear the old dues and pay `percent`%. Defaults `{"enabled": true,
+  "quoteThreshold": 10000, "percent": 50}` in settings `advance_rules` (not public). The gate runs only on the first
+  move to WORK_IN_PROGRESS (`bookings.work_started_at`), never on QC rework or after additional work; refusal is 409
+  `ADVANCE_NEEDED` with the requirement. Quotation approval keeps the booking where it is while the advance is
+  missing. The owner may override with a reason. Advances may now be up to the approved quotation total. With a
+  cashless claim the base is the customer's share (no rule-1 advance until the insurer's amount is known).
+- **Insurance claims**: one per booking (`insurance_claims`). Cashless: `approvedAmount` becomes
+  `invoices.insurer_share` (capped at the total) and the customer's balance is `total − insurer_share − paid −
+  waived`, so Dues, reminders, old dues and the handover gate only count the customer's share. Insurer payments are
+  gateway `insurer` (never `paid_amount`); the receivable is share − insurer paid. Close short (owner): the gap
+  becomes the customer's (auto credit entry if the car left) or an `insurer_short` waiver (not shown as a customer
+  waiver). A share set after the customer paid flags `customerRefundDue`; a share lowered after the car left goes to
+  Dues automatically. Reimbursement claims change no amounts.
 - **Payment reminders**: stages `due_tomorrow`, `due_today`, `overdue` (1-14 days late), `final` (15+), by IST date.
   `GET /api/dues/reminders/today` lists one WhatsApp message per customer (due-day messages once, late customers every
   3 days); staff mark it sent. Customers with two `final` reminders (WhatsApp or email) go to `GET /api/dues/call-list`.

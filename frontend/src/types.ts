@@ -122,6 +122,12 @@ export interface Booking {
   id: string;
   /** Money taken before the bill was made (pending + confirmed). */
   advancePaid?: number;
+  /** Part 3: what must be paid before work starts (customers get amounts only). */
+  advanceRequirement?: AdvanceRequirement;
+  /** Staff list only: advance still missing before work can start (0 once started). */
+  advanceMissing?: number;
+  /** Part 4: insurance claim on this booking, if any. */
+  insuranceClaim?: InsuranceClaim;
   /** Staff only: open credit this customer already owes on other bills. */
   customerDue?: number;
   /** Staff only: money the owner waived for this customer before (active waivers). */
@@ -214,6 +220,8 @@ export interface Quotation {
   total: number;
   status: 'pending' | 'approved' | 'rejected' | 'changes_requested';
   customerNotes?: string;
+  /** Returned by approval when work must wait for an advance (Part 3). */
+  advanceNeeded?: AdvanceRequirement;
 }
 
 export interface InvoiceItem {
@@ -255,9 +263,62 @@ export interface Invoice {
   /** Money the owner waived (a settlement): never part of paidAmount. */
   waivedAmount?: number;
   waivers?: InvoiceWaiver[];
+  /** Part 4: what a cashless insurer pays (not the customer's debt), and the claim. */
+  insurerShare?: number;
+  insuranceClaim?: InsuranceClaim;
   paymentMethod?: 'UPI' | 'Card' | 'Net Banking' | 'Razorpay' | 'Cash at Counter';
   transactionId?: string;
   paidAt?: string;
+}
+
+/** Part 3: advance before work starts (GET /api/bookings/{id} advanceRequirement, or a 409 ADVANCE_NEEDED body). */
+export interface AdvanceRequirement {
+  required: number;
+  paid: number;
+  missing: number;
+  oldDuesTotal: number;
+  canStart: boolean;
+  workStarted: boolean;
+  /** Staff only from here. */
+  base?: number;
+  reasons?: ('big_quote' | 'owes_money' | 'waived_before')[];
+  oldDues?: PastDue[];
+  override?: { reason: string; by: string; at: string } | null;
+}
+
+export interface AdvanceRules {
+  enabled: boolean;
+  quoteThreshold: number;
+  percent: number;
+}
+
+/** Part 4: insurance claim. Cashless: the insurer pays `approvedAmount` to the garage; the customer pays the rest. */
+export interface InsuranceClaim {
+  id: string;
+  bookingId: string;
+  invoiceId?: string;
+  mode: 'cashless' | 'reimbursement';
+  insurerName: string;
+  policyNumber: string;
+  claimNumber: string;
+  surveyorName?: string;
+  approvedAmount?: number;
+  insurerPaid: number;
+  status: 'open' | 'approved' | 'settled' | 'closed_short';
+  notes?: string;
+  receivable: number;
+  customerRefundDue: number;
+  createdAt: string;
+}
+
+/** A row of GET /api/insurance-claims (insurer receivables). */
+export interface InsuranceReceivable extends InsuranceClaim {
+  invoiceNumber?: string;
+  share: number;
+  customerName: string;
+  customerPhone: string;
+  vehicle: string;
+  daysOpen: number;
 }
 
 /** A bill of the same customer whose car already left and still owes money. */
@@ -819,6 +880,8 @@ export interface DriverTask {
   pastDues: PastDue[];
   /** Drop leg: this bill's uncovered amount plus old dues (null when there is no bill). */
   totalOwed: number | null;
+  /** Drop leg: what the insurer pays on this bill (the customer doesn't). */
+  insurerShare: number;
 }
 
 export interface DriverDueApproval {

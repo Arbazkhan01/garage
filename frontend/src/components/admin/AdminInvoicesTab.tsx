@@ -4,6 +4,7 @@ import { balanceDue, isClosed } from '../../services/paymentService';
 import { AdminPaymentQueue } from './AdminPaymentQueue';
 import { AdminRecordPaymentModal } from './AdminRecordPaymentModal';
 import { AdminWaiveModal } from './AdminWaiveModal';
+import { InsuranceLine } from '../payment/InsuranceLine';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
@@ -33,7 +34,7 @@ export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
               <tr key={inv.id} className="hover:bg-white/5 transition-colors">
                 <td className="py-3.5 px-3 font-mono font-bold text-[#ff5500]">{inv.invoiceNumber}</td>
                 <td className="py-3.5 px-3 text-neutral-300 font-tech">{inv.date}</td>
-                <td className="py-3.5 px-3 text-white font-medium">{inv.customerName}</td>
+                <td className="py-3.5 px-3 text-white font-medium">{inv.customerName}<InsuranceLine invoice={inv} compact /></td>
                 <td className="py-3.5 px-3 text-neutral-400">{inv.vehicleDetails}</td>
                 <td className="py-3.5 px-3">
                   <span

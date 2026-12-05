@@ -1,5 +1,6 @@
 import { type CustomerDashboardModel } from './useCustomerDashboard';
 import { isClosed } from '../../services/paymentService';
+import { InsuranceLine } from '../payment/InsuranceLine';
 
 export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, invoices, setPayingInvoice } = m;
@@ -20,6 +21,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
                     {inv.invoiceNumber}
                   </span>
                   <span className="text-xs text-neutral-400 block">{inv.date}</span>
+                  <InsuranceLine invoice={inv} compact />
                 </div>
                 <span
                   className={`px-3 py-0.5 rounded-full text-[11px] font-tech font-bold ${

@@ -9,7 +9,7 @@ from ..models import Invoice, InvoiceWaiver, JobCard, Payment, User
 from ..permissions import CUSTOMER, has_permission
 from ..config import get_settings
 from ..schemas import DueRequestIn, PayInvoiceIn, UpiClaimIn, WaiveIn
-from ..services import dues, invoices, mailer, razorpay
+from ..services import dues, insurance, invoices, mailer, razorpay
 from ..services.common import ServiceError
 from ..utils import serialize, serialize_many
 
@@ -40,23 +40,27 @@ def list_invoices(payment_status: str | None = None, user: User = Depends(get_cu
         raise forbid()
     if payment_status:
         q = q.where(func.lower(Invoice.payment_status) == payment_status.lower())
-    return _with_promises(db, list(db.scalars(q)))
+    return _with_promises(db, list(db.scalars(q)), user)
 
 
-def _with_promises(db: Session, rows: list[Invoice]) -> list[dict]:
-    """Invoices plus `duePromiseDate` when an approved credit is still open."""
+def _with_promises(db: Session, rows: list[Invoice], user: User | None = None) -> list[dict]:
+    """Invoices plus `duePromiseDate` when an approved credit is still open, and the insurance claim if any."""
     promises = dues.promise_dates(db, rows)
+    customer = user is not None and user.role == CUSTOMER
     out = []
     for inv in rows:
         data = serialize(inv)
         if inv.id in promises:
             data["duePromiseDate"] = promises[inv.id]
+        claim = insurance.to_dict(db, insurance.for_booking(db, inv.booking_id), for_customer=customer)
+        if claim:
+            data["insuranceClaim"] = claim
         out.append(data)
     return out
 
 
 def _detail(db: Session, inv: Invoice, user: User) -> dict:
-    data = _with_promises(db, [inv])[0]
+    data = _with_promises(db, [inv], user)[0]
     if user.role != CUSTOMER:  # the owner's reasons are internal notes
         data["waivers"] = serialize_many(dues.waivers_for(db, inv))
     return data

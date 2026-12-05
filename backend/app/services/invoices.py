@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..config import GSTIN, SAC_CODE
-from ..models import Booking, Invoice, JobCard, Payment, utcnow
+from ..models import Booking, Invoice, JobCard, Payment, Quotation, utcnow
 from ..utils import iso
 from .common import ServiceError, inr, js_round, log_action, new_id, notify_admins, notify_user
 
@@ -75,6 +75,8 @@ def create_from_booking(db: Session, booking: Booking) -> Invoice:
         payment_status="pending",
     )
     db.add(invoice)
+    from . import insurance  # local: insurance imports this module
+    insurance.apply_to_invoice(db, invoice)  # a cashless claim made before the bill
     apply_prebill(db, invoice)
     return invoice
 
@@ -123,13 +125,15 @@ def create_from_job_card(db: Session, jc: JobCard) -> Invoice:
         payment_status="pending",
     )
     db.add(invoice)
+    from . import insurance  # local: insurance imports this module
+    insurance.apply_to_invoice(db, invoice)  # a cashless claim made before the bill
     apply_prebill(db, invoice)
     return invoice
 
 
 def _remaining(invoice: Invoice) -> int:
-    """What is still owed: total minus real money received minus what the owner waived."""
-    return max(0, (invoice.total or 0) - (invoice.paid_amount or 0) - (invoice.waived_amount or 0))
+    """What the customer still owes: total minus a cashless insurer's share, money received and what was waived."""
+    return max(0, (invoice.total or 0) - (invoice.insurer_share or 0) - (invoice.paid_amount or 0) - (invoice.waived_amount or 0))
 
 
 remaining = _remaining  # public name for the routers
@@ -366,9 +370,11 @@ def record_prebill(
     """Money taken before the bill: at the counter (confirmed at once) or by a driver at pickup (pending until staff confirm)."""
     if find_for_booking(db, booking.id):
         raise ServiceError("This booking already has an invoice: record the payment on the invoice instead", 409)
-    cap = (booking.price_breakdown or {}).get("grandTotal")
+    estimate = (booking.price_breakdown or {}).get("grandTotal") or 0
+    quote = db.scalar(select(Quotation.total).where(Quotation.booking_id == booking.id, Quotation.status == "approved")) or 0
+    cap = max(estimate, quote)  # an approved quotation can be far above the estimate (Part 3 advance)
     if cap and amount > cap:
-        raise ServiceError(f"The booking estimate is ₹{inr(cap)}; an advance can't be more than that", 422)
+        raise ServiceError(f"The estimate (or approved quotation) is ₹{inr(cap)}; an advance can't be more than that", 422)
     counter = gateway == "counter"
     if counter and transaction_id:
         # Same advance sent again (double click, retry): already recorded.

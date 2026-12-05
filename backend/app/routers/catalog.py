@@ -11,8 +11,8 @@ from ..database import get_db
 from ..deps import get_optional_user, require_admin, require_permission
 from ..permissions import has_permission
 from ..models import ActiveOffer, Addon, CatalogService, Coupon, Review, ServicePackage, Setting, User, VehicleBrand
-from ..schemas import CouponIn, CouponValidateIn, PickupDropPricesIn, PricingQuoteIn, ReviewIn, SegmentPricesIn
-from ..services import pricing
+from ..schemas import AdvanceRulesIn, CouponIn, CouponValidateIn, PickupDropPricesIn, PricingQuoteIn, ReviewIn, SegmentPricesIn
+from ..services import advances, pricing
 from ..services.common import inr, log_action, new_id
 from ..utils import apply_updates, serialize, serialize_many
 
@@ -217,6 +217,20 @@ def delete_review(review_id: str, admin: User = Depends(require_permission("revi
 
 
 # ------------------------------------------------------------------ settings
+@router.get("/advance-rules")
+def get_advance_rules(staff: User = Depends(require_permission("bookings.manage", "pricing.manage", "invoices.manage")),
+                      db: Session = Depends(get_db)):
+    return advances.rules(db)
+
+
+@router.put("/advance-rules")
+def put_advance_rules(body: AdvanceRulesIn, owner: User = Depends(require_permission("pricing.manage")), db: Session = Depends(get_db)):
+    """When work needs an advance before it starts (Part 3)."""
+    saved = advances.save_rules(db, {"enabled": body.enabled, "quoteThreshold": body.quote_threshold, "percent": body.percent}, owner)
+    db.commit()
+    return saved
+
+
 # Only these settings are public; internal rows (e.g. the daily reminder job's run markers) stay private.
 PUBLIC_SETTINGS = ("brand_info", "garage", "pickup_drop_prices")
 

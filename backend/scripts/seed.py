@@ -21,6 +21,7 @@ from app import models as m  # noqa: E402
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.migrations import current_revision, upgrade_to_head  # noqa: E402
 from app.permissions import PRESETS  # noqa: E402
+from app.services.state_machine import work_not_started  # noqa: E402
 from app.security import hash_password  # noqa: E402
 from app.utils import parse_dt, to_camel  # noqa: E402
 
@@ -139,7 +140,9 @@ def seed(db) -> dict[str, int]:
     # bookings & workflow ----------------------------------------------
     bookings = data["bookings"]
     add_all("bookings", [
-        build(m.Booking, b, user_id=b.get("userId") if b.get("userId") in user_ids else None) for b in bookings
+        build(m.Booking, b, user_id=b.get("userId") if b.get("userId") in user_ids else None,
+              work_started_at=None if work_not_started(b.get("status")) else m.utcnow())
+        for b in bookings
     ])
     db.flush()
     booking_ids = {b["id"] for b in bookings}

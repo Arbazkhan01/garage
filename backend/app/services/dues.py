@@ -47,12 +47,24 @@ def latest_for(db: Session, invoice: Invoice) -> DueApproval | None:
 
 
 # ------------------------------------------------------------------ old dues of the same customer
+def _left_bills(db: Session, key: str, exclude_invoice_id: str | None = None, exclude_booking_id: str | None = None) -> list[Invoice]:
+    q = select(Invoice).where(Invoice.remaining_amount > 0)
+    if exclude_invoice_id:
+        q = q.where(Invoice.id != exclude_invoice_id)
+    if exclude_booking_id:
+        q = q.where(Invoice.booking_id != exclude_booking_id)
+    found = [b for b in db.scalars(q) if customer_key(b.customer_phone, b.customer_email) == key and uncovered(db, b) > 0 and car_left(db, b)]
+    return sorted(found, key=lambda b: (b.date or "", b.invoice_number))
+
+
 def past_bills(db: Session, invoice: Invoice) -> list[Invoice]:
     """The same customer's other bills whose car has already left and that still owe money, oldest first."""
-    key = customer_key(invoice.customer_phone, invoice.customer_email)
-    rows = db.scalars(select(Invoice).where(Invoice.id != invoice.id, Invoice.remaining_amount > 0))
-    found = [b for b in rows if customer_key(b.customer_phone, b.customer_email) == key and uncovered(db, b) > 0 and car_left(db, b)]
-    return sorted(found, key=lambda b: (b.date or "", b.invoice_number))
+    return _left_bills(db, customer_key(invoice.customer_phone, invoice.customer_email), exclude_invoice_id=invoice.id)
+
+
+def past_dues_for_customer(db: Session, phone: str | None, email: str | None, exclude_booking_id: str | None = None) -> list[dict]:
+    """Old dues of a customer (bills whose car has left), for a booking that may not have a bill yet."""
+    return _describe(db, _left_bills(db, customer_key(phone, email), exclude_booking_id=exclude_booking_id))
 
 
 def bills_of_customer(db: Session, invoice: Invoice) -> list[Invoice]:
@@ -74,7 +86,10 @@ def customer_collection_waiting(db: Session, invoice: Invoice, driver_name: str)
 
 
 def past_dues(db: Session, invoice: Invoice) -> list[dict]:
-    bills = past_bills(db, invoice)
+    return _describe(db, past_bills(db, invoice))
+
+
+def _describe(db: Session, bills: list[Invoice]) -> list[dict]:
     promises = promise_dates(db, bills)
     today = common.ist_today()
     out = []
@@ -318,7 +333,8 @@ def waived_by_customer(db: Session) -> dict[str, int]:
     """Active (not undone) waivers summed per customer: shown as a warning on their next bookings."""
     out: dict[str, int] = {}
     rows = db.execute(select(InvoiceWaiver.amount, Invoice.customer_phone, Invoice.customer_email)
-                      .join(Invoice, Invoice.id == InvoiceWaiver.invoice_id).where(InvoiceWaiver.undone_at.is_(None)))
+                      .join(Invoice, Invoice.id == InvoiceWaiver.invoice_id)
+                      .where(InvoiceWaiver.undone_at.is_(None), InvoiceWaiver.source == "owner"))  # not insurer short-pays
     for amount, phone, email in rows:
         key = customer_key(phone, email)
         out[key] = out.get(key, 0) + amount
@@ -413,17 +429,26 @@ def undo_waiver(db: Session, waiver: InvoiceWaiver, owner: User) -> InvoiceWaive
     log_action(db, owner.role, owner.name, "WAIVER_UNDONE",
                f"Waiver of ₹{inr(waiver.amount)} on Invoice {invoice.invoice_number} undone",
                user_id=owner.id, entity="Invoice", entity_id=invoice.id)
-    if car_left(db, invoice) and not is_covered(db, invoice):
-        owed = uncovered(db, invoice)
-        db.add(DueApproval(
-            id=new_id("due"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=owed,
-            reason=f"Waiver of ₹{inr(waiver.amount)} undone after the car was delivered",
-            promise_date=(common.ist_today() + timedelta(days=7)).isoformat(), source="waiver_undone",
-            requested_by_id=owner.id, requested_by_name=owner.name, requested_by_role=owner.role, status="approved",
-            decided_by_name=owner.name, decided_at=utcnow(), decision_note="Recorded automatically: the car had already left.",
-        ))
-        db.flush()
-        notify_admins(db, "Money owed again after a waiver was undone",
-                      f"Invoice #{invoice.invoice_number} ({invoice.customer_name}): ₹{inr(owed)} is owed again. It is in the Dues list.",
-                      "warning", "/admin", permission=CREDIT)
+    auto_credit(db, invoice, "waiver_undone", f"Waiver of ₹{inr(waiver.amount)} undone after the car was delivered",
+                owner, "Money owed again after a waiver was undone")
     return waiver
+
+
+def auto_credit(db: Session, invoice: Invoice, source: str, reason: str, actor: User, title: str) -> DueApproval | None:
+    """The car already left and the customer now owes more than any credit covers: record an approved credit (promise
+    in 7 days) so the money shows in the Dues list and gets reminders, and tell the owner. None if nothing to do."""
+    db.flush()
+    if not car_left(db, invoice) or is_covered(db, invoice):
+        return None
+    owed = uncovered(db, invoice)
+    approval = DueApproval(
+        id=new_id("due"), invoice_id=invoice.id, booking_id=invoice.booking_id, amount=owed, reason=reason,
+        promise_date=(common.ist_today() + timedelta(days=7)).isoformat(), source=source,
+        requested_by_id=actor.id, requested_by_name=actor.name, requested_by_role=actor.role, status="approved",
+        decided_by_name=actor.name, decided_at=utcnow(), decision_note="Recorded automatically: the car had already left.",
+    )
+    db.add(approval)
+    db.flush()
+    notify_admins(db, title, f"Invoice #{invoice.invoice_number} ({invoice.customer_name}): ₹{inr(owed)} is owed. It is in the Dues list.",
+                  "warning", "/admin", permission=CREDIT)
+    return approval

@@ -5,6 +5,7 @@ import { BRAND } from '../../config/brand';
 import { upiLink } from '../../services/paymentService';
 import { usePayInvoice } from './usePayInvoice';
 import { UpiQr } from './UpiQr';
+import { InsuranceLine } from './InsuranceLine';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
@@ -33,6 +34,7 @@ export const PayInvoicePanel = ({ invoice, onPaid }: { invoice: Invoice; onPaid?
         <strong className="text-xl font-semibold text-white font-mono">{inr(p.due)}</strong>
         {invoice.duePromiseDate && p.due > 0 && <span className="text-xs text-amber-300 block">Due by {invoice.duePromiseDate}</span>}
         {(invoice.waivedAmount ?? 0) > 0 && <span className="text-xs text-sky-300 block">₹{invoice.waivedAmount!.toLocaleString('en-IN')} waived</span>}
+        <InsuranceLine invoice={invoice} compact />
       </div>
       <span className="text-xs font-mono text-neutral-400">{invoice.invoiceNumber}</span>
     </div>

@@ -7,6 +7,7 @@ import { AdminRecordPaymentModal } from './AdminRecordPaymentModal';
 import { AdminWaiveModal } from './AdminWaiveModal';
 import { AdminRemindToday } from './AdminRemindToday';
 import { AdminCallList } from './AdminCallList';
+import { AdminInsuranceReceivables } from './AdminInsuranceReceivables';
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
@@ -38,6 +39,7 @@ export const AdminDuesTab = ({ m }: { m: AdminDashboardModel }) => {
 
       {allowed.invoices && <AdminRemindToday refreshKey={rows} />}
       {allowed.invoices && <AdminCallList refreshKey={rows} />}
+      <AdminInsuranceReceivables canRecord={allowed.invoices} isOwner={allowed.credit} refreshKey={rows} />
 
       {rows === null && <p role="status" className="text-sm text-neutral-400">Loading…</p>}
       {rows?.length === 0 && (
