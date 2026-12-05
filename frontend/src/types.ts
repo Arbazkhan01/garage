@@ -631,6 +631,18 @@ export interface TestimonialItem {
   avatar: string;
 }
 
+/** A person shown in the home page "Meet the team" section (TEAM_MEMBERS in automotiveData.ts). */
+export interface TeamMember {
+  name: string;
+  role: string;
+  /** e.g. 12 → "12 years experience". */
+  yearsExperience?: number;
+  /** One short line, e.g. "Maruti & Hyundai specialist". */
+  note?: string;
+  /** A photo in public/images, e.g. '/images/team-ravi.webp' (run `npm run images` first). Initials are shown without one. */
+  photo?: string;
+}
+
 export interface ProcessStep {
   number: string;
   title: string;

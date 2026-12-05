@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Car, User, CheckCircle2, Phone, CalendarPlus } from 'lucide-react';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { whatsappLinkFor } from '../../config/brand';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { 
   FileText, 
   Award, 
@@ -21,7 +21,7 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 
 export const WhyChooseUs: React.FC = () => {
   return (
-    <section id="why-us" className="relative py-24 lg:py-36 bg-[#09090a] overflow-hidden">
+    <section id="why-us" className="relative py-16 sm:py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
       {/* Radial lighting */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -31,21 +31,21 @@ export const WhyChooseUs: React.FC = () => {
           <div className="flex items-center justify-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-              Uncompromising service standards
+              Why choose us
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-            Why drivers choose {BRAND_INFO.shortName}
+            Why car owners choose {BRAND_INFO.shortName}
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-400 mt-4 leading-relaxed">
-            Engineered from the ground up to replace dealership friction with complete clarity, technical excellence, and guaranteed peace of mind.
+          <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-4 leading-relaxed">
+            Fair prices, honest advice and good work. No surprises on the bill.
           </p>
         </div>
 
         {/* 6 Features Staggered Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-3 md:pb-0 gap-4 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {WHY_CHOOSE_US_ITEMS.map((item, index) => {
             const IconComp = ICON_MAP[item.iconName] || Shield;
 
@@ -57,7 +57,7 @@ export const WhyChooseUs: React.FC = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.5, delay: index * 0.08 }}
                 whileHover={{ y: -6 }}
-                className="group relative rounded-2xl bg-gradient-to-b from-[#151515] to-[#0e0e0e] border border-white/8 hover:border-[#ff5500]/40 p-7 transition-all duration-300 shadow-xl shadow-black/40 flex flex-col justify-between"
+                className="shrink-0 w-[82%] sm:w-[60%] md:w-auto snap-start group relative rounded-2xl bg-gradient-to-b from-[#151515] to-[#0e0e0e] border border-white/8 hover:border-[#ff5500]/40 p-7 transition-all duration-300 shadow-xl shadow-black/40 flex flex-col justify-between"
               >
                 {/* Glow accent */}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-[#ff5500]/5 rounded-bl-full group-hover:bg-[#ff5500]/10 transition-colors pointer-events-none" />
@@ -68,7 +68,7 @@ export const WhyChooseUs: React.FC = () => {
                       <IconComp className="w-6 h-6" />
                     </div>
 
-                    <span className="text-[10px] font-tech font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-white/4 border border-white/8 text-neutral-300 group-hover:text-[#ff5500] transition-colors">
+                    <span className="text-xs font-tech font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-white/4 border border-white/8 text-neutral-300 group-hover:text-[#ff5500] transition-colors">
                       {item.stat}
                     </span>
                   </div>
@@ -77,15 +77,11 @@ export const WhyChooseUs: React.FC = () => {
                     {item.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-neutral-400 mt-2.5 leading-relaxed">
+                  <p className="text-xs lg:text-sm sm:text-sm text-neutral-400 mt-2.5 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-[11px] font-tech text-neutral-400">
-                  <span className="text-[#ff5500] font-semibold">Standard Protocol</span>
-                  <span>100% Guaranteed</span>
-                </div>
               </motion.div>
             );
           })}

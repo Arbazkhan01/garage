@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { Eye, X, ZoomIn, CheckCircle2, ArrowLeft, ArrowRight, Shield } from 'lucide-react';
 import { GALLERY_PROJECTS } from '../data/automotiveData';
 import { GalleryProject } from '../types';
@@ -10,6 +10,9 @@ export const GallerySection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<GalleryProject | null>(null);
   const lightboxRef = useDialogA11y<HTMLDivElement>(selectedProject !== null, () => setSelectedProject(null));
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  /** Phones show the first PHONE_LIMIT photos until "See more"; larger screens always show all (CSS only, so prerender matches). */
+  const [showAll, setShowAll] = useState(false);
+  const PHONE_LIMIT = 4;
 
   const categories = ['all', 'Engine Work', 'Brake Service', 'Diagnostics', 'Detailing', 'Workshop Facility'];
 
@@ -32,7 +35,7 @@ export const GallerySection: React.FC = () => {
   };
 
   return (
-    <section id="our-work" className="relative py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
+    <section id="our-work" className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
@@ -41,16 +44,16 @@ export const GallerySection: React.FC = () => {
             <div className="flex items-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-                Track record & precision builds
+                Our work
               </span>
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-              Our Work in the Bay.
+              Cars we have worked on.
             </h2>
 
-            <p className="text-sm sm:text-base text-neutral-400 mt-3 max-w-xl">
-              Inspect recent builds, major engine overhauls, ceramic applications, and precision brake calibrations executed at our Pune center.
+            <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-3 max-w-xl">
+              A look at recent jobs from our workshop: engine repairs, paint polishing, coating and brake work.
             </p>
           </div>
 
@@ -59,7 +62,7 @@ export const GallerySection: React.FC = () => {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setFilterCategory(cat)}
+                onClick={() => { setFilterCategory(cat); setShowAll(false); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-tech uppercase tracking-wider transition-all ${
                   filterCategory === cat
                     ? 'bg-[#ff5500] text-white shadow-md'
@@ -73,7 +76,7 @@ export const GallerySection: React.FC = () => {
         </div>
 
         {/* Gallery Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {filteredProjects.map((project, index) => (
             <motion.div
               key={project.id}
@@ -82,7 +85,7 @@ export const GallerySection: React.FC = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="group relative h-80 rounded-2xl overflow-hidden border border-white/10 bg-neutral-900 cursor-pointer shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500]"
+              className={`${!showAll && index >= PHONE_LIMIT ? 'max-sm:hidden ' : ''}group relative h-60 sm:h-80 rounded-2xl overflow-hidden border border-white/10 bg-neutral-900 cursor-pointer shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500]`}
               onClick={() => setSelectedProject(project)}
               {...clickableProps(() => setSelectedProject(project))}
               aria-label={`View project: ${project.title}`}
@@ -99,7 +102,7 @@ export const GallerySection: React.FC = () => {
 
               {/* Category Tag */}
               <div className="absolute top-4 left-4">
-                <span className="px-2.5 py-1 rounded-md bg-[#09090a]/80 backdrop-blur-md border border-white/10 text-[11px] font-tech font-bold uppercase tracking-wider text-[#ff5500]">
+                <span className="px-2.5 py-1 rounded-md bg-[#09090a]/80 backdrop-blur-md border border-white/10 text-xs font-tech font-bold uppercase tracking-wider text-[#ff5500]">
                   {project.category}
                 </span>
               </div>
@@ -121,12 +124,23 @@ export const GallerySection: React.FC = () => {
                     <ZoomIn className="w-3.5 h-3.5 text-[#ff5500]" />
                     VIEW PROJECT
                   </span>
-                  <span className="text-[11px] text-neutral-400 font-tech">Click to expand</span>
+                  <span className="text-xs text-neutral-400 font-tech">Click to expand</span>
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
+
+        {!showAll && filteredProjects.length > PHONE_LIMIT && (
+          <div className="mt-6 flex justify-center sm:hidden">
+            <button
+              onClick={() => setShowAll(true)}
+              className="px-6 py-3 rounded-xl border border-white/15 bg-[#171719] text-sm font-semibold text-white hover:border-[#ff5500]"
+            >
+              See more
+            </button>
+          </div>
+        )}
 
         {/* Fullscreen Lightbox Modal */}
         <AnimatePresence>
@@ -157,7 +171,7 @@ export const GallerySection: React.FC = () => {
                 {/* Close Button */}
                 <button
                   onClick={() => setSelectedProject(null)}
-                  className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-[#ff5500] text-white flex items-center justify-center border border-white/20 transition-colors shadow-lg"
+                  className="absolute top-4 right-4 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-[#ff5500] text-white flex items-center justify-center border border-white/20 transition-colors shadow-lg"
                   aria-label="Close Lightbox"
                 >
                   <X className="w-5 h-5" />
@@ -166,14 +180,14 @@ export const GallerySection: React.FC = () => {
                 {/* Navigation arrows */}
                 <button
                   onClick={handlePrevProject}
-                  className="absolute left-4 top-1/3 z-20 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-[#ff5500] text-white hidden sm:flex items-center justify-center border border-white/20 transition-colors"
+                  className="absolute left-4 top-1/3 z-20 -translate-y-1/2 w-11 h-11 rounded-full bg-black/70 hover:bg-[#ff5500] text-white hidden sm:flex items-center justify-center border border-white/20 transition-colors"
                   aria-label="Previous project"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={handleNextProject}
-                  className="absolute right-4 top-1/3 z-20 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 hover:bg-[#ff5500] text-white hidden sm:flex items-center justify-center border border-white/20 transition-colors"
+                  className="absolute right-4 top-1/3 z-20 -translate-y-1/2 w-11 h-11 rounded-full bg-black/70 hover:bg-[#ff5500] text-white hidden sm:flex items-center justify-center border border-white/20 transition-colors"
                   aria-label="Next project"
                 >
                   <ArrowRight className="w-5 h-5" />
@@ -206,7 +220,7 @@ export const GallerySection: React.FC = () => {
                     </span>
                   </div>
 
-                  <p className="text-sm text-neutral-300 leading-relaxed mb-6">
+                  <p className="text-sm lg:text-base text-neutral-300 leading-relaxed mb-6">
                     {selectedProject.description}
                   </p>
 

@@ -119,7 +119,7 @@ export const LoginPage: React.FC = () => {
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-[#ff5500] hover:underline text-xs font-medium"
+                  className="inline-flex items-center text-[#ff5500] hover:underline text-xs font-medium"
                 >
                   Forgot Password?
                 </Link>
@@ -166,10 +166,10 @@ export const LoginPage: React.FC = () => {
           {/* Quick Demo Credentials Helper (dev builds only) */}
           {import.meta.env.DEV && (
           <div className="pt-4 border-t border-white/10 space-y-2">
-            <span className="text-[10px] font-tech uppercase tracking-wider text-neutral-400 block text-center">
+            <span className="text-xs font-tech uppercase tracking-wider text-neutral-400 block text-center">
               Quick Test Credentials (Auto-fill email & password)
             </span>
-            <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+            <div className="grid grid-cols-3 gap-1.5 text-xs">
               <button
                 type="button"
                 onClick={() => handleFillDemo('vikram@torqx.com')}
@@ -192,7 +192,7 @@ export const LoginPage: React.FC = () => {
                 Technician
               </button>
             </div>
-            <p className="text-[10px] text-neutral-400 text-center">
+            <p className="text-xs text-neutral-400 text-center">
               Standard demo password: <code className="text-neutral-300 font-mono">password123</code>
             </p>
           </div>
@@ -202,7 +202,7 @@ export const LoginPage: React.FC = () => {
         {/* Footer Link to Register */}
         <div className="text-center text-xs text-neutral-400">
           <span>Don't have a {BRAND_INFO.shortName} account yet? </span>
-          <Link to="/register" className="text-[#ff5500] hover:underline font-bold">
+          <Link to="/register" className="inline-flex items-center text-[#ff5500] hover:underline font-bold">
             Create Customer Account
           </Link>
         </div>

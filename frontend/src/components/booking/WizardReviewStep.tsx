@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { CheckCircle2, Tag, FileText, AlertCircle } from 'lucide-react';
 import { type BookingWizardModel } from './useBookingWizard';
 import { WizardPriceSummary } from './WizardPriceSummary';
@@ -29,7 +29,7 @@ export const WizardReviewStep = ({ m }: { m: BookingWizardModel }) => {
           {/* Selected Vehicle Card */}
           <div className="p-4 rounded-xl bg-[#171719] border border-white/10 flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-tech uppercase tracking-wider text-neutral-400">
+              <span className="text-xs font-tech uppercase tracking-wider text-neutral-400">
                 Vehicle Selected
               </span>
               <h4 className="font-extrabold text-white text-base">
@@ -50,7 +50,7 @@ export const WizardReviewStep = ({ m }: { m: BookingWizardModel }) => {
           {/* Selected Service & Schedule Card */}
           <div className="p-4 rounded-xl bg-[#171719] border border-white/10 flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-tech uppercase tracking-wider text-neutral-400">
+              <span className="text-xs font-tech uppercase tracking-wider text-neutral-400">
                 Service Package & Slot
               </span>
               <h4 className="font-extrabold text-white text-base">
@@ -72,7 +72,7 @@ export const WizardReviewStep = ({ m }: { m: BookingWizardModel }) => {
           {selectedAddonIds.length > 0 && (
             <div className="p-4 rounded-xl bg-[#171719] border border-white/10">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-[10px] font-tech uppercase tracking-wider text-neutral-400">
+                <span className="text-xs font-tech uppercase tracking-wider text-neutral-400">
                   Selected Add-ons ({selectedAddonIds.length})
                 </span>
                 <button
@@ -120,19 +120,19 @@ export const WizardReviewStep = ({ m }: { m: BookingWizardModel }) => {
               </button>
             </div>
             {couponError && (
-              <p className="text-[11px] text-red-400 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-red-400 mt-1.5 flex items-center gap-1">
                 <AlertCircle className="w-3 h-3" />
                 {couponError}
               </p>
             )}
             {priceBreakdown.couponCode && !couponError && (
-              <p className="text-[11px] text-emerald-400 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-emerald-400 mt-1.5 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" />
                 Coupon <strong>{priceBreakdown.couponCode}</strong> successfully applied!
               </p>
             )}
             {appliedCoupon && !priceBreakdown.couponCode && !couponError && (
-              <p className="text-[11px] text-amber-400 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-amber-400 mt-1.5 flex items-center gap-1">
                 <AlertCircle className="w-3 h-3" />
                 Coupon <strong>{appliedCoupon}</strong> no longer applies (minimum order value not reached).
               </p>

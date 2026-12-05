@@ -118,7 +118,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     value={identifier} onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="you@example.com or +91 98xxx xxxxx" className={INPUT} />
                 </div>
-                <span className="text-[10px] text-neutral-500 block">The code is sent to the email address on your account.</span>
+                <span className="text-xs text-neutral-500 block">The code is sent to the email address on your account.</span>
               </div>
               <button type="submit" disabled={isLoading} className={BUTTON}>
                 {isLoading ? 'Sending code...' : 'Email me a code'}

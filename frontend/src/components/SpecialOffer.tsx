@@ -1,7 +1,7 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { ShieldCheck, Phone, ArrowRight, Sparkles, Clock } from 'lucide-react';
-import { BRAND_INFO } from '../data/automotiveData';
+import { BRAND_INFO, OPENING_OFFER } from '../data/automotiveData';
 import { responsiveImage } from '../config/images';
 
 interface SpecialOfferProps {
@@ -10,7 +10,7 @@ interface SpecialOfferProps {
 
 export const SpecialOffer: React.FC<SpecialOfferProps> = ({ onBookClick }) => {
   return (
-    <section className="relative py-24 lg:py-36 bg-[#09090a] overflow-hidden">
+    <section className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-gradient-to-r from-[#141414] via-[#101010] to-[#181818] shadow-2xl p-8 sm:p-14">
@@ -18,9 +18,9 @@ export const SpecialOffer: React.FC<SpecialOfferProps> = ({ onBookClick }) => {
           {/* Background automotive visual with dark gradient */}
           <div className="absolute inset-0 z-0">
             <img
-              {...responsiveImage('/images/gallery-1.webp', '100vw')}
+              {...responsiveImage('/images/offer-car.webp', '100vw')}
               loading="lazy"
-              alt="Porsche Performance Car in Garage"
+              alt=""
               className="w-full h-full object-cover object-right filter brightness-[0.35] contrast-[1.2]"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#09090a] via-[#09090a]/85 to-transparent" />
@@ -37,19 +37,25 @@ export const SpecialOffer: React.FC<SpecialOfferProps> = ({ onBookClick }) => {
             <div className="flex items-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-                Limited service appointment window
+                {OPENING_OFFER ? OPENING_OFFER.badge : 'Book today'}
               </span>
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight leading-[1.1] mb-5">
-              Ready for your <br />
-              <span className="text-[#ff6a1a]">
-                next service?
-              </span>
+              {OPENING_OFFER ? (
+                <span className="text-[#ff6a1a]">{OPENING_OFFER.title}</span>
+              ) : (
+                <>
+                  Ready for your <br />
+                  <span className="text-[#ff6a1a]">next service?</span>
+                </>
+              )}
             </h2>
 
             <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-8 max-w-xl">
-              Book your next service today and keep your vehicle performing at its best. Includes our complimentary 40-point digital OBD health audit and full fluid safety inspection.
+              {OPENING_OFFER
+                ? OPENING_OFFER.text
+                : 'Book online or call us. Every service includes a free 40-point check of your car, so you know exactly what needs attention.'}
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8">
@@ -68,14 +74,14 @@ export const SpecialOffer: React.FC<SpecialOfferProps> = ({ onBookClick }) => {
                 className="px-8 py-4 rounded-xl bg-[#1c1c1f]/90 hover:bg-[#272727] text-neutral-200 hover:text-white font-tech font-semibold text-sm uppercase tracking-wider border border-white/12 transition-all flex items-center justify-center gap-2 backdrop-blur-md"
               >
                 <Phone className="w-4 h-4 text-[#ff5500]" />
-                <span>Call Us Direct</span>
+                <span>Call us</span>
               </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 text-xs font-tech text-neutral-400">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#ff5500]" />
-                <span>Same-day turnaround for periodic maintenance</span>
+                <span>Periodic service done the same day</span>
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />

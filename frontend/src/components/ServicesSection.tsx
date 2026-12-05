@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { 
   Wrench, 
   CalendarCheck, 
@@ -20,6 +20,8 @@ import { useDialogA11y } from './a11y';
 import { Link } from 'react-router-dom';
 import { responsiveImage } from '../config/images';
 import { servicePath } from '../config/seoRoutes';
+import { useCatalog } from '../services/catalogStore';
+import { startingPriceLabel } from '../config/serviceCatalog';
 
 interface ServicesSectionProps {
   onSelectService: (serviceName: string) => void;
@@ -39,6 +41,7 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'mechanical' | 'diagnostics' | 'detailing'>('all');
   const [selectedServiceDetail, setSelectedServiceDetail] = useState<ServiceItem | null>(null);
+  const { services: catalog } = useCatalog();
   const serviceDialogRef = useDialogA11y<HTMLDivElement>(selectedServiceDetail !== null, () => setSelectedServiceDetail(null));
 
   const filteredServices = SERVICES_DATA.filter((service) => {
@@ -47,7 +50,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
   });
 
   return (
-    <section id="services" className="relative py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
+    <section id="services" className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] overflow-hidden">
       {/* Background glow */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -58,7 +61,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
             <div className="flex items-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-                Master workshop capabilities
+                Our services
               </span>
             </div>
             
@@ -66,8 +69,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               Everything Your Car Needs.
             </h2>
             
-            <p className="text-sm sm:text-base text-neutral-400 mt-3 max-w-2xl">
-              From routine maintenance to advanced diagnostics, we've got your vehicle covered with dealer-grade equipment and master mechanics.
+            <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-3 max-w-2xl">
+              From a regular service to finding a hard-to-trace fault, we look after every part of your car.
             </p>
           </div>
 
@@ -97,7 +100,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {filteredServices.map((service, index) => {
             const IconComp = ICON_MAP[service.iconName] || Wrench;
 
@@ -113,9 +116,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 className="group relative rounded-2xl bg-gradient-to-b from-[#171719] to-[#141416] border border-white/8 hover:border-[#ff5500]/50 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-xl shadow-black/40 hover:shadow-[#ff5500]/10"
               >
                 {/* Image header with dark overlay */}
-                <div className="relative h-44 w-full overflow-hidden bg-neutral-900">
+                <div className="relative h-28 sm:h-44 w-full overflow-hidden bg-neutral-900">
                   <img
-                    {...responsiveImage(service.image, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw')}
+                    {...responsiveImage(service.image, '(min-width: 1024px) 25vw, 50vw')}
                     alt={service.title}
                     className="w-full h-full object-cover object-center filter brightness-[0.75] contrast-[1.1] transform group-hover:scale-108 transition-transform duration-500"
                     loading="lazy"
@@ -123,30 +126,30 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                   <div className="absolute inset-0 bg-gradient-to-t from-[#171719] via-[#171719]/50 to-transparent" />
 
                   {/* Icon badge floating over image */}
-                  <div className="absolute top-4 left-4 w-11 h-11 rounded-xl bg-[#141416]/85 backdrop-blur-md border border-white/15 flex items-center justify-center text-[#ff5500] group-hover:bg-[#ff5500] group-hover:text-white group-hover:rotate-6 transition-all duration-300 shadow-lg">
+                  <div className="absolute top-4 left-4 w-11 h-11 hidden sm:flex rounded-xl bg-[#141416]/85 backdrop-blur-md border border-white/15 items-center justify-center text-[#ff5500] group-hover:bg-[#ff5500] group-hover:text-white group-hover:rotate-6 transition-all duration-300 shadow-lg">
                     <IconComp className="w-5 h-5 transition-transform duration-300" />
                   </div>
 
                   {/* Price Tag badge */}
-                  <div className="absolute top-4 right-4 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-tech font-bold text-white">
-                    {service.priceEstimate}
+                  <div className="absolute top-2 right-2 sm:top-4 sm:right-4 px-2 sm:px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-xs font-tech font-bold text-white">
+                    {startingPriceLabel(service, catalog)}
                   </div>
                 </div>
 
                 {/* Content body */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
+                <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-lg font-display font-bold text-white tracking-wide group-hover:text-[#ff5500] transition-colors flex items-center justify-between">
+                    <h3 className="text-base sm:text-lg leading-snug font-display font-bold text-white tracking-wide group-hover:text-[#ff5500] transition-colors flex items-center justify-between">
                       <span>{service.title}</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transform -translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 text-[#ff5500] transition-all" />
+                      <ArrowUpRight className="hidden sm:block w-4 h-4 shrink-0 opacity-0 group-hover:opacity-100 transform -translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 text-[#ff5500] transition-all" />
                     </h3>
 
-                    <p className="text-xs text-neutral-300 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs lg:text-sm text-neutral-300 mt-2 line-clamp-2 leading-relaxed">
                       {service.shortDesc}
                     </p>
 
                     {/* Quick feature checklist revealed on hover or persistent */}
-                    <ul className="mt-4 space-y-1.5 pt-3 border-t border-white/6 text-[11px] font-tech text-neutral-400">
+                    <ul className="hidden sm:block mt-4 space-y-1.5 pt-3 border-t border-white/6 text-xs font-tech text-neutral-400">
                       {service.features.slice(0, 2).map((feat, i) => (
                         <li key={i} className="flex items-center gap-1.5 truncate">
                           <Check className="w-3 h-3 text-[#ff5500] flex-shrink-0" />
@@ -157,12 +160,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                   </div>
 
                   {/* Bottom Action Strip */}
-                  <div className="pt-4 mt-4 border-t border-white/6 flex items-center justify-between">
+                  <div className="pt-2 mt-2 sm:pt-4 sm:mt-4 border-t border-white/6 flex items-center justify-between gap-2">
                     <button
                       onClick={() => setSelectedServiceDetail(service)}
-                      className="text-xs font-tech text-neutral-400 hover:text-white underline decoration-white/20 underline-offset-4 transition-colors"
+                      className="inline-flex items-center text-xs font-tech text-neutral-400 hover:text-white underline decoration-white/20 underline-offset-4 transition-colors"
                     >
-                      View Specs
+                      Details
                     </button>
 
                     <button
@@ -209,7 +212,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-transparent to-transparent" />
                   <button
                     onClick={() => setSelectedServiceDetail(null)}
-                    className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 border border-white/20"
+                    className="absolute top-4 right-4 w-11 h-11 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 border border-white/20"
                     aria-label="Close service details"
                   >
                     <span aria-hidden="true">✕</span>
@@ -222,8 +225,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                       <h2 id="service-detail-title" className="text-2xl font-display font-extrabold text-white">
                         {selectedServiceDetail.title}
                       </h2>
-                      <p className="text-xs font-tech text-[#ff5500] uppercase tracking-wider mt-1">
-                        Professional Automotive Service Category: {selectedServiceDetail.category}
+                      <p className="text-xs lg:text-sm font-tech text-[#ff5500] uppercase tracking-wider mt-1">
+                        {selectedServiceDetail.category}
                       </p>
                     </div>
 
@@ -234,17 +237,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                       </span>
                       <span className="flex items-center gap-1 text-xs font-tech text-[#ff5500] font-bold bg-[#ff5500]/10 px-2.5 py-1 rounded-md border border-[#ff5500]/25">
                         <Tag className="w-3.5 h-3.5" />
-                        {selectedServiceDetail.priceEstimate}
+                        {startingPriceLabel(selectedServiceDetail, catalog)}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-sm text-neutral-300 leading-relaxed mb-6">
+                  <p className="text-sm lg:text-base text-neutral-300 leading-relaxed mb-6">
                     {selectedServiceDetail.detailedDesc}
                   </p>
 
                   <h4 className="text-xs font-tech font-bold uppercase tracking-wider text-neutral-400 mb-3">
-                    Service Scope & Protocols Included:
+                    What's included
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-8">
                     {selectedServiceDetail.features.map((item, i) => (
@@ -276,7 +279,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                       }}
                       className="px-6 py-2.5 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1a] text-white text-xs font-tech font-bold uppercase tracking-wider"
                     >
-                      Schedule This Service
+                      Book this service
                     </button>
                   </div>
                 </div>

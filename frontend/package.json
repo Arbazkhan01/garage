@@ -10,7 +10,8 @@
     "clean": "rm -rf dist dist-server",
     "lint": "tsc --noEmit",
     "build:spa": "vite build",
-    "images": "python scripts/optimize_images.py"
+    "images": "python scripts/optimize_images.py",
+    "test:e2e": "python -m pytest e2e -q"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",

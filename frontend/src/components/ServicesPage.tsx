@@ -14,8 +14,9 @@ export const ServicesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Estimator vehicle state
-  const [selectedBrand, setSelectedBrand] = useState('BMW');
-  const [selectedModel, setSelectedModel] = useState('3 Series');
+  // Most local customers drive these, so the list opens on Maruti Suzuki prices.
+  const [selectedBrand, setSelectedBrand] = useState(VEHICLE_DATABASE[0].name);
+  const [selectedModel, setSelectedModel] = useState(VEHICLE_DATABASE[0].models[0].name);
 
   // Bundled prices in the prerendered HTML, live ones after hydration.
   const catalog = useCatalog();
@@ -39,11 +40,11 @@ export const ServicesPage: React.FC = () => {
       <header className="max-w-2xl mb-14">
         <div className="flex items-center gap-3 mb-5">
           <span className="w-7 h-px bg-[#ff5500]" />
-          <span className="eyebrow">Precision engineering catalog</span>
+          <span className="eyebrow">Services & prices</span>
         </div>
-        <h1 className="text-4xl sm:text-6xl text-white leading-[1.05] mb-5">Automotive service packages</h1>
+        <h1 className="text-4xl sm:text-6xl text-white leading-[1.05] mb-5">Car services and prices</h1>
         <p className="text-base sm:text-lg text-neutral-400 leading-relaxed">
-          Factory-grade maintenance, OEM diagnostics, and master detailing calibrated specifically for your vehicle brand and powertrain.
+          Choose your car below to see the starting price of every service for your model.
         </p>
       </header>
 

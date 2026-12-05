@@ -1,12 +1,12 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { ShieldCheck, Cpu, Wrench, Sparkles, CheckCircle2 } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 import { responsiveImage } from '../config/images';
 
 export const AboutSection: React.FC = () => {
   return (
-    <section id="about" className="relative py-24 lg:py-36 bg-[#0e0e0e] border-t border-white/5 overflow-hidden">
+    <section id="about" className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] border-t border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
@@ -22,7 +22,7 @@ export const AboutSection: React.FC = () => {
 
             <div className="relative rounded-2xl overflow-hidden border border-white/12 shadow-2xl bg-neutral-900 group">
               <img
-                {...responsiveImage('/images/gallery-6.webp', '(min-width: 1024px) 50vw, 100vw')}
+                {...responsiveImage('/images/about-workshop.webp', '(min-width: 1024px) 50vw, 100vw')}
                 alt={`${BRAND_INFO.name} workshop, ${BRAND_INFO.city}`}
                 className="w-full h-[460px] object-cover object-center filter brightness-[0.8] contrast-[1.1] transform group-hover:scale-103 transition-transform duration-700"
                 loading="lazy"
@@ -41,10 +41,10 @@ export const AboutSection: React.FC = () => {
                   <Cpu className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-tech font-bold uppercase tracking-wider text-white">
-                    OEM Diagnostic Lab
+                  <div className="text-xs font-tech font-bold uppercase tracking-wider text-white">
+                    Computer diagnostics
                   </div>
-                  <div className="text-[10px] text-neutral-400">Zero-error telemetry scanning</div>
+                  <div className="text-xs text-neutral-400">Scan tools for all major brands</div>
                 </div>
               </motion.div>
 
@@ -56,16 +56,16 @@ export const AboutSection: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-xs font-tech font-bold text-white uppercase block">
-                      Certified Master Facility
+                      All car brands
                     </span>
-                    <span className="text-[11px] text-neutral-400">
-                      Multi-brand precision standards • ISO 9001:2015
+                    <span className="text-xs text-neutral-400">
+                      Hatchbacks, sedans, SUVs and luxury cars
                     </span>
                   </div>
                 </div>
                 <div className="hidden sm:block text-right">
-                  <span className="text-xs font-display font-bold text-[#ff5500]">PUNE HUBS</span>
-                  <span className="block text-[10px] text-neutral-400">{BRAND_INFO.area}</span>
+                  <span className="text-xs font-display font-bold text-[#ff5500] uppercase">{BRAND_INFO.city}</span>
+                  <span className="block text-xs text-neutral-400">{BRAND_INFO.area}</span>
                 </div>
               </div>
             </div>
@@ -82,43 +82,43 @@ export const AboutSection: React.FC = () => {
             <div className="flex items-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-                The {BRAND_INFO.shortName} difference
+                About us
               </span>
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight leading-[1.1] mb-6">
-              Built around <br />
+              A garage you <br />
               <span className="text-[#ff6a1a]">
-                your drive.
+                can trust.
               </span>
             </h2>
 
-            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-5">
-              Founded on the belief that automobile maintenance should match the engineering caliber of modern vehicles, 
-              <strong className="text-white font-semibold"> {BRAND_INFO.name}</strong> bridges the gap between impersonal, overpriced authorized dealerships and unpredictable local garages.
+            <p className="text-sm lg:text-base sm:text-base text-neutral-300 leading-relaxed mb-5">
+              <strong className="text-white font-semibold">{BRAND_INFO.name}</strong> is a car service and repair workshop in {BRAND_INFO.locality}.
+              We give you dealership-quality work at fair prices, with clear answers and no pressure to buy work your car does not need.
             </p>
 
-            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-6">
-              Our Pune facility combines aerospace-grade computerized diagnostics, factory-calibrated pneumatic lifts, and certified master technicians who treat every vehicle with uncompromising precision. From German sports coupes to family SUVs, our transparent digital reports and genuine parts ensure complete integrity at every stage of maintenance.
+            <p className="text-xs lg:text-sm sm:text-sm text-neutral-400 leading-relaxed mb-6">
+              Our mechanics use computer scanners, proper lifts and genuine parts. Before any work starts, we show you what is wrong and tell you what it will cost. A small hatchback and a luxury SUV get the same care.
             </p>
 
             {/* Core Values Checklist */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full mb-8 pt-4 border-t border-white/8">
               <div className="flex items-center gap-2 text-xs font-tech text-neutral-300">
                 <CheckCircle2 className="w-4 h-4 text-[#ff5500]" />
-                <span>Zero unsolicited upselling</span>
+                <span>No unnecessary extra work</span>
               </div>
               <div className="flex items-center gap-2 text-xs font-tech text-neutral-300">
                 <CheckCircle2 className="w-4 h-4 text-[#ff5500]" />
-                <span>Live video service tracking</span>
+                <span>Track your car's service online</span>
               </div>
               <div className="flex items-center gap-2 text-xs font-tech text-neutral-300">
                 <CheckCircle2 className="w-4 h-4 text-[#ff5500]" />
-                <span>100% Genuine OEM components</span>
+                <span>Genuine parts</span>
               </div>
               <div className="flex items-center gap-2 text-xs font-tech text-neutral-300">
                 <CheckCircle2 className="w-4 h-4 text-[#ff5500]" />
-                <span>6-Month service warranty</span>
+                <span>{BRAND_INFO.warranty} warranty</span>
               </div>
             </div>
 
@@ -127,8 +127,8 @@ export const AboutSection: React.FC = () => {
               <div className="font-display font-black text-lg tracking-wider text-white">
                 {BRAND_INFO.name}
               </div>
-              <p className="text-xs font-tech italic text-[#ff5500] mt-0.5 tracking-wide">
-                "Driven by precision."
+              <p className="text-xs lg:text-sm font-tech italic text-[#ff5500] mt-0.5 tracking-wide">
+                {BRAND_INFO.tagline}
               </p>
             </div>
 

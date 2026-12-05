@@ -36,5 +36,5 @@ export function responsiveImage(src: string, sizes = '100vw'): ResponsiveImagePr
 }
 
 /** Hero photo, also preloaded from the prerendered home page (scripts/prerender.mts). */
-export const HERO_IMAGE = '/images/hero.webp';
+export const HERO_IMAGE = '/images/hero-workshop.webp';
 export const HERO_SIZES = '100vw';

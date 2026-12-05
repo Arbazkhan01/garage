@@ -13,13 +13,13 @@ export const AboutPage: React.FC = () => {
       <header className="max-w-3xl mb-20">
         <div className="flex items-center gap-3 mb-5">
           <span className="w-7 h-px bg-[#ff5500]" />
-          <span className="eyebrow">Engineering heritage & standards</span>
+          <span className="eyebrow">About us</span>
         </div>
         <h1 className="text-[2rem] min-[400px]:text-4xl sm:text-6xl text-white leading-[1.05] mb-6 break-words">
-          Precision automotive care. Zero compromises.
+          Honest car service in {BRAND_INFO.area}.
         </h1>
         <p className="text-base sm:text-lg text-neutral-400 leading-relaxed">
-          Founded by motorsport mechanics and aerospace diagnostic technicians, {BRAND_INFO.name} was established to bridge the gap between expensive dealership bureaucracy and inconsistent local workshops.
+          {BRAND_INFO.name} services and repairs all car brands in {BRAND_INFO.locality}. We started the workshop to give car owners a better choice than an expensive dealership or a garage that never explains anything.
         </p>
       </header>
 
@@ -28,23 +28,23 @@ export const AboutPage: React.FC = () => {
         {[
           {
             icon: ShieldCheck,
-            title: '100% Genuine OEM Parts',
-            desc: 'Direct sourcing partnerships with Bosch, Motul, Brembo, and genuine OEM manufacturers with QR verifiable serials.'
+            title: 'Genuine parts',
+            desc: 'We fit genuine or good-quality branded parts, and we show you the old parts we take out.'
           },
           {
             icon: Wrench,
-            title: 'Dealer-Level Diagnostics',
-            desc: 'OEM diagnostic platforms including ISTA (BMW), ODIS (Audi/VW), Xentry (Mercedes), and Hunter Hawkeye Elite 3D alignment.'
+            title: 'Computer diagnostics',
+            desc: 'We scan your car with computer tools to find the real cause of a problem, instead of guessing.'
           },
           {
             icon: Award,
-            title: '12-Month / 15,000 KM Warranty',
-            desc: 'Comprehensive written warranty on all major mechanical repairs, sensor replacements, and structural overhauls.'
+            title: `${BRAND_INFO.warranty} warranty`,
+            desc: 'Our repair work comes with a workshop warranty. If something we fixed goes wrong, bring the car back.'
           },
           {
             icon: Activity,
-            title: '60-Point Digital Transparency',
-            desc: 'Every car receives a digital telemetry audit with HD inspection photos and bore-scope videos before a single bolt is turned.'
+            title: 'Price first, then work',
+            desc: 'We check your car, send you photos and a price, and start only after you say yes.'
           }
         ].map((pillar, i) => {
           return (
@@ -59,38 +59,38 @@ export const AboutPage: React.FC = () => {
         })}
       </div>
 
-      {/* Baner Facility Specs */}
+      {/* Workshop */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         <div className="lg:col-span-7 relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#141416]">
           <img
-            {...responsiveImage('/images/service-engine-transmission.webp', '(min-width: 1024px) 50vw, 100vw')}
+            {...responsiveImage('/images/about-workshop.webp', '(min-width: 1024px) 50vw, 100vw')}
             alt={`${BRAND_INFO.name} workshop`}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
           <div className="absolute bottom-5 left-5 right-5 text-sm">
-            <span className="font-semibold text-white block">Bay 01 - Diagnostic Bay & Cleanroom</span>
-            <span className="text-neutral-300 text-xs">Equipped with high-voltage hybrid isolators and digital telemetry analyzers.</span>
+            <span className="font-semibold text-white block">Our workshop</span>
+            <span className="text-neutral-300 text-xs">{BRAND_INFO.addressShort}</span>
           </div>
         </div>
 
         <div className="lg:col-span-5">
           <div className="flex items-center gap-3 mb-5">
             <span className="w-7 h-px bg-[#ff5500]" />
-            <span className="eyebrow">Facility blueprint</span>
+            <span className="eyebrow">What we do</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl text-white leading-tight mb-5">State-of-the-art Baner technology center</h2>
+          <h2 className="text-3xl sm:text-4xl text-white leading-tight mb-5">Everything your car needs, in one place</h2>
           <p className="text-base text-neutral-400 leading-relaxed mb-8">
-            Our 18,000 sq. ft. purpose-built facility in Baner, Pune features 6 hydraulic lift bays, a climate-controlled dust-free paint booth, cleanroom diagnostics hub, and a premium customer lounge with high-speed Wi-Fi and live workshop bay monitors.
+            Visit us at {BRAND_INFO.addressShort}, or book a pickup and we will collect your car from home.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm mb-10">
             {[
-              '6 Hydraulic Service Lifts',
-              'Hunter 3D Wheel Aligner',
-              'Dual-Climate Detailing Bay',
-              'OBD-II Cloud Telemetry',
-              'Chauffeur Valet Fleet',
-              '24/7 Roadside Assistance'
+              'Periodic service & repairs',
+              'AC service & gas refill',
+              'Wheel alignment & balancing',
+              'Computer diagnostics',
+              'Interior & exterior detailing',
+              'Pickup & drop from home'
             ].map((item, idx) => (
               <li key={idx} className="flex items-center gap-2.5 text-neutral-300">
                 <CheckCircle2 className="w-4 h-4 text-[#ff6a1a] shrink-0" />
@@ -102,7 +102,7 @@ export const AboutPage: React.FC = () => {
             onClick={() => navigate('/book-service')}
             className="px-7 py-3.5 rounded-full bg-[#ff5500] hover:bg-[#ff6a1a] text-white font-semibold text-sm transition-colors"
           >
-            Schedule facility visit
+            Book a service
           </button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Wrench, CheckCircle2, Clock } from 'lucide-react';
 import { PricingService } from '../../services/pricingService';
 import { clickableProps } from '../a11y';
@@ -89,7 +89,7 @@ export const WizardServiceStep = ({ m }: { m: BookingWizardModel }) => {
 
                 <div className="mt-3 space-y-1">
                   {service.features.slice(0, 2).map((feat, i) => (
-                    <div key={i} className="flex items-center gap-1.5 text-[11px] text-neutral-400">
+                    <div key={i} className="flex items-center gap-1.5 text-xs text-neutral-400">
                       <span className="w-1 h-1 rounded-full bg-[#ff5500]" />
                       <span>{feat}</span>
                     </div>
@@ -99,7 +99,7 @@ export const WizardServiceStep = ({ m }: { m: BookingWizardModel }) => {
 
               <div className="mt-4 pt-3 border-t border-white/5 flex items-end justify-between">
                 <div>
-                  <span className="text-[10px] text-neutral-400 block font-tech uppercase tracking-wider">
+                  <span className="text-xs text-neutral-400 block font-tech uppercase tracking-wider">
                     Estimated Starting Price
                   </span>
                   <span className="text-lg font-extrabold text-white font-tech">
@@ -107,7 +107,7 @@ export const WizardServiceStep = ({ m }: { m: BookingWizardModel }) => {
                   </span>
                 </div>
                 {service.isInspectionDependent && (
-                  <span className="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                  <span className="text-xs text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                     Inspection Subject
                   </span>
                 )}

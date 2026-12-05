@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { 
   Calendar, 
   ClipboardCheck, 
@@ -22,7 +22,7 @@ const STEP_ICONS: Record<string, React.FC<{ className?: string }>> = {
 
 export const ProcessTimeline: React.FC = () => {
   return (
-    <section id="process" className="relative py-24 lg:py-36 bg-[#0b0b0c] border-t border-white/5 overflow-hidden">
+    <section id="process" className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] border-t border-white/5 overflow-hidden">
       {/* Background grid accent */}
       <div className="absolute inset-0 carbon-pattern opacity-40 pointer-events-none" />
 
@@ -33,7 +33,7 @@ export const ProcessTimeline: React.FC = () => {
           <div className="flex items-center justify-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-              Precision workflow protocol
+              How it works
             </span>
           </div>
 
@@ -41,8 +41,8 @@ export const ProcessTimeline: React.FC = () => {
             How We Service Your Car
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-400 mt-4 leading-relaxed">
-            From the moment you reserve a slot to the final torque verification, experience an orchestrated process designed for transparency and peak performance.
+          <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-4 leading-relaxed">
+            Six simple steps, from booking to getting your car back. You know what is happening at every step.
           </p>
         </div>
 
@@ -52,7 +52,7 @@ export const ProcessTimeline: React.FC = () => {
           {/* Desktop Connecting Line behind steps */}
           <div className="hidden lg:block absolute top-1/2 left-4 right-4 h-0.5 bg-gradient-to-r from-white/5 via-[#ff5500]/40 to-white/5 -translate-y-8 z-0" />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 relative z-10">
+          <div className="flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-3 md:pb-0 gap-4 md:gap-6 md:grid-cols-2 lg:grid-cols-6 relative z-10">
             {PROCESS_STEPS.map((step, index) => {
               const IconComp = STEP_ICONS[step.iconName] || Wrench;
 
@@ -63,12 +63,12 @@ export const ProcessTimeline: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-30px' }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="group relative flex flex-col items-center text-center p-5 rounded-2xl bg-[#131313] border border-white/8 hover:border-[#ff5500]/40 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-black/50"
+                  className="shrink-0 w-[82%] sm:w-[60%] md:w-auto snap-start group relative flex flex-col items-center text-center p-5 rounded-2xl bg-[#131313] border border-white/8 hover:border-[#ff5500]/40 transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-black/50"
                 >
                   {/* Step Number Top Badge */}
                   <div className="w-12 h-12 rounded-2xl bg-[#1c1c1c] border border-white/10 flex items-center justify-center text-white mb-4 relative group-hover:border-[#ff5500] transition-colors shadow-inner">
                     <IconComp className="w-5 h-5 text-[#ff5500] group-hover:scale-110 transition-transform" />
-                    <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded bg-[#ff5500] text-black font-tech font-black text-[10px] tracking-tight">
+                    <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded bg-[#ff5500] text-black font-tech font-black text-xs tracking-tight">
                       {step.number}
                     </span>
                   </div>
@@ -77,12 +77,11 @@ export const ProcessTimeline: React.FC = () => {
                     {step.title}
                   </h3>
 
-                  <p className="text-xs text-neutral-400 leading-relaxed mb-3">
+                  <p className="text-xs lg:text-sm text-neutral-400 leading-relaxed mb-3">
                     {step.description}
                   </p>
 
-                  <div className="mt-auto w-full pt-2.5 border-t border-white/5 text-[10px] font-tech text-neutral-400">
-                    <span className="text-[#ff5500] block mb-0.5 font-semibold">Verification</span>
+                  <div className="mt-auto w-full pt-2.5 border-t border-white/5 text-xs font-tech text-neutral-400">
                     {step.details}
                   </div>
 

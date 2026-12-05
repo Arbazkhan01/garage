@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Gauge, Phone, Mail, MapPin, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { Gauge, Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { BRAND_INFO, SERVICES_DATA } from '../data/automotiveData';
 import { AREA_PAGES, servicePath } from '../config/seoRoutes';
+import { SocialLinks } from './SocialLinks';
 
 interface FooterProps {
   onOpenLegal: (type: 'privacy' | 'terms') => void;
@@ -21,10 +22,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Footer Content Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/8">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10 lg:gap-10 pb-12 border-b border-white/8">
           
           {/* Brand Column */}
-          <div className="lg:col-span-4">
+          <div className="col-span-2 lg:col-span-4">
             <a href="#hero" className="flex items-center gap-3 mb-4 group">
               <div className="w-10 h-10 rounded-lg bg-[#171719] border border-white/10 flex items-center justify-center text-[#ff5500] group-hover:border-[#ff5500]/60 transition-colors">
                 <Gauge className="w-5 h-5" />
@@ -33,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
                 <span className="font-display font-extrabold text-xl tracking-wider text-white">
                   {BRAND_INFO.logoMain}
                 </span>
-                <span className="text-[10px] font-tech font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 ml-2">
+                <span className="text-xs font-tech font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 ml-2">
                   {BRAND_INFO.logoBadge}
                 </span>
               </div>
@@ -44,13 +45,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
             </p>
 
             <p className="text-xs text-neutral-400 leading-relaxed mb-6 max-w-sm">
-              Pune's premier independent automotive service center. Specializing in advanced diagnostics, precision mechanical overhauls, factory-scheduled maintenance, and detailing for European, Japanese, and luxury performance vehicles.
+              Car service and repair workshop in {BRAND_INFO.locality}. Servicing, repairs, AC, computer diagnostics and detailing for all car brands.
             </p>
 
-            <div className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-white/4 border border-white/8 text-xs font-tech text-neutral-300">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>ISO 9001:2015 Certified Workshop</span>
-            </div>
+            <SocialLinks className="mt-5" />
           </div>
 
           {/* Quick Links Column */}
@@ -60,28 +58,28 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
             </h4>
             <ul className="space-y-0.5 text-xs font-tech">
               <li>
-                <a href="#hero" className="hover:text-white transition-colors inline-block py-1.5">Home</a>
+                <a href="#hero" className="hover:text-white transition-colors inline-flex items-center py-1.5">Home</a>
               </li>
               <li>
-                <a href="#services" className="hover:text-white transition-colors inline-block py-1.5">Services</a>
+                <a href="#services" className="hover:text-white transition-colors inline-flex items-center py-1.5">Services</a>
               </li>
               <li>
-                <a href="#about" className="hover:text-white transition-colors inline-block py-1.5">About Facility</a>
+                <a href="#about" className="hover:text-white transition-colors inline-flex items-center py-1.5">About us</a>
               </li>
               <li>
-                <a href="#why-us" className="hover:text-white transition-colors inline-block py-1.5">Why {BRAND_INFO.shortName}</a>
+                <a href="#why-us" className="hover:text-white transition-colors inline-flex items-center py-1.5">Why choose us</a>
               </li>
               <li>
-                <a href="#process" className="hover:text-white transition-colors inline-block py-1.5">Service Workflow</a>
+                <a href="#prices" className="hover:text-white transition-colors inline-flex items-center py-1.5">Price list</a>
               </li>
               <li>
-                <a href="#our-work" className="hover:text-white transition-colors inline-block py-1.5">Project Gallery</a>
+                <a href="#our-work" className="hover:text-white transition-colors inline-flex items-center py-1.5">Our work</a>
               </li>
               <li>
-                <a href="#reviews" className="hover:text-white transition-colors inline-block py-1.5">Client Reviews</a>
+                <a href="#reviews" className="hover:text-white transition-colors inline-flex items-center py-1.5">Reviews</a>
               </li>
               <li>
-                <a href="#contact" className="hover:text-white transition-colors inline-block py-1.5">Contact & Location</a>
+                <a href="#contact" className="hover:text-white transition-colors inline-flex items-center py-1.5">Contact</a>
               </li>
             </ul>
           </div>
@@ -89,7 +87,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
           {/* Services Column */}
           <div className="lg:col-span-3">
             <h4 className="text-xs font-tech font-bold uppercase tracking-widest text-white mb-4">
-              Specialized Services
+              Services
             </h4>
             <ul className="space-y-0.5 text-xs font-tech">
               {SERVICES_DATA.map((s) => (
@@ -107,9 +105,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
           </div>
 
           {/* Contact Details Column */}
-          <div className="lg:col-span-3">
+          <div className="col-span-2 lg:col-span-3">
             <h4 className="text-xs font-tech font-bold uppercase tracking-widest text-white mb-4">
-              {BRAND_INFO.city} Workshop Desk
+              Visit us
             </h4>
             
             <div className="space-y-3 text-xs font-tech">
@@ -122,19 +120,19 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
 
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#ff5500] flex-shrink-0" />
-                <a href={`tel:${BRAND_INFO.phoneRaw}`} className="text-white hover:text-[#ff5500] transition-colors font-bold">
+                <a href={`tel:${BRAND_INFO.phoneRaw}`} className="inline-flex items-center text-white hover:text-[#ff5500] transition-colors font-bold">
                   {BRAND_INFO.phoneDisplay}
                 </a>
               </div>
 
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#ff5500] flex-shrink-0" />
-                <a href={`mailto:${BRAND_INFO.email}`} className="text-neutral-300 hover:text-white transition-colors">
+                <a href={`mailto:${BRAND_INFO.email}`} className="inline-flex items-center text-neutral-300 hover:text-white transition-colors">
                   {BRAND_INFO.email}
                 </a>
               </div>
 
-              <div className="pt-2 text-[11px] text-neutral-400">
+              <div className="pt-2 text-xs text-neutral-400">
                 {BRAND_INFO.hours.map((h) => (
                   <p key={h.label}>{h.shortLabel}: {h.time}</p>
                 ))}
@@ -145,10 +143,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
         </div>
 
         {/* Area landing pages */}
-        <nav aria-label="Areas we serve" className="py-6 border-b border-white/6 text-[11px] font-tech text-neutral-400 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <nav aria-label="Areas we serve" className="py-6 border-b border-white/6 text-xs font-tech text-neutral-400 flex flex-wrap items-center gap-x-4 gap-y-0">
           <span className="text-neutral-300">Areas we serve:</span>
           {AREA_PAGES.map((a) => (
-            <Link key={a.slug} to={a.path} className="hover:text-white transition-colors">
+            <Link key={a.slug} to={a.path} className="inline-flex items-center hover:text-white transition-colors">
               Car service in {a.name}
             </Link>
           ))}
@@ -163,13 +161,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
           <div className="flex items-center gap-6">
             <button
               onClick={() => onOpenLegal('privacy')}
-              className="text-neutral-400 hover:text-white transition-colors underline decoration-white/20 underline-offset-4"
+              className="inline-flex items-center text-neutral-400 hover:text-white transition-colors underline decoration-white/20 underline-offset-4"
             >
               Privacy Policy
             </button>
             <button
               onClick={() => onOpenLegal('terms')}
-              className="text-neutral-400 hover:text-white transition-colors underline decoration-white/20 underline-offset-4"
+              className="inline-flex items-center text-neutral-400 hover:text-white transition-colors underline decoration-white/20 underline-offset-4"
             >
               Terms & Conditions
             </button>

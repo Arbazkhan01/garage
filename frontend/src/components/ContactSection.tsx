@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { 
   MapPin, 
   Phone, 
@@ -16,7 +16,7 @@ import { responsiveImage } from '../config/images';
 
 export const ContactSection: React.FC = () => {
   return (
-    <section id="contact" className="relative py-24 lg:py-36 bg-[#09090a] border-t border-white/5 overflow-hidden">
+    <section id="contact" className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] border-t border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Heading */}
@@ -29,11 +29,11 @@ export const ContactSection: React.FC = () => {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-            Connect With {BRAND_INFO.shortName}.
+            Visit or call us.
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-400 mt-3">
-            Located in {BRAND_INFO.locality}. Drive in or contact our service desk for immediate technical assistance.
+          <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-3">
+            We are in {BRAND_INFO.locality}. Drive in, call or send us a WhatsApp message.
           </p>
         </div>
 
@@ -53,7 +53,7 @@ export const ContactSection: React.FC = () => {
                   <h3 className="text-lg font-display font-bold text-white tracking-wide">
                     {BRAND_INFO.name}
                   </h3>
-                  <span className="text-[11px] font-tech text-[#ff5500] uppercase tracking-wider">
+                  <span className="text-xs font-tech text-[#ff5500] uppercase tracking-wider">
                     Flagship Service Bay
                   </span>
                 </div>
@@ -64,7 +64,7 @@ export const ContactSection: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#ff5500] flex-shrink-0 mt-1" />
                   <div>
-                    <span className="text-neutral-400 block text-[11px] uppercase tracking-wider">Address</span>
+                    <span className="text-neutral-400 block text-xs uppercase tracking-wider">Address</span>
                     <p className="text-white mt-0.5 leading-relaxed font-sans text-xs sm:text-sm">
                       {BRAND_INFO.address}
                     </p>
@@ -75,7 +75,7 @@ export const ContactSection: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <Phone className="w-4 h-4 text-[#ff5500] flex-shrink-0 mt-1" />
                   <div>
-                    <span className="text-neutral-400 block text-[11px] uppercase tracking-wider">Phone</span>
+                    <span className="text-neutral-400 block text-xs uppercase tracking-wider">Phone</span>
                     <a
                       href={`tel:${BRAND_INFO.phoneRaw}`}
                       className="text-white hover:text-[#ff5500] transition-colors mt-0.5 block font-bold text-sm"
@@ -89,7 +89,7 @@ export const ContactSection: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <Mail className="w-4 h-4 text-[#ff5500] flex-shrink-0 mt-1" />
                   <div>
-                    <span className="text-neutral-400 block text-[11px] uppercase tracking-wider">Email</span>
+                    <span className="text-neutral-400 block text-xs uppercase tracking-wider">Email</span>
                     <a
                       href={`mailto:${BRAND_INFO.email}`}
                       className="text-white hover:text-[#ff5500] transition-colors mt-0.5 block"
@@ -103,7 +103,7 @@ export const ContactSection: React.FC = () => {
                 <div className="flex items-start gap-3 pt-2 border-t border-white/6">
                   <Clock className="w-4 h-4 text-[#ff5500] flex-shrink-0 mt-1" />
                   <div>
-                    <span className="text-neutral-400 block text-[11px] uppercase tracking-wider">Operating Hours</span>
+                    <span className="text-neutral-400 block text-xs uppercase tracking-wider">Opening hours</span>
                     {BRAND_INFO.hours.map((h, i) => (
                       <p key={h.label} className={i === 0 ? 'text-white mt-0.5' : 'text-neutral-300'}>
                         {h.label}: <strong className={i === 0 ? 'text-[#ff5500]' : undefined}>{h.time}</strong>
@@ -145,12 +145,12 @@ export const ContactSection: React.FC = () => {
                   <span className="text-xs font-tech font-bold text-white uppercase block">
                     {BRAND_INFO.city} Breakdown Support
                   </span>
-                  <span className="text-[11px] text-neutral-400">Flatbed towing & on-site battery jumpstart</span>
+                  <span className="text-xs text-neutral-400">Flatbed towing & on-site battery jumpstart</span>
                 </div>
               </div>
               <a
                 href={`tel:${BRAND_INFO.phoneRaw}`}
-                className="text-xs font-tech text-[#ff5500] font-bold hover:underline"
+                className="inline-flex items-center text-xs font-tech text-[#ff5500] font-bold hover:underline"
               >
                 24/7 Helpline
               </a>
@@ -239,7 +239,7 @@ export const ContactSection: React.FC = () => {
                     <h4 className="text-sm font-display font-bold text-white">
                       {BRAND_INFO.addressLine1}, {BRAND_INFO.city}
                     </h4>
-                    <p className="text-xs text-neutral-400 font-tech mt-0.5">
+                    <p className="text-xs lg:text-sm text-neutral-400 font-tech mt-0.5">
                       {BRAND_INFO.directionsHint}
                     </p>
                   </div>

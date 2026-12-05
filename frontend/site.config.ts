@@ -87,6 +87,9 @@ export const SITE_CONFIG = {
     { label: 'Sunday', shortLabel: 'Sunday', days: ['Sunday'], open: '10:00', close: '16:00' },
   ],
 
+  /** Workshop warranty on repairs, shown on the home page, booking form and About page. */
+  warranty: '6 months or 10,000 km',
+
   /** UPI ID shown on the payment screen and QR code. */
   // upiId: 'caronmechanic@upi',
   upiId: 'caronmechanic@ibl',
@@ -113,7 +116,11 @@ export const SITE_CONFIG = {
     googleAnalyticsId: '',
   },
 
-  /** Social / listing links. Leave '' for any you don't have. */
+  /**
+   * Social / listing links, shown as icons in the footer and on the Contact page (and given to Google).
+   * googleBusiness: your Google Maps listing -> Share -> copy link (customers read and write reviews there).
+   * Leave '' for any you don't have; the icon is then hidden.
+   */
   social: {
     googleBusiness: '',
     instagram: '',

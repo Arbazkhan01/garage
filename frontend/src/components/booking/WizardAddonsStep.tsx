@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { PlusCircle } from 'lucide-react';
 import { clickableProps } from '../a11y';
 import { type BookingWizardModel } from './useBookingWizard';
@@ -56,7 +56,7 @@ export const WizardAddonsStep = ({ m }: { m: BookingWizardModel }) => {
                     <span className="font-bold text-sm text-white">{addon.title}</span>
                   </div>
                   <p className="text-xs text-neutral-400 mt-1">{addon.description}</p>
-                  <span className="text-[10px] text-neutral-500 font-tech mt-1 block">
+                  <span className="text-xs text-neutral-500 font-tech mt-1 block">
                     Duration: {addon.duration}
                   </span>
                 </div>

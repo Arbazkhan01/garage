@@ -130,10 +130,12 @@
 }
 
 @media (pointer: coarse) {
-  /* comfortable touch targets for form controls */
-  select,
-  input:not([type='checkbox']):not([type='radio']):not([type='range']) {
-    min-height: 40px;
+  /* Touch screens, public website only (`.site` on the App root, not the portals): every link, button and
+     form control is at least 44px tall (WCAG 2.5.5).
+     Inline links (display: inline) ignore min-height; links inside running text are fine as they are,
+     the rest are made inline-flex in their component. */
+  .site :is(a, button, select, textarea, input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden'])) {
+    min-height: 44px;
   }
 }
 
@@ -154,6 +156,7 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: #ff6a1a;
+  /* neutral so orange stays for buttons, prices and highlights; the orange rule beside it keeps the accent */
+  color: #b4b4b8;
   text-transform: none;
 }

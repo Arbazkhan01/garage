@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { Star, ChevronLeft, ChevronRight, Quote, ShieldCheck } from 'lucide-react';
 import { TESTIMONIALS_DATA, BRAND_INFO } from '../data/automotiveData';
 import { responsiveImage } from '../config/images';
@@ -25,7 +25,7 @@ export const TestimonialsSection: React.FC = () => {
   const current = TESTIMONIALS_DATA[currentIndex];
 
   return (
-    <section id="reviews" className="relative py-24 lg:py-36 bg-[#0e0e0e] overflow-hidden">
+    <section id="reviews" className="relative py-16 sm:py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
       {/* Background glow */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -36,7 +36,7 @@ export const TestimonialsSection: React.FC = () => {
             <div className="flex items-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-                Authentic owner testimonials
+                Customer reviews
               </span>
             </div>
 
@@ -44,9 +44,20 @@ export const TestimonialsSection: React.FC = () => {
               Trusted by drivers.
             </h2>
 
-            <p className="text-sm sm:text-base text-neutral-400 mt-3 max-w-xl">
-              From daily commuters to track-day enthusiasts across Pune, discover why vehicle owners rely on {BRAND_INFO.shortName} for precision engineering.
+            <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-3 max-w-xl">
+              What our customers say after a service at {BRAND_INFO.shortName}.
             </p>
+            {/* Google Business link when set, otherwise the Maps listing (reviews can be written there too) */}
+            {(BRAND_INFO.social.googleBusiness || BRAND_INFO.googleMapsUrl) && (
+              <a
+                href={BRAND_INFO.social.googleBusiness || BRAND_INFO.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 mt-5 px-5 py-3 rounded-xl border border-white/15 bg-[#171719] text-sm font-semibold text-white hover:border-[#ff5500] transition-colors"
+              >
+                <Star className="w-4 h-4 fill-current text-[#ff5500]" /> Review us on Google
+              </a>
+            )}
           </div>
 
           {/* Carousel Arrows */}
@@ -124,7 +135,7 @@ export const TestimonialsSection: React.FC = () => {
                     <h3 className="text-base font-display font-bold text-white">
                       {current.name}
                     </h3>
-                    <p className="text-xs text-neutral-400 font-tech">
+                    <p className="text-xs lg:text-sm text-neutral-400 font-tech">
                       {current.location}
                     </p>
                   </div>
@@ -134,7 +145,7 @@ export const TestimonialsSection: React.FC = () => {
                   <span className="text-xs font-tech uppercase font-bold text-[#ff5500] block">
                     {current.carModel}
                   </span>
-                  <span className="text-[11px] text-neutral-400 font-tech">
+                  <span className="text-xs text-neutral-400 font-tech">
                     Service: {current.serviceType}
                   </span>
                 </div>
@@ -143,21 +154,26 @@ export const TestimonialsSection: React.FC = () => {
           </AnimatePresence>
 
           {/* Dots Indicator */}
-          <div className="flex items-center justify-center gap-2 mt-8">
+          <div className="flex items-center justify-center mt-6">
             {TESTIMONIALS_DATA.map((item, idx) => (
+              /* 44px tap area around a small dot */
               <button
                 key={item.id}
                 onClick={() => {
                   setIsAutoPlaying(false);
                   setCurrentIndex(idx);
                 }}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  currentIndex === idx
-                    ? 'w-8 bg-[#ff5500]'
-                    : 'w-2 bg-white/20 hover:bg-white/40'
-                }`}
+                className="group/dot h-11 min-w-11 flex items-center justify-center"
                 aria-label={`Go to testimonial ${idx + 1}`}
-              />
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-300 ${
+                    currentIndex === idx
+                      ? 'w-8 bg-[#ff5500]'
+                      : 'w-2 bg-white/20 group-hover/dot:bg-white/40'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>

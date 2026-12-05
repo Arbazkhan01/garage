@@ -1,5 +1,5 @@
 import { BRAND } from '../config/brand';
-import { ServiceItem, StatItem, GalleryProject, BeforeAfterItem, TestimonialItem, ProcessStep } from '../types';
+import { ServiceItem, StatItem, GalleryProject, BeforeAfterItem, TestimonialItem, ProcessStep, TeamMember } from '../types';
 
 // Garage details come from site.config.ts (edit them there).
 export const BRAND_INFO = BRAND;
@@ -36,34 +36,34 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: 'engine-transmission',
     title: 'Engine & Transmission',
     category: 'mechanical',
-    shortDesc: 'Complete inspection, repair and maintenance.',
-    detailedDesc: 'Comprehensive diagnostics and mechanical overhauls for internal combustion and hybrid powertrains, dual-clutch transmission fluid flush, timing chain synchronization, and turbocharger tuning.',
+    shortDesc: 'Engine and gearbox checks, repairs and overhauls.',
+    detailedDesc: 'We find and fix engine and gearbox problems: loss of power, noises, oil leaks, overheating, rough gear changes and more. We test the engine first and tell you the cost before any repair.',
     duration: '4 - 8 Hours',
     priceEstimate: 'From ₹4,499',
     iconName: 'Wrench',
-    image: '/images/service-engine-transmission.webp',
+    image: '/images/svc-engine.webp',
     features: [
-      'Digital bore-scope valve inspection',
-      'ECU timing & fuel rail calibration',
-      'DSG/AT automatic transmission service',
-      'Compression & cylinder leakage test'
+      'Engine health and compression test',
+      'Oil leak and overheating repairs',
+      'Automatic and manual gearbox service',
+      'Clutch repair and replacement'
     ]
   },
   {
     id: 'periodic-service',
     title: 'Periodic Service',
     category: 'mechanical',
-    shortDesc: 'Oil change, filters, fluids and complete vehicle inspection.',
-    detailedDesc: 'Factory-scheduled maintenance using manufacturer-specified fully synthetic engine oils (0W-20, 5W-30, 5W-40), OEM oil, cabin and air filters, spark plug check, and 60-point mechanical safety audit.',
+    shortDesc: 'Oil change, filters, fluids and a full check-up.',
+    detailedDesc: 'The regular service your car needs every 10,000 km or once a year: new engine oil of the grade your car maker asks for, new oil filter, air and AC filter cleaning or change, spark plug check and a full safety check.',
     duration: '2 - 3 Hours',
     priceEstimate: 'From ₹3,199',
     iconName: 'CalendarCheck',
-    image: '/images/service-periodic-service.webp',
+    image: '/images/svc-periodic.webp',
     features: [
-      'Full synthetic OEM-spec oil replacement',
-      'Filter renewal (Air, Oil, AC pollen)',
-      'Suspension & undercarriage torque check',
-      'Coolant, brake & washer fluid top-up'
+      'New engine oil and oil filter',
+      'Air and AC filter clean or change',
+      'Brakes, suspension and underbody check',
+      'Coolant, brake and washer fluid top-up'
     ]
   },
   {
@@ -71,67 +71,67 @@ export const SERVICES_DATA: ServiceItem[] = [
     title: 'Brake Service',
     category: 'mechanical',
     shortDesc: 'Brake inspection, pad replacement and brake system repair.',
-    detailedDesc: 'High-performance and ceramic brake pad installations, rotor disc skim resurfacing, ABS hydraulic bleed with Brembo/ATE fluid, caliper rebuilds, and electronic parking brake calibration.',
+    detailedDesc: 'We check your brakes, change worn pads, skim or replace discs, change brake fluid and repair callipers, so your car stops safely and quietly.',
     duration: '1.5 - 3 Hours',
     priceEstimate: 'From ₹2,499',
     iconName: 'Disc',
-    image: '/images/service-brake-service.webp',
+    image: '/images/svc-brakes.webp',
     features: [
-      'Ceramic and semi-metallic pad options',
-      'Rotor runout & disc thickness micrometer test',
-      'DOT 4 / DOT 5.1 pressure fluid flush',
-      'Electronic parking brake caliper reset'
+      'Brake pad check and change',
+      'Disc skimming or replacement',
+      'Brake fluid change',
+      'Fix for brake noise and vibration'
     ]
   },
   {
     id: 'ac-climate',
     title: 'AC & Climate',
     category: 'mechanical',
-    shortDesc: 'AC diagnostics, gas refill, compressor and cooling system service.',
-    detailedDesc: 'Deep ultrasonic evaporator decontamination, refrigerant recovery and R134a/R1234yf precision recharge, compressor clutch testing, condenser radiator washing, and odor elimination.',
+    shortDesc: 'AC check, gas refill, cooling and bad-smell fixes.',
+    detailedDesc: 'If your AC is not cooling well or smells bad, we find the cause: gas leak, compressor, condenser or filter. We refill the gas, clean the system and remove bad smells.',
     duration: '2 - 4 Hours',
     priceEstimate: 'From ₹2,199',
     iconName: 'Wind',
-    image: '/images/service-ac-climate.webp',
+    image: '/images/svc-ac.webp',
     features: [
-      'Precision vacuum leak detection',
-      'Refrigerant & PAG compressor oil recharge',
-      'Ozone antiviral HVAC disinfection',
-      'Condenser coil chemical pressure wash'
+      'Gas leak test',
+      'AC gas refill',
+      'AC disinfection and bad-smell removal',
+      'Condenser cleaning'
     ]
   },
   {
     id: 'wheel-alignment',
     title: 'Wheel Alignment',
     category: 'mechanical',
-    shortDesc: 'Precision alignment and balancing.',
-    detailedDesc: 'Computerized 3D laser wheel alignment and dynamic wheel balancing up to 22-inch rims. Corrects uneven tire wear, steering pull, and optimizes high-speed highway stability.',
+    shortDesc: 'Wheel alignment and balancing.',
+    detailedDesc: 'Computerised wheel alignment and wheel balancing. Fixes a car that pulls to one side, a shaking steering wheel and tyres that wear out unevenly.',
     duration: '45 - 60 Mins',
     priceEstimate: 'From ₹999',
     iconName: 'Gauge',
-    image: '/images/service-wheel-alignment.webp',
+    image: '/images/svc-wheel.webp',
     features: [
-      'Computerized 3D camera sensor alignment',
-      'Camber, caster & toe angle zero-tolerance adjustment',
-      'High-speed road-force tire balancing',
-      'Steering angle sensor (SAS) electronic reset'
+      'Computerised wheel alignment',
+      'Wheel balancing',
+      'Tyre wear check',
+      'Steering centred and road-tested'
     ]
   },
   {
     id: 'computer-diagnostics',
     title: 'Computer Diagnostics',
     category: 'diagnostics',
-    shortDesc: 'Advanced vehicle scanning and fault detection.',
-    detailedDesc: 'Dealer-level OBD-II diagnostics using Autel MaxiSys and OEM diagnostic software. Live ECU sensor stream reading, sensor recalibration, check engine light diagnosis, and clearing stored error codes.',
+    shortDesc: 'Computer scan to find faults and warning lights.',
+    detailedDesc: 'We connect a computer scanner to your car to read fault codes, check the sensors and find out why a warning light (like the check-engine light) is on. You get a clear report of what is wrong.',
     duration: '1 - 2 Hours',
     priceEstimate: 'From ₹1,499',
     iconName: 'Cpu',
-    image: '/images/service-computer-diagnostics.webp',
+    image: '/images/svc-diagnostics.webp',
     features: [
-      'Full ECU system scan (Engine, TCM, BCM, SRS)',
-      'Live graphing of sensor signals & fuel trims',
-      'Freeze-frame telemetry fault code extraction',
-      'Digital diagnostic PDF report emailed instantly'
+      'Scan of engine, gearbox, airbag and other systems',
+      'Sensor readings checked live',
+      'Warning light cause found',
+      'Report sent to your phone'
     ]
   },
   {
@@ -139,33 +139,33 @@ export const SERVICES_DATA: ServiceItem[] = [
     title: 'Battery & Electrical',
     category: 'diagnostics',
     shortDesc: 'Battery testing, replacement and electrical diagnostics.',
-    detailedDesc: 'State-of-health conductance battery analysis, alternator voltage regulator load testing, starter motor draw assessment, and troubleshooting parasitic battery drains on modern electronics.',
+    detailedDesc: 'We test your battery, alternator and starter, and find why a battery keeps going flat. We also fix lights, wiring and other electrical faults.',
     duration: '45 - 90 Mins',
     priceEstimate: 'From ₹1,299',
     iconName: 'Zap',
-    image: '/images/service-battery-electrical.webp',
+    image: '/images/svc-battery.webp',
     features: [
-      'Digital CCA (Cold Cranking Amps) health audit',
-      'Alternator ripple & diode rectifier check',
-      'Parasitic overnight amperage draw isolation',
-      'OEM AGM and EFB stop-start battery programming'
+      'Battery health test',
+      'Alternator and starter check',
+      'Fix for a battery that keeps going flat',
+      'New battery fitted if needed'
     ]
   },
   {
     id: 'detailing',
     title: 'Detailing',
     category: 'detailing',
-    shortDesc: 'Premium interior and exterior detailing.',
-    detailedDesc: 'Multi-stage paint correction removing 90%+ swirl marks, 9H/10H ceramic coating application, interior leather nourishment with Swissvax conditioners, steam extraction, and deep hydrophobic glass treatment.',
+    shortDesc: 'Deep cleaning inside and out, polishing and coating.',
+    detailedDesc: 'Deep cleaning of seats, carpets and dashboard, paint polishing to remove fine scratches, and ceramic coating to protect the paint and keep the shine longer.',
     duration: '1 - 2 Days',
     priceEstimate: 'From ₹4,999',
     iconName: 'Sparkles',
-    image: '/images/service-detailing.webp',
+    image: '/images/svc-detailing.webp',
     features: [
-      'Multi-stage rotary compound swirl removal',
-      '9H Graphene/Ceramic protective paint shield',
-      'Dry steam interior deep sterilization',
-      'Engine bay degreasing and satin dressing'
+      'Paint polishing for fine scratches',
+      'Ceramic coating',
+      'Interior deep cleaning with steam',
+      'Engine bay cleaning'
     ]
   }
 ];
@@ -175,42 +175,42 @@ export const PROCESS_STEPS: ProcessStep[] = [
     number: '01',
     title: 'Book Your Service',
     description: 'Schedule online or via WhatsApp with your vehicle details and preferred slot.',
-    details: 'Immediate slot confirmation with SMS & WhatsApp booking token.',
+    details: 'We confirm your slot and send you a booking ID.',
     iconName: 'Calendar'
   },
   {
     number: '02',
     title: 'Vehicle Inspection',
-    description: 'Initial intake with 40-point walk-around safety inspection & intake photos.',
-    details: 'Covers fluid condition, tire tread depth, brake pads, and body condition.',
+    description: 'We do a 40-point check of your car and take photos when it arrives.',
+    details: 'Fluids, tyres, brakes and body condition are all checked.',
     iconName: 'ClipboardCheck'
   },
   {
     number: '03',
-    title: 'Digital Diagnosis',
-    description: 'Automated OBD scanner diagnostics and transparent electronic estimation.',
-    details: 'You receive an itemized digital quotation via SMS/WhatsApp with photos.',
+    title: 'Price for your OK',
+    description: 'We scan the car, find what is wrong and work out the price.',
+    details: 'You get a full price list with photos and approve it before we start.',
     iconName: 'Scan'
   },
   {
     number: '04',
     title: 'Repair & Service',
-    description: 'Certified master technicians carry out work using genuine OEM components.',
-    details: 'Live service bay tracking; genuine part packaging shared with client.',
+    description: 'Our mechanics do the work you approved, with genuine parts.',
+    details: 'Follow the progress online with your booking ID.',
     iconName: 'Wrench'
   },
   {
     number: '05',
     title: 'Quality Check',
-    description: 'Senior workshop supervisor multi-point road test and final inspection checklist.',
-    details: 'Rigorous torque verification, code re-scan, and road test protocol.',
+    description: 'A senior mechanic checks the work and road-tests the car.',
+    details: 'Bolts re-checked, computer re-scan and a test drive.',
     iconName: 'ShieldCheck'
   },
   {
     number: '06',
-    title: 'Vehicle Handover',
-    description: 'Detailed service invoice, warranty cert, and complimentary wash upon pickup.',
-    details: 'Contactless digital payment, old parts display, and 6-month warranty card.',
+    title: 'Car Handover',
+    description: 'You get your car back with a clear bill, a warranty and a free wash.',
+    details: 'Pay by UPI or cash. We show you the old parts we replaced.',
     iconName: 'KeyRound'
   }
 ];
@@ -219,46 +219,56 @@ export const WHY_CHOOSE_US_ITEMS = [
   {
     id: 'pricing',
     title: 'Transparent Pricing',
-    description: 'No hidden charges. Clear estimates before work begins. What we quote is strictly what you pay.',
+    description: 'No hidden charges. You get the price before work starts, and the price we give is the price you pay.',
     iconName: 'FileText',
     stat: '100% Itemized'
   },
   {
     id: 'technicians',
     title: 'Skilled Technicians',
-    description: 'Experienced master professionals factory-trained to diagnose and repair modern European, Japanese, and domestic vehicles.',
+    description: 'Experienced mechanics who work on Indian, Japanese, Korean and European cars every day.',
     iconName: 'Award',
-    stat: 'Certified Staff'
+    stat: 'All brands'
   },
   {
     id: 'diagnostics',
     title: 'Advanced Diagnostics',
-    description: 'Dealer-level computerized scanning and optical calibration equipment that pinpoints errors within minutes.',
+    description: 'Computer scanners find the real fault quickly, so you do not pay for guesswork.',
     iconName: 'Cpu',
-    stat: 'OEM Level Scanners'
+    stat: 'Computer scan'
   },
   {
     id: 'parts',
     title: 'Genuine Quality Parts',
-    description: 'Direct OEM components and high-grade consumables sourced with verifiable QR codes and manufacturer warranties.',
+    description: 'Genuine and good-quality branded parts, with the maker\'s warranty where there is one.',
     iconName: 'Shield',
-    stat: '100% Authentic'
+    stat: 'Genuine'
   },
   {
     id: 'updates',
-    title: 'Digital Service Updates',
-    description: 'Customers receive real-time photo & video inspection reports on WhatsApp during every phase of work.',
+    title: 'Updates on Your Phone',
+    description: 'Photos of the problem and progress updates, so you always know what is happening with your car.',
     iconName: 'Smartphone',
-    stat: 'Real-Time Photos'
+    stat: 'Photos'
   },
   {
     id: 'warranty',
     title: 'Service Warranty',
-    description: 'Total peace of mind backed by our comprehensive 6-month or 10,000 km workshop warranty on all labor and parts.',
+    description: `Our work comes with a ${BRAND.warranty} workshop warranty on labour and the parts we fit.`,
     iconName: 'CheckCircle2',
-    stat: '6 Months / 10K km'
+    stat: BRAND.warranty
   }
 ];
+
+/**
+ * Launch offer shown in the "Book today" banner on the home page. Edit the text here;
+ * set it to null to show the regular "Ready for your next service?" banner instead.
+ */
+export const OPENING_OFFER: { badge: string; title: string; text: string } | null = {
+  badge: 'Opening offer',
+  title: '20% off labour on your first service',
+  text: `New in ${BRAND.area}. Book online or call us and mention the offer. Valid on your first visit.`,
+};
 
 export const GALLERY_PROJECTS: GalleryProject[] = [
   {
@@ -409,20 +419,10 @@ export const TESTIMONIALS_DATA: TestimonialItem[] = [
   }
 ];
 
-export const POPULAR_VEHICLE_BRANDS = [
-  'BMW',
-  'Mercedes-Benz',
-  'Audi',
-  'Porsche',
-  'Volkswagen',
-  'Skoda',
-  'Volvo',
-  'Land Rover / Jaguar',
-  'Toyota',
-  'Honda',
-  'Hyundai',
-  'Kia',
-  'Tata Motors',
-  'Mahindra',
-  'Other / Exotic'
-];
+
+/**
+ * "Meet the team" on the home page. The section stays hidden while this list is empty.
+ * Add real people only (with their permission), e.g.
+ *   { name: 'Ravi Patil', role: 'Head mechanic', yearsExperience: 12, note: 'Maruti & Hyundai specialist', photo: '/images/team-ravi.webp' },
+ */
+export const TEAM_MEMBERS: TeamMember[] = [];

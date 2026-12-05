@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Sparkles, MoveHorizontal, CheckCircle2 } from 'lucide-react';
 import { BEFORE_AFTER_ITEMS, BRAND_INFO } from '../data/automotiveData';
 import { responsiveImage } from '../config/images';
@@ -39,7 +39,7 @@ export const BeforeAfterSlider: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative py-24 lg:py-36 bg-[#0c0c0c] border-t border-white/5 overflow-hidden">
+    <section className="relative py-16 sm:py-24 lg:py-36 bg-[#0b0b0c] border-t border-white/5 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Header */}
@@ -47,16 +47,16 @@ export const BeforeAfterSlider: React.FC = () => {
           <div className="flex items-center justify-center gap-3 mb-5">
               <span className="w-7 h-px bg-[#ff5500]" />
               <span className="eyebrow">
-              Transformation showcase
+              Before & after
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight">
-            Before & After Precision.
+            See the difference.
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-400 mt-4 leading-relaxed">
-            Drag the interactive slider horizontally to inspect our restorative craftsmanship. See the definitive contrast between worn, oxidized parts and our showroom finish.
+          <p className="text-sm lg:text-base sm:text-base text-neutral-400 mt-4 leading-relaxed">
+            Drag the slider left and right to compare the car before and after our work.
           </p>
 
           {/* Scenario Tabs */}
@@ -141,13 +141,13 @@ export const BeforeAfterSlider: React.FC = () => {
 
             {/* Inset Pills for Clarity */}
             <div className="absolute bottom-5 left-5 pointer-events-none">
-              <span className="px-3 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-tech font-bold uppercase tracking-widest text-neutral-300">
+              <span className="px-3 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-xs font-tech font-bold uppercase tracking-widest text-neutral-300">
                 BEFORE SERVICE
               </span>
             </div>
 
             <div className="absolute bottom-5 right-5 pointer-events-none">
-              <span className="px-3 py-1 rounded-md bg-[#ff5500]/90 backdrop-blur-md text-[10px] font-tech font-bold uppercase tracking-widest text-white shadow-lg">
+              <span className="px-3 py-1 rounded-md bg-[#ff5500]/90 backdrop-blur-md text-xs font-tech font-bold uppercase tracking-widest text-white shadow-lg">
                 {BRAND_INFO.shortName.toUpperCase()} FINISHED
               </span>
             </div>
@@ -162,7 +162,7 @@ export const BeforeAfterSlider: React.FC = () => {
                 {activeItem.description}
               </span>
             </div>
-            <span className="text-[11px] font-tech text-neutral-400 whitespace-nowrap">
+            <span className="text-xs font-tech text-neutral-400 whitespace-nowrap">
               Pune Workshop Bay 3
             </span>
           </div>

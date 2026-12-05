@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Car } from 'lucide-react';
 import { FuelType } from '../../types';
 import { VEHICLE_DATABASE } from '../../data/vehicleData';
@@ -47,7 +47,7 @@ export const WizardVehicleStep = ({ m }: { m: BookingWizardModel }) => {
               }`}
             >
               <span className="font-bold text-sm text-white">{b.name}</span>
-              <span className="text-[10px] font-tech uppercase tracking-wider text-neutral-400">
+              <span className="text-xs font-tech uppercase tracking-wider text-neutral-400">
                 {b.category}
               </span>
             </button>
@@ -73,7 +73,7 @@ export const WizardVehicleStep = ({ m }: { m: BookingWizardModel }) => {
               }`}
             >
               <span className="font-semibold text-sm text-white">{m.name}</span>
-              <span className="text-[11px] text-neutral-400 mt-1">
+              <span className="text-xs text-neutral-400 mt-1">
                 {m.variants.length} Variants
               </span>
             </button>

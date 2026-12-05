@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { MessageCircle, Phone, ArrowUp, Calendar } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 

@@ -62,6 +62,7 @@ export function buildBrand(cfg: SiteConfig) {
 
     upiId: cfg.upiId,
     serviceAreas: cfg.serviceAreas,
+    warranty: cfg.warranty,
     social: cfg.social,
   };
 }

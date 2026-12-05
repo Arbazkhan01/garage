@@ -18,9 +18,9 @@ export const ServiceDetailPage: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-28">
       <nav aria-label="Breadcrumb" className="mb-8 text-xs text-neutral-500">
         <ol className="flex flex-wrap items-center gap-1.5">
-          <li><Link to="/" className="hover:text-white">Home</Link></li>
+          <li><Link to="/" className="inline-flex items-center hover:text-white">Home</Link></li>
           <li aria-hidden="true"><ChevronRight className="w-3 h-3" /></li>
-          <li><Link to="/services" className="hover:text-white">Services</Link></li>
+          <li><Link to="/services" className="inline-flex items-center hover:text-white">Services</Link></li>
           <li aria-hidden="true"><ChevronRight className="w-3 h-3" /></li>
           <li aria-current="page" className="text-neutral-300">{service.title}</li>
         </ol>

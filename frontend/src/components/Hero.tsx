@@ -1,8 +1,10 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Shield, Wrench, Cpu, CheckCircle2, Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 import { responsiveImage, HERO_IMAGE, HERO_SIZES } from '../config/images';
+import { useCatalog } from '../services/catalogStore';
+import { formatRupees } from '../config/serviceCatalog';
 
 interface HeroProps {
   onBookClick: () => void;
@@ -10,6 +12,12 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) => {
+  const { services } = useCatalog();
+  const fromPrice = (id: string) => {
+    const price = services.find((s) => s.id === id)?.basePriceEconomy;
+    return price ? `From ${formatRupees(price)}` : '';
+  };
+
   return (
     <section
       id="hero"
@@ -48,8 +56,8 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
             <div className="flex items-center gap-3 mb-7 text-[13px] text-neutral-300"
             >
               <span className="w-8 h-px bg-[#ff5500]" />
-              <span className="font-medium tracking-wide">Premium automotive service centre</span>
-              <span className="text-neutral-500 hidden sm:inline">Pune, MH</span>
+              <span className="font-medium tracking-wide">Car service & repair</span>
+              <span className="text-neutral-500 hidden sm:inline">{BRAND_INFO.locality}</span>
             </div>
 
             {/* Large Headline: no entrance animation, it is the page's main content and must show on first paint */}
@@ -65,7 +73,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
             <p
               className="text-base sm:text-lg text-neutral-300/90 max-w-lg font-normal leading-relaxed mb-10"
             >
-              Expert diagnostics, maintenance and repairs performed by skilled technicians using modern tools and genuine-quality parts.
+              Servicing, repairs, AC, computer diagnostics and detailing for all car brands. You get the price before we start, and we can pick up your car from home.
             </p>
 
             {/* CTA buttons */}
@@ -97,7 +105,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
             <ul
               className="flex flex-wrap gap-x-8 gap-y-3 pt-7 border-t border-white/10 w-full text-sm text-neutral-300"
             >
-              {['Certified Technicians', 'Advanced Diagnostics', 'Genuine OEM Parts'].map((t) => (
+              {['Price before work starts', 'Genuine parts', `${BRAND_INFO.warranty} warranty`].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#ff6a1a]" />
                   <span>{t}</span>
@@ -125,12 +133,12 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                     </div>
                     <div>
                       <h3 className="text-xs font-tech font-bold uppercase tracking-wider text-white">
-                        Express Bay Priority
+                        Quick booking
                       </h3>
-                      <p className="text-[11px] text-neutral-400">Instant Online Scheduling</p>
+                      <p className="text-xs lg:text-sm text-neutral-400">Book online in 2 minutes</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-tech font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-tech font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 " />
                     Bays Open Today
                   </span>
@@ -139,28 +147,28 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                 {/* Next available slot widget */}
                 <div className="grid grid-cols-2 gap-3 mb-5">
                   <div className="p-3 rounded-xl bg-white/4 border border-white/6">
-                    <div className="flex items-center gap-1.5 text-neutral-400 text-[11px] mb-1 font-tech">
+                    <div className="flex items-center gap-1.5 text-neutral-400 text-xs mb-1 font-tech">
                       <Calendar className="w-3.5 h-3.5 text-[#ff5500]" />
                       <span>Earliest Slot</span>
                     </div>
                     <div className="text-xs font-bold text-white">Today Available</div>
-                    <div className="text-[10px] text-neutral-400">2:30 PM & 4:15 PM</div>
+                    <div className="text-xs text-neutral-400">2:30 PM & 4:15 PM</div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-white/4 border border-white/6">
-                    <div className="flex items-center gap-1.5 text-neutral-400 text-[11px] mb-1 font-tech">
+                    <div className="flex items-center gap-1.5 text-neutral-400 text-xs mb-1 font-tech">
                       <Clock className="w-3.5 h-3.5 text-[#ff5500]" />
                       <span>Inspection</span>
                     </div>
-                    <div className="text-xs font-bold text-white">40-Point Check</div>
-                    <div className="text-[10px] text-emerald-400 font-medium">Complimentary</div>
+                    <div className="text-xs font-bold text-white">40-point check</div>
+                    <div className="text-xs text-emerald-400 font-medium">Free with every service</div>
                   </div>
                 </div>
 
                 {/* Popular Services Quick Selector */}
                 <div className="space-y-2 mb-5">
-                  <span className="text-[11px] font-tech uppercase tracking-wider text-neutral-400 block">
-                    Fast Lane Quick Select
+                  <span className="text-xs font-tech uppercase tracking-wider text-neutral-400 block">
+                    Popular services
                   </span>
                   
                   <button
@@ -170,12 +178,12 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                     <div className="flex items-center gap-2.5">
                       <Wrench className="w-4 h-4 text-[#ff5500]" />
                       <div>
-                        <div className="text-xs font-semibold text-neutral-200 group-hover:text-white">Full Periodic Maintenance</div>
-                        <div className="text-[10px] text-neutral-400">Oil, Filters, 40-pt safety audit</div>
+                        <div className="text-xs font-semibold text-neutral-200 group-hover:text-white">Periodic service</div>
+                        <div className="text-xs text-neutral-400">Oil change, filters and full check-up</div>
                       </div>
                     </div>
                     <span className="text-xs font-tech font-bold text-neutral-300 group-hover:text-[#ff5500] transition-colors">
-                      From ₹3,199
+                      {fromPrice('periodic-service')}
                     </span>
                   </button>
 
@@ -186,12 +194,12 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                     <div className="flex items-center gap-2.5">
                       <Cpu className="w-4 h-4 text-[#ff5500]" />
                       <div>
-                        <div className="text-xs font-semibold text-neutral-200 group-hover:text-white">Computer ECU Diagnostics</div>
-                        <div className="text-[10px] text-neutral-400">Full vehicle code scan & report</div>
+                        <div className="text-xs font-semibold text-neutral-200 group-hover:text-white">Computer scan</div>
+                        <div className="text-xs text-neutral-400">Find the cause of a warning light</div>
                       </div>
                     </div>
                     <span className="text-xs font-tech font-bold text-neutral-300 group-hover:text-[#ff5500] transition-colors">
-                      From ₹1,499
+                      {fromPrice('computer-diagnostics')}
                     </span>
                   </button>
                 </div>
@@ -204,10 +212,10 @@ export const Hero: React.FC<HeroProps> = ({ onBookClick, onExploreServices }) =>
                   className="w-full py-3 px-4 rounded-xl bg-[#ff5500] hover:bg-[#ff6a1a] transition-colors text-white font-semibold text-sm flex items-center justify-center gap-2"
                 >
                   <Shield className="w-4 h-4" />
-                  <span>Schedule Service with Warranty</span>
+                  <span>Book a service</span>
                 </motion.button>
 
-                <p className="text-[10px] text-center text-neutral-400 mt-2.5">
+                <p className="text-xs lg:text-sm text-center text-neutral-400 mt-2.5">
                   No advance payment needed • Pay after satisfaction
                 </p>
               </div>

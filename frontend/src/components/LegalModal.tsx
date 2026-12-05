@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m as motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck, FileText } from 'lucide-react';
 import { BRAND_INFO } from '../data/automotiveData';
 import { useDialogA11y } from './a11y';
@@ -36,7 +36,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
         >
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-white flex items-center justify-center border border-white/10 transition-colors"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 text-white flex items-center justify-center border border-white/10 transition-colors"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />

@@ -1,12 +1,14 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import { DevelopmentRoleSwitcher } from './components/DevelopmentRoleSwitcher';
 import { ProtectedRoute, RoleProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { StatsStrip } from './components/StatsStrip';
 import { ServicesSection } from './components/ServicesSection';
+import { PriceListSection } from './components/PriceListSection';
+import { TeamSection } from './components/TeamSection';
 import { AboutSection } from './components/AboutSection';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { ProcessTimeline } from './components/ProcessTimeline';
@@ -17,7 +19,7 @@ import { SpecialOffer } from './components/SpecialOffer';
 import { BookingSection } from './components/BookingSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { MarketingOnly, MainContent } from './components/portal/MarketingOnly';
+import { MarketingOnly, MainContent, isPortalPath } from './components/portal/MarketingOnly';
 import { FloatingCTAs } from './components/FloatingCTAs';
 import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
@@ -53,6 +55,9 @@ function PageLoader() {
   );
 }
 
+// Animation features for LazyMotion (layout animations included: the navbar and service grid use them).
+const loadMotionFeatures = () => import('./motionFeatures').then((mod) => mod.default);
+
 // Home page: marketing sections in display order
 function HomePage({
   selectedService,
@@ -79,8 +84,14 @@ function HomePage({
       {/* Services */}
       <ServicesSection onSelectService={onSelectService} />
 
+      {/* Price list */}
+      <PriceListSection />
+
       {/* About */}
       <AboutSection />
+
+      {/* Team (hidden until TEAM_MEMBERS has people) */}
+      <TeamSection />
 
       {/* Why Choose Us */}
       <WhyChooseUs />
@@ -119,11 +130,11 @@ function StandaloneBookingPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-10">
         <div className="flex items-center gap-3 mb-5">
           <span className="w-7 h-px bg-[#ff5500]" />
-          <span className="eyebrow">{BRAND_INFO.shortName} precision booking engine</span>
+          <span className="eyebrow">Book online</span>
         </div>
-        <h1 className="text-4xl sm:text-5xl text-white leading-[1.05] mb-4">Configure your automotive service</h1>
+        <h1 className="text-4xl sm:text-5xl text-white leading-[1.05] mb-4">Book a service for your car</h1>
         <p className="text-base text-neutral-400 max-w-2xl">
-          Dynamic itemized quotes, genuine OEM add-on packages, and verified technician allocation.
+          Choose your car and the service you need. You see the price before you book, and we call to confirm your slot.
         </p>
       </div>
       <BookingWizard />
@@ -192,7 +203,7 @@ export default function App() {
   };
 
   const handleBookingSuccess = (bookingId: string) => {
-    setToastMessage(`Service bay booked successfully! Token #${bookingId}`);
+    setToastMessage(`Booking received! Your booking ID is ${bookingId}`);
     setTimeout(() => {
       setToastMessage(null);
     }, 6000);
@@ -210,8 +221,11 @@ export default function App() {
 
 return (
     // reducedMotion="user": visitors whose device asks for less motion get no motion animations.
+    // LazyMotion + `m.*` components: the animation engine loads as its own chunk after first paint.
+    <LazyMotion features={loadMotionFeatures} strict>
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white">
+    {/* `site` = public website (not the portals): scopes the touch-target rule in index.css */}
+    <div className={`${isPortalPath(pathname) ? '' : 'site '}min-h-screen bg-[#0b0b0c] text-[#f1f3f7] flex flex-col selection:bg-[#ff5500] selection:text-white`}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#ff5500] focus:text-white focus:text-sm focus:font-bold"
@@ -318,5 +332,6 @@ return (
       />
     </div>
     </MotionConfig>
+    </LazyMotion>
   );
 }

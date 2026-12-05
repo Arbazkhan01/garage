@@ -67,7 +67,7 @@ export const WizardPriceSummary = ({ m }: { m: BookingWizardModel }) => {
             </div>
           )}
 
-          <div className="flex justify-between text-neutral-400 text-[11px]">
+          <div className="flex justify-between text-neutral-400 text-xs">
             <span>GST @ 18% (Govt. mandated)</span>
             <span className="font-mono">
               +₹{priceBreakdown.gstAmount.toLocaleString('en-IN')}
@@ -87,7 +87,7 @@ export const WizardPriceSummary = ({ m }: { m: BookingWizardModel }) => {
         </div>
 
         {priceBreakdown.isInspectionSubject && (
-          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300 mb-3 flex items-start gap-2">
+          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 mb-3 flex items-start gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
             <span>
               Starting estimate. Final price may vary after vehicle physical inspection.

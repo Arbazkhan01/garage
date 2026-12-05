@@ -33,6 +33,7 @@ npm run build        # production build + prerender of public pages → dist/
 npm run preview      # serve the build with production-style routing
 npm run images       # images-src/ → responsive WebP in public/images/ (needs Pillow)
 npm run lint         # tsc --noEmit (type check only, no ESLint)
+npm run test:e2e     # Playwright browser tests of the public site (Python: pip install pytest playwright); run npm run build first
 ```
 
 Backend (run inside `backend/`, venv active; needs MySQL, see `backend/.env.example`):
@@ -47,7 +48,7 @@ uvicorn app.main:app --reload --port 8000   # API + Swagger at /docs
 pytest -q                                   # uses a temp SQLite DB, never touches MySQL
 ```
 
-The frontend has no tests; `npm run lint` passes with no type errors. The backend has an API test suite in `backend/tests/`.
+The frontend has browser tests in `frontend/e2e/` (pytest + Playwright against the production build, API calls mocked, no backend needed); `npm run lint` passes with no type errors. The backend has an API test suite in `backend/tests/`.
 
 After editing `frontend/src/data/*`, regenerate the backend seed file: `cd frontend && npx tsx ../backend/scripts/export_seed_data.mts`. Business rules live in `backend/app/services/`; the frontend services are thin API clients plus a read cache.
 
@@ -55,11 +56,13 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 
 | Need to change... | Go to |
 |---|---|
-| **Garage name, logo text, phone, WhatsApp, email, address, hours, map link/embed, UPI, website URL** | **`frontend/site.config.ts` (single source)**. Code reads it via `BRAND_INFO` (`frontend/src/config/brand.ts` derives phone digits, hours text, etc.). Never hardcode these in components. |
+| **Garage name, logo text, phone, WhatsApp, email, address, hours, map link/embed, UPI, website URL, warranty text, social/Google review links, GA4 ID** | **`frontend/site.config.ts` (single source)**. Code reads it via `BRAND_INFO` (`frontend/src/config/brand.ts` derives phone digits, hours text, etc.). Never hardcode these in components. |
 | Home page section order | `HomePage` in `frontend/src/App.tsx` |
 | Routes | `frontend/src/App.tsx` |
 | Nav links | `navLinks` in `frontend/src/components/Navbar.tsx` |
-| Services shown on the marketing site | `SERVICES_DATA` in `frontend/src/data/automotiveData.ts` |
+| Services shown on the marketing site | `SERVICES_DATA` in `frontend/src/data/automotiveData.ts`. Their "From ₹" price and the quick-booking service come from the catalogue via the map in `frontend/src/config/serviceCatalog.ts` |
+| Home page price list | `PriceListSection.tsx` (`LISTED_SERVICES`), prices live from the catalogue |
+| "Meet the team" section | `TEAM_MEMBERS` in `automotiveData.ts` (section hidden while empty) |
 | Booking prices, add-ons, pickup/drop prices | **The DB** (admin Pricing tab, `PUT /api/catalog/...` with `pricing.manage`). The frontend reads them through `CatalogStore`/`useCatalog()` (`frontend/src/services/catalogStore.ts`); `frontend/src/data/pricingData.ts` is only the seed and the offline fallback. Formula: `pricingService.ts` + `backend/app/services/pricing.py` (keep them in step) |
 | Credit (car leaves with money owed), Dues list, advances before the bill, waivers, old dues at handover, payment reminders | `backend/app/services/dues.py` (`assert_covered` is the one delivery gate and also counts the customer's old dues; waivers `waive`/`undo_waiver`; only `credit.approve` = owner decides or waives), `services/reminders.py` (Remind today list, Call personally list, daily 10:00 IST job `run_daily` started in `main.py`), `invoices.allocate` (handover money pays old bills first), `routers/dues.py`, `invoices.record_prebill`/`apply_prebill`; frontend `services/dueService.ts`, counter `tracker/TrackerHandoverModal.tsx`, driver `driver/DriverCreditRequest.tsx`, owner `admin/AdminDueApprovals.tsx`, `admin/AdminDuesTab.tsx` (+ `AdminRemindToday`, `AdminCallList`, `AdminWaiveModal`), `admin/AdminAdvanceModal.tsx`. Balance is always `total - paid - waived` (`invoices._remaining`; `refresh_status` sets `paid`/`settled`) |
 | Advance before work starts (Part 3), insurance claims and the insurer's share (Part 4) | `backend/app/services/advances.py` (`requirement`, `mark_work_started` is the gate, called from `jobcards.sync_booking` and `bookings.update_status_without_job_card` on the FIRST move to WORK_IN_PROGRESS via `bookings.work_started_at`; rules in settings `advance_rules`, edited in the Pricing tab), `services/insurance.py` + `routers/insurance.py` (cashless `invoices.insurer_share` is part of `_remaining`, so insurer money is never the customer's debt; insurer payments are gateway `insurer`, never in `paid_amount`); frontend `tracker/TrackerAdvanceModal.tsx`, `admin/AdminAdvanceRules.tsx`, `tracker/TrackerInsuranceCard.tsx`, `admin/AdminInsuranceReceivables.tsx`, `payment/InsuranceLine.tsx` |
@@ -87,7 +90,7 @@ After editing `frontend/src/data/*`, regenerate the backend seed file: `cd front
 - Data comes from the API: services read synchronously from `DataStore` (filled by `DataStore.refresh()` after login) and mutations are `async` calls that refresh it. Show failures with `reportError(err)`. There is no `localStorage` data layer any more (only the JWT in `torqx_token`).
 - Types live in the single file `frontend/src/types.ts`.
 - Styling is Tailwind utility classes inline, with hard-coded hex colors (accent `#ff5500`, background `#0a0c10`). Fonts: `font-display` and h1/h2 use Fraunces; `font-tech` and body use Plus Jakarta Sans (mapped in `index.css`).
-- Icons come from `lucide-react`; animations from `motion` (`motion/react`).
+- Icons come from `lucide-react`; animations from `motion`: always `import { m as motion } from 'motion/react'` (never the full `motion` export). `App.tsx` wraps everything in `<LazyMotion strict>` and loads the animation features from `src/motionFeatures.ts` after first paint; a plain `motion.div` from the full export throws in strict mode.
 - Routes other than the home page are `React.lazy` loaded in `App.tsx`; add new pages the same way to keep the home bundle small.
 - Path alias `@/` points to the project root (not `frontend/src/`).
 

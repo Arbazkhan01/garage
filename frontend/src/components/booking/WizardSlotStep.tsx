@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m as motion } from 'motion/react';
 import { Calendar, MapPin } from 'lucide-react';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { clickableProps } from '../a11y';
@@ -41,9 +41,9 @@ export const WizardSlotStep = ({ m }: { m: BookingWizardModel }) => {
                   : 'bg-[#171719] border-white/10 text-neutral-400 hover:text-white'
               }`}
             >
-              <span className="text-[11px] font-tech uppercase">{d.dayName}</span>
+              <span className="text-xs font-tech uppercase">{d.dayName}</span>
               <span className="text-xl font-extrabold font-display my-0.5">{d.dateNum}</span>
-              <span className="text-[10px] font-tech uppercase">{d.month}</span>
+              <span className="text-xs font-tech uppercase">{d.month}</span>
             </button>
           ))}
         </div>
@@ -55,7 +55,7 @@ export const WizardSlotStep = ({ m }: { m: BookingWizardModel }) => {
           <span id="wizard-time-label" className="text-xs font-tech uppercase tracking-wider text-neutral-300">
             Preferred Workshop Arrival Time
           </span>
-          <span className="text-[10px] font-mono text-neutral-400">
+          <span className="text-xs font-mono text-neutral-400">
             Max 6 Service Bays / Slot
           </span>
         </div>
@@ -79,7 +79,7 @@ export const WizardSlotStep = ({ m }: { m: BookingWizardModel }) => {
               >
                 <span className="font-semibold text-xs tracking-wider uppercase">{slot}</span>
                 <span
-                  className={`text-[9px] uppercase tracking-wider font-mono px-1.5 py-0.5 rounded ${
+                  className={`text-xs uppercase tracking-wider font-mono px-1.5 py-0.5 rounded ${
                     avail.isFull
                       ? 'bg-red-500/20 text-red-400 font-bold'
                       : isSelected
