@@ -35,6 +35,8 @@ PERMISSIONS: dict[str, tuple[str, str]] = {
     "audit.view": ("Audit trail", "See who changed what, and when"),
     # In no preset: only the owner has it unless they grant it to someone.
     "credit.approve": ("Credit approval", "Approve letting a car go with money still owed"),
+    "invoices.void": ("Void bills & refunds", "Cancel a wrong bill (a fresh one is made at once) and record money given back to customers"),
+    "discounts.approve": ("Big discounts", "Give any discount on a bill (others are held to the owner's % limit) and set that limit"),
 }
 
 # Holding the key on the left also grants the keys on the right.

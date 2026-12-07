@@ -8,8 +8,8 @@ from ..deps import get_current_user, require_permission
 from ..models import Invoice, InvoiceWaiver, JobCard, Payment, User
 from ..permissions import CUSTOMER, has_permission
 from ..config import get_settings
-from ..schemas import DueRequestIn, PayInvoiceIn, UpiClaimIn, WaiveIn
-from ..services import dues, insurance, invoices, mailer, razorpay
+from ..schemas import DiscountIn, DueRequestIn, PayInvoiceIn, RefundIn, UpiClaimIn, VoidInvoiceIn, WaiveIn
+from ..services import billing, dues, insurance, invoices, mailer, razorpay
 from ..services.common import ServiceError
 from ..utils import serialize, serialize_many
 
@@ -63,6 +63,7 @@ def _detail(db: Session, inv: Invoice, user: User) -> dict:
     data = _with_promises(db, [inv], user)[0]
     if user.role != CUSTOMER:  # the owner's reasons are internal notes
         data["waivers"] = serialize_many(dues.waivers_for(db, inv))
+    data["refunds"] = serialize_many(billing.refunds_for(db, inv))
     return data
 
 
@@ -88,6 +89,7 @@ def waive(ref: str, body: WaiveIn, background: BackgroundTasks,
           owner: User = Depends(require_permission("credit.approve")), db: Session = Depends(get_db)):
     """Owner only: let part (or all) of the balance go as a settlement. Cash figures don't change."""
     inv = _find(db, ref)
+    invoices.ensure_not_void(inv)
     dues.waive(db, inv, body.amount, body.reason, owner, body.request_id)
     db.commit()
     _mail_customer(background, db, inv)
@@ -137,12 +139,44 @@ def request_due_approval(ref: str, body: DueRequestIn, background: BackgroundTas
     inv = db.scalar(select(Invoice).where((Invoice.id == ref) | (Invoice.invoice_number == ref)))
     if inv is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Invoice not found")
+    invoices.ensure_not_void(inv)
     approval = dues.request(db, inv, body.reason, body.promise_date, "counter", staff)
     db.commit()
     if mailer.enabled():
         for to in dues.approver_emails(db):
             background.add_task(mailer.send, to, *dues.request_email(approval, inv))
     return serialize(approval)
+
+
+# ------------------------------------------------------------------ owner corrections (services/billing.py)
+@router.post("/{ref}/void")
+def void_invoice(ref: str, body: VoidInvoiceIn, owner: User = Depends(require_permission("invoices.void")),
+                 db: Session = Depends(get_db)):
+    """Cancel a wrong bill: it stays on record as void and a fresh bill is made at once; payments move to it."""
+    inv = _find(db, ref)
+    fresh = billing.void_and_reissue(db, inv, body.reason, owner)
+    db.commit()
+    return {"voided": _detail(db, inv, owner), "replacement": _detail(db, fresh, owner)}
+
+
+@router.post("/{ref}/refunds", status_code=status.HTTP_201_CREATED)
+def record_refund(ref: str, body: RefundIn, owner: User = Depends(require_permission("invoices.void")),
+                  db: Session = Depends(get_db)):
+    """Money given back to the customer (up to the bill's refund due)."""
+    inv = _find(db, ref)
+    refund = billing.record_refund(db, inv, body.amount, body.method, body.reference, body.note, owner)
+    db.commit()
+    return serialize(refund)
+
+
+@router.post("/{ref}/discount")
+def set_discount(ref: str, body: DiscountIn, staff: User = Depends(require_permission("invoices.manage", "discounts.approve")),
+                 db: Session = Depends(get_db)):
+    """Counter discount on an unpaid bill; above the owner's % limit only with discounts.approve."""
+    inv = _find(db, ref)
+    billing.set_discount(db, inv, body.amount, body.reason, staff)
+    db.commit()
+    return _detail(db, inv, staff)
 
 
 @router.get("/{ref}/payments")

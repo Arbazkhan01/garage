@@ -377,6 +377,33 @@ class Invoice(Base):
     payment_method: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     transaction_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
     paid_at: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    # Discount given at the counter (on top of a booking coupon, which is the rest of `discount`). Before GST.
+    extra_discount: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    discount_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Money received above the bill (an advance bigger than the bill): never in paid_amount, owed back to the customer.
+    extra_received: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # What the garage owes the customer: extra_received + anything paid above the customer's part. Set by refresh_status.
+    refund_due: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # A voided bill stays on record (GST numbering) with payment_status "void"; replaced_by is the fresh bill.
+    voided_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    voided_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    void_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    replaced_by: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
+
+class Refund(Base):
+    """Money the garage gave back to a customer (lowers refund_due; the part beyond extra_received lowers paid_amount)."""
+    __tablename__ = "refunds"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id", ondelete="CASCADE"), index=True)
+    booking_id: Mapped[str] = mapped_column(String(40), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    method: Mapped[str] = mapped_column(String(32))
+    reference: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    recorded_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class Payment(Base):

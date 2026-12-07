@@ -370,6 +370,8 @@ export function useAdminDashboard() {
     workshopSetup: can(me, 'workshop.setup'),
     invoices: can(me, 'invoices.manage'),
     credit: can(me, 'credit.approve'),
+    voidBills: can(me, 'invoices.void'),
+    bigDiscounts: can(me, 'discounts.approve'),
   };
 
   return {

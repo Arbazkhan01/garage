@@ -185,7 +185,7 @@ def public_tracking(booking_id: str, user: User | None = Depends(get_optional_us
 
     invoice = None
     if _can_see_invoice(user, booking):
-        inv = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id))
+        inv = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id, Invoice.payment_status != "void"))
         invoice = serialize(inv) if inv else None
     claim = insurance.to_dict(db, insurance.for_booking(db, booking.id), for_customer=user.role == CUSTOMER)
     if claim:
@@ -428,7 +428,7 @@ def booking_invoice(booking_id: str, user: User = Depends(get_current_user), db:
     booking = _load(db, user, booking_id)
     if not _can_see_invoice(user, booking):
         raise forbid()
-    invoice = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id))
+    invoice = db.scalar(select(Invoice).where(Invoice.booking_id == booking.id, Invoice.payment_status != "void"))
     if invoice is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No invoice for this booking yet")
     return serialize(invoice)

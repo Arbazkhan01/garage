@@ -26,11 +26,20 @@ def _tax(taxable: int) -> tuple[int, int, int]:
     return cgst, sgst, cgst + sgst
 
 
+VOID = "void"
+
+
 def find_for_booking(db: Session, booking_id: str) -> Invoice | None:
-    return db.scalar(select(Invoice).where(Invoice.booking_id == booking_id))
+    """The booking's live bill (a voided bill stays on record but is never the current one)."""
+    return db.scalar(select(Invoice).where(Invoice.booking_id == booking_id, Invoice.payment_status != VOID))
 
 
-def create_from_booking(db: Session, booking: Booking) -> Invoice:
+def ensure_not_void(invoice: Invoice) -> None:
+    if invoice.payment_status == VOID:
+        raise ServiceError(f"Invoice #{invoice.invoice_number} was voided. Use the new bill instead.", 409)
+
+
+def create_from_booking(db: Session, booking: Booking, quiet: bool = False) -> Invoice:
     existing = find_for_booking(db, booking.id)
     if existing:
         return existing
@@ -77,13 +86,14 @@ def create_from_booking(db: Session, booking: Booking) -> Invoice:
     db.add(invoice)
     from . import insurance  # local: insurance imports this module
     insurance.apply_to_invoice(db, invoice)  # a cashless claim made before the bill
-    apply_prebill(db, invoice)
+    apply_prebill(db, invoice, quiet)
     return invoice
 
 
-def create_from_job_card(db: Session, jc: JobCard) -> Invoice:
+def create_from_job_card(db: Session, jc: JobCard, quiet: bool = False) -> Invoice:
     existing = db.scalar(
-        select(Invoice).where((Invoice.job_card_number == jc.job_card_number) | (Invoice.booking_id == jc.booking_id))
+        select(Invoice).where((Invoice.job_card_number == jc.job_card_number) | (Invoice.booking_id == jc.booking_id),
+                              Invoice.payment_status != VOID)
     )
     if existing:
         return existing
@@ -127,7 +137,7 @@ def create_from_job_card(db: Session, jc: JobCard) -> Invoice:
     db.add(invoice)
     from . import insurance  # local: insurance imports this module
     insurance.apply_to_invoice(db, invoice)  # a cashless claim made before the bill
-    apply_prebill(db, invoice)
+    apply_prebill(db, invoice, quiet)
     return invoice
 
 
@@ -152,8 +162,17 @@ def _sync_job_card(db: Session, invoice: Invoice) -> None:
         jc.payment_status = "PAID" if is_closed(invoice) else "PARTIAL" if invoice.paid_amount else jc.payment_status
 
 
+def refund_due(invoice: Invoice) -> int:
+    """What the garage owes the customer: money held above the bill plus anything paid above their part."""
+    customer_part = max(0, (invoice.total or 0) - (invoice.insurer_share or 0) - (invoice.waived_amount or 0))
+    return (invoice.extra_received or 0) + max(0, (invoice.paid_amount or 0) - customer_part)
+
+
 def refresh_status(db: Session, invoice: Invoice) -> None:
     """Recompute the stored balance and status after money or a waiver changed (the only place that sets them)."""
+    if invoice.payment_status == VOID:
+        return
+    invoice.refund_due = refund_due(invoice)
     invoice.remaining_amount = _remaining(invoice)
     if invoice.remaining_amount <= 0:
         invoice.payment_status = "settled" if (invoice.waived_amount or 0) > 0 else "paid"
@@ -184,7 +203,7 @@ def pending_money(db: Session, invoice: Invoice) -> int:
     return sum(a for a, gateway, created in rows if gateway != "razorpay" or (created and created >= fresh))
 
 
-def _settle(db: Session, invoice: Invoice, payment: Payment, actor_role: str, actor_name: str) -> None:
+def _settle(db: Session, invoice: Invoice, payment: Payment, actor_role: str, actor_name: str, quiet: bool = False) -> None:
     """Move money onto the invoice. Every successful payment (counter, verified UPI, Razorpay) goes through here."""
     invoice.paid_amount = (invoice.paid_amount or 0) + payment.amount
     invoice.payment_method = payment.method
@@ -202,6 +221,8 @@ def _settle(db: Session, invoice: Invoice, payment: Payment, actor_role: str, ac
         f" (ref {payment.transaction_id}). Status: {invoice.payment_status.upper()}",
         entity="Invoice", entity_id=invoice.id,
     )
+    if quiet:  # money already acknowledged earlier, only moved to a fresh bill
+        return
     notify_user(
         db, invoice.customer_email, "Payment Received",
         f"We have received your payment of ₹{inr(payment.amount)} via {payment.method} for Invoice #{invoice.invoice_number}.", "success",
@@ -216,6 +237,7 @@ def pay_invoice(
     # Lock the invoice row and re-read it: two simultaneous "Pay" requests (double click, retry)
     # are handled one after the other, so the second sees the first payment and can't charge twice.
     db.refresh(invoice, with_for_update=True)
+    ensure_not_void(invoice)
 
     # Same transaction id sent again (client retry) -> already recorded, don't charge again.
     if transaction_id and db.scalar(
@@ -244,6 +266,7 @@ def _utr_taken(db: Session, utr: str) -> bool:
 
 def claim_upi(db: Session, invoice: Invoice, utr: str, amount: int | None, customer_name: str) -> Payment:
     db.refresh(invoice, with_for_update=True)
+    ensure_not_void(invoice)
     remaining = _remaining(invoice)
     if remaining <= 0 or is_closed(invoice):
         raise ServiceError("Invoice is already fully paid", 409)
@@ -407,29 +430,31 @@ def record_prebill(
     return payment
 
 
-def apply_prebill(db: Session, invoice: Invoice) -> None:
+def apply_prebill(db: Session, invoice: Invoice, quiet: bool = False) -> None:
     """Attach the booking's advances to its new invoice. Confirmed ones count at once; pending ones when verified."""
     for payment in prebill_payments(db, invoice.booking_id):
         payment.invoice_id = invoice.id
         if payment.status != "success":
             continue
-        _settle_capped(db, invoice, payment, "staff", payment.verified_by or payment.payer_name or "staff")
+        _settle_capped(db, invoice, payment, "staff", payment.verified_by or payment.payer_name or "staff", quiet)
 
 
-def _settle_capped(db: Session, invoice: Invoice, payment: Payment, actor_role: str, actor_name: str) -> None:
+def _settle_capped(db: Session, invoice: Invoice, payment: Payment, actor_role: str, actor_name: str, quiet: bool = False) -> None:
     """Settle an advance; any part more than the bill still needs is flagged for a refund instead of refused."""
     remaining = _remaining(invoice)
     received = payment.amount
     if received > remaining:
+        invoice.extra_received = (invoice.extra_received or 0) + received - remaining
         payment.note = f"Received ₹{inr(received)}; ₹{inr(received - remaining)} more than the bill: refund it to the customer."
         notify_admins(db, "Advance more than the bill",
                       f"Invoice #{invoice.invoice_number}: ₹{inr(received - remaining)} received in advance is more than the bill. Refund it.",
                       "warning", "/admin", permission="invoices.manage")
         payment.amount = remaining
     if payment.amount > 0:
-        _settle(db, invoice, payment, actor_role, actor_name)
+        _settle(db, invoice, payment, actor_role, actor_name, quiet)
     else:
         payment.status = "success"
+        refresh_status(db, invoice)
 
 
 def _pending(db: Session, payment: Payment) -> Invoice | None:

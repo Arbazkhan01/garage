@@ -574,6 +574,27 @@ class ReminderSentIn(CamelModel):
     stage: Literal["due_tomorrow", "due_today", "overdue", "final"]
 
 
+class VoidInvoiceIn(CamelModel):
+    reason: str = Field(min_length=5, max_length=300)
+
+
+class RefundIn(CamelModel):
+    amount: int = Field(gt=0, le=10_000_000)
+    method: Literal["Cash at Counter", "UPI", "Bank transfer", "Card"]
+    reference: Optional[str] = Field(default=None, max_length=80)
+    note: Optional[str] = Field(default=None, max_length=300)
+
+
+class DiscountIn(CamelModel):
+    """Counter discount on an unpaid bill, in rupees before GST. 0 takes it off."""
+    amount: int = Field(ge=0, le=10_000_000)
+    reason: str = Field(min_length=2, max_length=300)
+
+
+class DiscountRulesIn(CamelModel):
+    staff_max_percent: int = Field(ge=0, le=100)
+
+
 class WaiveIn(CamelModel):
     """Owner lets part of a bill's balance go (settlement)."""
     amount: int = Field(ge=1)

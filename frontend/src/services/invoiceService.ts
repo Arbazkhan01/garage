@@ -1,4 +1,4 @@
-import { Booking, Invoice } from '../types';
+import { Booking, Invoice, InvoiceRefund } from '../types';
 import { Api } from './apiClient';
 import { DataStore } from './dataStore';
 
@@ -21,7 +21,7 @@ export class InvoiceService {
   }
 
   public static getInvoiceByBookingId(bookingId: string): Invoice | undefined {
-    return DataStore.invoices.find((i) => i.bookingId === bookingId);
+    return DataStore.invoices.find((i) => i.bookingId === bookingId && i.paymentStatus !== 'void');
   }
 
   public static getInvoiceByBooking(bookingId: string): Invoice | undefined {
@@ -29,7 +29,35 @@ export class InvoiceService {
   }
 
   public static getInvoiceByJobCard(jobCardNumber: string): Invoice | undefined {
-    return DataStore.invoices.find((i) => i.jobCardNumber === jobCardNumber);
+    return DataStore.invoices.find((i) => i.jobCardNumber === jobCardNumber && i.paymentStatus !== 'void');
+  }
+
+  /** Owner (invoices.void): cancel a wrong bill; a fresh one is made at once and payments move to it. */
+  public static async voidInvoice(id: string, reason: string): Promise<{ voided: Invoice; replacement: Invoice }> {
+    const res = await Api.post<{ voided: Invoice; replacement: Invoice }>(`/api/invoices/${id}/void`, { reason });
+    await DataStore.refresh();
+    return res;
+  }
+
+  /** Owner (invoices.void): money given back to the customer, up to the bill's refundDue. */
+  public static async recordRefund(id: string, body: Pick<InvoiceRefund, 'amount' | 'method' | 'reference' | 'note'>): Promise<void> {
+    await Api.post(`/api/invoices/${id}/refunds`, body as any);
+    await DataStore.refresh();
+  }
+
+  /** Counter discount on an unpaid bill (0 removes it). Above the owner's % limit needs discounts.approve. */
+  public static async setDiscount(id: string, amount: number, reason: string): Promise<Invoice> {
+    const inv = await Api.post<Invoice>(`/api/invoices/${id}/discount`, { amount, reason });
+    await DataStore.refresh();
+    return inv;
+  }
+
+  public static getDiscountRules(): Promise<{ staffMaxPercent: number }> {
+    return Api.get('/api/discount-rules');
+  }
+
+  public static saveDiscountRules(staffMaxPercent: number): Promise<{ staffMaxPercent: number }> {
+    return Api.put('/api/discount-rules', { staffMaxPercent });
   }
 
   /** Admin: generate the invoice for a booking that has none yet. */

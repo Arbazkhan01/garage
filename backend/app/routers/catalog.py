@@ -11,8 +11,8 @@ from ..database import get_db
 from ..deps import get_optional_user, require_admin, require_permission
 from ..permissions import has_permission
 from ..models import ActiveOffer, Addon, CatalogService, Coupon, Review, ServicePackage, Setting, User, VehicleBrand
-from ..schemas import AdvanceRulesIn, CouponIn, CouponValidateIn, PickupDropPricesIn, PricingQuoteIn, ReviewIn, SegmentPricesIn
-from ..services import advances, pricing
+from ..schemas import AdvanceRulesIn, CouponIn, DiscountRulesIn, CouponValidateIn, PickupDropPricesIn, PricingQuoteIn, ReviewIn, SegmentPricesIn
+from ..services import advances, billing, pricing
 from ..services.common import inr, log_action, new_id
 from ..utils import apply_updates, serialize, serialize_many
 
@@ -229,6 +229,21 @@ def get_advance_rules(staff: User = Depends(require_permission("bookings.manage"
 def put_advance_rules(body: AdvanceRulesIn, owner: User = Depends(require_permission("pricing.manage")), db: Session = Depends(get_db)):
     """When work needs an advance before it starts (Part 3)."""
     saved = advances.save_rules(db, {"enabled": body.enabled, "quoteThreshold": body.quote_threshold, "percent": body.percent}, owner)
+    db.commit()
+    return saved
+
+
+@router.get("/discount-rules")
+def get_discount_rules(staff: User = Depends(require_permission("invoices.manage", "discounts.approve")),
+                       db: Session = Depends(get_db)):
+    """How big a discount the counter may give on a bill without the owner."""
+    return billing.discount_rules(db)
+
+
+@router.put("/discount-rules")
+def put_discount_rules(body: DiscountRulesIn, owner: User = Depends(require_permission("discounts.approve")),
+                       db: Session = Depends(get_db)):
+    saved = billing.save_discount_rules(db, body.staff_max_percent, owner)
     db.commit()
     return saved
 

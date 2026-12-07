@@ -267,7 +267,7 @@ export interface Invoice {
   paidAmount?: number;
   remainingAmount?: number;
   /** settled = closed with part of the balance waived by the owner. */
-  paymentStatus: 'pending' | 'paid' | 'settled' | 'failed' | 'refunded' | 'partially_paid' | 'PARTIALLY_PAID' | 'PAID' | 'PENDING';
+  paymentStatus: 'pending' | 'paid' | 'settled' | 'failed' | 'refunded' | 'partially_paid' | 'PARTIALLY_PAID' | 'PAID' | 'PENDING' | 'void';
   /** Money the owner waived (a settlement): never part of paidAmount. */
   waivedAmount?: number;
   waivers?: InvoiceWaiver[];
@@ -277,6 +277,28 @@ export interface Invoice {
   paymentMethod?: 'UPI' | 'Card' | 'Net Banking' | 'Razorpay' | 'Cash at Counter';
   transactionId?: string;
   paidAt?: string;
+  /** Counter discount (part of `discount`, the rest is the booking coupon) and why it was given. */
+  extraDiscount?: number;
+  discountReason?: string;
+  /** Money owed back to the customer (an advance above the bill, or a part an insurer later covered). */
+  refundDue?: number;
+  extraReceived?: number;
+  refunds?: InvoiceRefund[];
+  /** A voided bill stays on record; replacedBy is the fresh bill made in its place. */
+  voidedAt?: string;
+  voidedBy?: string;
+  voidReason?: string;
+  replacedBy?: string;
+}
+
+export interface InvoiceRefund {
+  id: string;
+  amount: number;
+  method: 'Cash at Counter' | 'UPI' | 'Bank transfer' | 'Card';
+  reference?: string;
+  note?: string;
+  recordedBy: string;
+  createdAt: string;
 }
 
 /** Part 3: advance before work starts (GET /api/bookings/{id} advanceRequirement, or a 409 ADVANCE_NEEDED body). */
@@ -539,7 +561,9 @@ export type Permission =
   | 'reports.view'
   | 'audit.view'
   /** Owner only by default: let a car go with money still owed (credit). */
-  | 'credit.approve';
+  | 'credit.approve'
+  | 'invoices.void'
+  | 'discounts.approve';
 
 export interface UserProfile {
   id: string;

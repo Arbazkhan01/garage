@@ -168,7 +168,7 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                     >
                       {jobCards.some((j) => j.bookingId === b.id) ? 'Job Card ✓' : '+ Job Card'}
                     </button>}
-                    {allowed.invoices && !invoices.some((i) => i.bookingId === b.id) && <button
+                    {allowed.invoices && !invoices.some((i) => i.bookingId === b.id && i.paymentStatus !== 'void') && <button
                       type="button"
                       onClick={() => setAdvanceFor(b)}
                       className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white font-tech text-[11px] font-bold whitespace-nowrap"
