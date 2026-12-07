@@ -1,7 +1,7 @@
 """Credit: a car may leave with money still owed only when the owner approves it (see the dues design docs in
 docs/superpowers/specs/). The amount owed is always the invoice's remaining balance; this module only
 records approvals on top of it and answers "may this car go?"."""
-from datetime import date, timedelta
+from datetime import date, timedelta, timezone
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -310,7 +310,9 @@ def open_dues(db: Session) -> list[dict]:
             "invoiceId": inv.id, "invoiceNumber": inv.invoice_number, "bookingId": inv.booking_id, "vehicle": inv.vehicle_details,
             "total": inv.total, "paid": inv.paid_amount or 0, "remaining": remaining(inv), "promiseDate": approval.promise_date,
             "approvedBy": approval.decided_by_name, "approvedAt": approved_at.isoformat(timespec="seconds") + "Z",
-            "daysSinceApproval": (today - approved_at.date()).days, "reason": approval.reason,
+            # stored in UTC; count days on the IST calendar like `today`, or approvals made after midnight IST read "1 day"
+            "daysSinceApproval": (today - approved_at.replace(tzinfo=timezone.utc).astimezone(common.IST).date()).days,
+            "reason": approval.reason,
         })
         c["totalDue"] += remaining(inv)
         if c["oldestPromiseDate"] is None or approval.promise_date < c["oldestPromiseDate"]:
