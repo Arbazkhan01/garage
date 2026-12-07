@@ -1,17 +1,19 @@
 import React from 'react';
 import { m as motion } from 'motion/react';
-import { STATS_DATA } from '../data/automotiveData';
+import { useSiteContent } from '../services/siteContentStore';
 import { Award, Car, ThumbsUp, Clock } from 'lucide-react';
 
 const ICONS = [Award, Car, ThumbsUp, Clock];
 
 // The numbers are plain text (no count-up animation) so the prerendered HTML that Google and
 // slow phones see shows the real values, not "0".
-export const StatsStrip: React.FC = () => (
+export const StatsStrip: React.FC = () => {
+  const { stats } = useSiteContent();
+  return (
   <section className="relative z-20 border-y border-white/10 bg-gradient-to-b from-[#141416] to-[#0b0b0c]">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
-        {STATS_DATA.map((stat, index) => {
+        {stats.map((stat, index) => {
           const IconComponent = ICONS[index % ICONS.length];
           return (
             <motion.div
@@ -44,3 +46,4 @@ export const StatsStrip: React.FC = () => (
     </div>
   </section>
 );
+};

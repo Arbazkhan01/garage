@@ -249,7 +249,7 @@ def put_discount_rules(body: DiscountRulesIn, owner: User = Depends(require_perm
 
 
 # Only these settings are public; internal rows (e.g. the daily reminder job's run markers) stay private.
-PUBLIC_SETTINGS = ("brand_info", "garage", "pickup_drop_prices")
+PUBLIC_SETTINGS = ("brand_info", "garage", "pickup_drop_prices", "site_offer", "site_stats", "site_team")
 
 
 @router.get("/settings")

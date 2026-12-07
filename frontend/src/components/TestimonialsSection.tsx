@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { Star, ChevronLeft, ChevronRight, Quote, ShieldCheck } from 'lucide-react';
-import { TESTIMONIALS_DATA, BRAND_INFO } from '../data/automotiveData';
+import { BRAND_INFO } from '../data/automotiveData';
+import { useSiteContent } from '../services/siteContentStore';
 import { responsiveImage } from '../config/images';
 
 export const TestimonialsSection: React.FC = () => {
+  // Approved customer reviews (admin Reviews tab); the bundled testimonials until there is one.
+  const TESTIMONIALS_DATA = useSiteContent().testimonials;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
@@ -22,7 +25,7 @@ export const TestimonialsSection: React.FC = () => {
     return () => clearInterval(timer);
   }, [isAutoPlaying]);
 
-  const current = TESTIMONIALS_DATA[currentIndex];
+  const current = TESTIMONIALS_DATA[currentIndex % TESTIMONIALS_DATA.length];
 
   return (
     <section id="reviews" className="relative py-16 sm:py-24 lg:py-36 bg-[#0b0b0c] overflow-hidden">
@@ -125,12 +128,18 @@ export const TestimonialsSection: React.FC = () => {
               {/* Author info */}
               <div className="flex items-center justify-between flex-wrap gap-4 pt-6 border-t border-white/8">
                 <div className="flex items-center gap-4">
-                  <img
-                    {...responsiveImage(current.avatar, '48px')}
-                    loading="lazy"
-                    alt={current.name}
-                    className="w-12 h-12 rounded-full object-cover border border-[#ff5500]/40"
-                  />
+                  {current.avatar ? (
+                    <img
+                      {...responsiveImage(current.avatar, '48px')}
+                      loading="lazy"
+                      alt={current.name}
+                      className="w-12 h-12 rounded-full object-cover border border-[#ff5500]/40"
+                    />
+                  ) : (
+                    <div aria-hidden="true" className="w-12 h-12 rounded-full bg-[#1c1c1f] border border-[#ff5500]/40 flex items-center justify-center font-display text-[#ff6a1a]">
+                      {current.name.trim().charAt(0).toUpperCase()}
+                    </div>
+                  )}
                   <div>
                     <h3 className="text-base font-display font-bold text-white">
                       {current.name}

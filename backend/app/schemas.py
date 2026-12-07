@@ -574,6 +574,36 @@ class ReminderSentIn(CamelModel):
     stage: Literal["due_tomorrow", "due_today", "overdue", "final"]
 
 
+# ------------------------------------------------------------------ website content (content.manage)
+class SiteOfferIn(CamelModel):
+    enabled: bool = True
+    badge: str = Field(min_length=1, max_length=40)
+    title: str = Field(min_length=2, max_length=120)
+    text: str = Field(default="", max_length=400)
+
+
+class StatIn(CamelModel):
+    value: int = Field(ge=0, le=10_000_000)
+    suffix: str = Field(default="", max_length=8)
+    label: str = Field(min_length=1, max_length=40)
+    sublabel: str = Field(default="", max_length=80)
+
+
+class SiteStatsIn(CamelModel):
+    items: list[StatIn] = Field(min_length=1, max_length=6)
+
+
+class TeamMemberIn(CamelModel):
+    name: str = Field(min_length=1, max_length=80)
+    role: str = Field(min_length=1, max_length=80)
+    years_experience: Optional[int] = Field(default=None, ge=0, le=60)
+    note: Optional[str] = Field(default=None, max_length=120)
+
+
+class SiteTeamIn(CamelModel):
+    members: list[TeamMemberIn] = Field(default=[], max_length=24)
+
+
 class VoidInvoiceIn(CamelModel):
     reason: str = Field(min_length=5, max_length=300)
 

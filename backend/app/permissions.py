@@ -29,6 +29,7 @@ PERMISSIONS: dict[str, tuple[str, str]] = {
     "catalog.manage": ("Catalogue", "Add, edit and hide car brands, models, variants, services and add-ons"),
     "coupons.manage": ("Coupons", "Create, edit and delete coupons"),
     "reviews.manage": ("Reviews", "Approve, hide and delete customer reviews"),
+    "content.manage": ("Website content", "Change the website's offer banner, stats and team section"),
     "workshop.manage": ("Technicians & bays", "Edit technician details and bay status"),
     "workshop.setup": ("Workshop setup", "Add, rename and retire service bays (changes how many bookings fit in a slot)"),
     "reports.view": ("Reports", "See reports and completed service history"),

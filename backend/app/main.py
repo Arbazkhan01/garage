@@ -11,7 +11,7 @@ from . import models  # noqa: F401  (register tables on Base.metadata)
 from .config import get_settings
 from .database import SessionLocal, engine
 from .migrations import schema_status
-from .routers import auth, bookings, catalog, catalog_admin, contact, driver, dues, insurance, inventory, invoices, job_cards, notifications, payments, staff, technician, vehicles, workshop
+from .routers import auth, bookings, catalog, catalog_admin, contact, site_content, driver, dues, insurance, inventory, invoices, job_cards, notifications, payments, staff, technician, vehicles, workshop
 from .services import common as common_service, reminders
 from .services.common import ServiceError
 
@@ -117,5 +117,5 @@ def health():
     return {"status": "ok"}
 
 
-for module in (auth, catalog, catalog_admin, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications, staff, driver, technician, payments, dues, insurance):
+for module in (auth, catalog, catalog_admin, site_content, contact, vehicles, bookings, job_cards, invoices, inventory, workshop, notifications, staff, driver, technician, payments, dues, insurance):
     app.include_router(module.router)

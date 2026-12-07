@@ -1,5 +1,5 @@
 import React from 'react';
-import { TEAM_MEMBERS } from '../data/automotiveData';
+import { useSiteContent } from '../services/siteContentStore';
 import { responsiveImage } from '../config/images';
 
 const initials = (name: string) =>
@@ -10,9 +10,10 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-/** "Meet the team". Renders nothing until TEAM_MEMBERS in automotiveData.ts has real people in it. */
+/** "Meet the team". Edited in the admin "Website" tab; renders nothing while the team list is empty. */
 export const TeamSection: React.FC = () => {
-  if (TEAM_MEMBERS.length === 0) return null;
+  const { team } = useSiteContent();
+  if (team.length === 0) return null;
 
   return (
     <section id="team" className="relative py-16 sm:py-24 lg:py-32 bg-[#131316] border-t border-white/5">
@@ -26,7 +27,7 @@ export const TeamSection: React.FC = () => {
         </div>
 
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {TEAM_MEMBERS.map((p) => (
+          {team.map((p) => (
             <li key={p.name} className="rounded-2xl bg-[#141416] border border-white/10 p-6 text-center">
               {p.photo ? (
                 <img

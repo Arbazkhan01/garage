@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Calendar, Layers, IndianRupee, Users, Tag, Star, Car, FileText, Package, History, Truck, FileCheck, BarChart3, Inbox, UserCog, ShieldOff, Wallet, BookOpen } from 'lucide-react';
+import { Calendar, Layers, IndianRupee, Users, Tag, Star, Car, FileText, Package, History, Truck, FileCheck, BarChart3, Inbox, UserCog, ShieldOff, Wallet, BookOpen, Globe } from 'lucide-react';
 import { AuthService } from '../services/authService';
 import { can, isOwner, VIEW_JOB_CARDS, VIEW_PARTS, VIEW_PICKUPS, VIEW_SERVICE_HISTORY } from '../services/permissions';
 import type { Permission } from '../types';
@@ -19,6 +19,7 @@ import { AdminPickupDropTab } from './admin/AdminPickupDropTab';
 import { AdminBaysTab } from './admin/AdminBaysTab';
 import { AdminPricingTab } from './admin/AdminPricingTab';
 import { AdminCatalogTab } from './admin/AdminCatalogTab';
+import { AdminWebsiteTab } from './admin/AdminWebsiteTab';
 import { AdminTechniciansTab } from './admin/AdminTechniciansTab';
 import { AdminInvoicesTab } from './admin/AdminInvoicesTab';
 import { AdminCouponsTab } from './admin/AdminCouponsTab';
@@ -71,6 +72,7 @@ export const AdminDashboard: React.FC = () => {
       label: 'Insights',
       items: [
         allow(...VIEW_SERVICE_HISTORY) && { id: 'reports', label: 'Reports & history', icon: BarChart3, count: serviceHistory.length, description: 'Completed service records and workshop reports.' },
+        allow('content.manage') && { id: 'website', label: 'Website', icon: Globe, description: 'Home page offer banner, numbers strip and team.' },
         allow('reviews.manage') && { id: 'reviews', label: 'Reviews', icon: Star, count: reviews.length, description: 'Approve or hide customer reviews.' },
         allow('audit.view') && { id: 'audit', label: 'Audit trail', icon: History, count: auditLogs.length, description: 'Who changed what, and when.' },
       ],
@@ -132,6 +134,7 @@ export const AdminDashboard: React.FC = () => {
         {activeTab === 'bays' && <AdminBaysTab m={m} />}
         {activeTab === 'pricing' && <AdminPricingTab />}
         {activeTab === 'catalog' && <AdminCatalogTab />}
+        {activeTab === 'website' && <AdminWebsiteTab />}
         {activeTab === 'technicians' && <AdminTechniciansTab m={m} />}
         {activeTab === 'invoices' && <AdminInvoicesTab m={m} />}
         {activeTab === 'dues' && <AdminDuesTab m={m} />}

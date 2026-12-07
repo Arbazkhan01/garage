@@ -198,7 +198,7 @@ def test_staff_can_work_a_job_with_jobcards_permission(client, admin):
 def test_permission_presets_endpoint(client, admin):
     data = client.get("/api/admin/permissions", headers=admin).json()
     keys = {p["key"] for p in data["permissions"]}
-    assert "bookings.manage" in keys and "audit.view" in keys and len(keys) == 19
+    assert "bookings.manage" in keys and "audit.view" in keys and len(keys) == 20
     presets = {p["id"]: set(p["permissions"]) for p in data["presets"]}
     assert presets["accountant"] == {"invoices.manage", "reports.view"}
     assert "pricing.manage" not in presets["manager"] and "catalog.manage" not in presets["manager"] and "workshop.setup" not in presets["manager"] and "audit.view" not in presets["manager"]

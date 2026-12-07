@@ -1,7 +1,8 @@
 import React from 'react';
 import { m as motion } from 'motion/react';
 import { ShieldCheck, Phone, ArrowRight, Sparkles, Clock } from 'lucide-react';
-import { BRAND_INFO, OPENING_OFFER } from '../data/automotiveData';
+import { BRAND_INFO } from '../data/automotiveData';
+import { useSiteContent } from '../services/siteContentStore';
 import { responsiveImage } from '../config/images';
 
 interface SpecialOfferProps {
@@ -9,6 +10,8 @@ interface SpecialOfferProps {
 }
 
 export const SpecialOffer: React.FC<SpecialOfferProps> = ({ onBookClick }) => {
+  // Set in the admin "Website" tab; the bundled text in automotiveData.ts until the owner saves one.
+  const OPENING_OFFER = useSiteContent().offer;
   return (
     <section className="relative py-16 sm:py-24 lg:py-36 bg-[#131316] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

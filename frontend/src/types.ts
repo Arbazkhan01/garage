@@ -554,6 +554,7 @@ export type Permission =
   | 'invoices.manage'
   | 'pricing.manage'
   | 'catalog.manage'
+  | 'content.manage'
   | 'workshop.setup'
   | 'coupons.manage'
   | 'reviews.manage'
