@@ -50,7 +50,7 @@ export const AdminDashboard: React.FC = () => {
       items: [
         allow(...WORKS_BOOKINGS) && { id: 'bookings', label: 'Bookings', icon: Calendar, count: bookings.length, description: 'Every customer booking: assign bays and technicians, move status along.' },
         allow(...VIEW_JOB_CARDS) && { id: 'job-cards', label: 'Job cards', icon: FileText, count: jobCards.length, description: 'Work orders on the floor, with tasks, parts and approvals.' },
-        allow(...WORKS_FLOOR) && { id: 'bays', label: 'Workshop bays', icon: Layers, count: bays.length, description: 'Which lifts are free, occupied or under maintenance.' },
+        allow(...WORKS_FLOOR) && { id: 'bays', label: 'Workshop bays', icon: Layers, count: bays.filter((b) => b.active !== false).length, description: 'Which lifts are free, occupied or under maintenance.' },
         allow(...WORKS_FLOOR) && { id: 'technicians', label: 'Technicians', icon: Users, count: technicians.length, description: 'Roster, skills and current workload.' },
         allow('enquiries.manage') && { id: 'enquiries', label: 'Enquiries', icon: Inbox, count: newEnquiries || contactMessages.length, alert: newEnquiries > 0, description: 'Messages from the website contact form: call back and mark them done.' },
         allow(...VIEW_PICKUPS) && { id: 'pickup-drop', label: 'Pickup & drop', icon: Truck, count: pickupRequests.length, description: 'Doorstep pickups and deliveries, and driver assignment.' },

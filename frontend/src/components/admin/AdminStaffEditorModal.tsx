@@ -23,6 +23,7 @@ export const AdminStaffEditorModal = ({ s }: { s: StaffModel }) => {
   const [perms, setPerms] = useState<Set<Permission>>(new Set(editing?.grantedPermissions ?? []));
   const [password, setPassword] = useState(() => StaffService.generatePassword());
   const [specialization, setSpecialization] = useState('');
+  const [experience, setExperience] = useState('');
 
   if (!s.editor) return null;
 
@@ -39,7 +40,7 @@ export const AdminStaffEditorModal = ({ s }: { s: StaffModel }) => {
     if (editing) {
       s.updateAccount(editing, { name, phone, role, permissions });
     } else {
-      s.createAccount({ name, email, phone, role, permissions, password, specialization: specialization || undefined });
+      s.createAccount({ name, email, phone, role, permissions, password, specialization: specialization || undefined, experienceYears: experience === '' ? undefined : Math.min(60, Math.max(0, Math.round(Number(experience)))) });
     }
   };
 
@@ -124,6 +125,8 @@ export const AdminStaffEditorModal = ({ s }: { s: StaffModel }) => {
             <div>
               <label htmlFor="staff-specialization" className={labelCls}>Specialization (optional)</label>
               <input id="staff-specialization" value={specialization} onChange={(e) => setSpecialization(e.target.value)} placeholder="e.g. Engine & diagnostics" className={input} />
+              <label htmlFor="staff-experience" className={`${labelCls} mt-3`}>Experience in years (optional)</label>
+              <input id="staff-experience" type="number" min={0} max={60} step={1} value={experience} onChange={(e) => setExperience(e.target.value)} className={input} />
             </div>
           )}
 

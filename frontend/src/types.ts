@@ -490,6 +490,8 @@ export interface ServiceBay {
   currentBookingId?: string;
   vehicleModel?: string;
   technicianName?: string;
+  /** False once the owner retired the bay (kept for history, not used for new work). */
+  active?: boolean;
 }
 
 export interface Coupon {
@@ -530,6 +532,7 @@ export type Permission =
   | 'invoices.manage'
   | 'pricing.manage'
   | 'catalog.manage'
+  | 'workshop.setup'
   | 'coupons.manage'
   | 'reviews.manage'
   | 'workshop.manage'

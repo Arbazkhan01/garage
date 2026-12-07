@@ -6,7 +6,8 @@ import { ServiceStateMachine, LIFECYCLE_STAGES } from '../../services/serviceSta
 import { type AdminDashboardModel } from './useAdminDashboard';
 
 export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
-  const { allowed, navigate, technicians, jobCards, searchQuery, setSearchQuery, statusFilter, setStatusFilter, handleConvertToJobCard, handleStatusChange, handleAssignTechnician, handleAssignBay, filteredBookings, invoices } = m;
+  const { allowed, navigate, technicians, jobCards, searchQuery, setSearchQuery, statusFilter, setStatusFilter, handleConvertToJobCard, handleStatusChange, handleAssignTechnician, handleAssignBay, filteredBookings, invoices, bays } = m;
+  const activeBays = bays.filter((bay) => bay.active !== false);
   const [advanceFor, setAdvanceFor] = useState<Booking | null>(null);
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
@@ -91,18 +92,18 @@ export const AdminBookingsTab = ({ m }: { m: AdminDashboardModel }) => {
                 {/* Bay Select */}
                 <td className="py-3.5 px-3">
                   <select
-                    value={b.bayNumber || 'Bay 01'}
+                    value={b.bayNumber || activeBays[0]?.name || ''}
                     onChange={(e) => handleAssignBay(b.id, e.target.value)}
                     disabled={!allowed.bookings}
                     aria-label={`Bay for booking ${b.id}`}
                     className="bg-black/60 border border-white/10 rounded px-2 py-1 text-white font-tech text-[11px]"
                   >
-                    <option value="Bay 01">Bay 01 (Diag)</option>
-                    <option value="Bay 02">Bay 02 (Lift)</option>
-                    <option value="Bay 03">Bay 03 (Quick)</option>
-                    <option value="Bay 04">Bay 04 (Brake)</option>
-                    <option value="Bay 05">Bay 05 (Hunter)</option>
-                    <option value="Bay 06">Bay 06 (Detail)</option>
+                    {b.bayNumber && !activeBays.some((bay) => bay.name === b.bayNumber) && (
+                      <option value={b.bayNumber}>{b.bayNumber}</option>
+                    )}
+                    {activeBays.map((bay) => (
+                      <option key={bay.id} value={bay.name}>{bay.name} ({bay.type})</option>
+                    ))}
                   </select>
                 </td>
 

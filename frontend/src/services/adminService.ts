@@ -25,6 +25,27 @@ export class AdminService {
     await DataStore.refresh();
   }
 
+  /** Workshop setup (workshop.setup): add, rename/retype, retire and bring back bays. */
+  public static async addBay(name: string, type: ServiceBay['type']): Promise<void> {
+    await Api.post('/api/bays', { name, type });
+    await DataStore.refresh();
+  }
+
+  public static async editBay(bayId: string, changes: { name?: string; type?: ServiceBay['type'] }): Promise<void> {
+    await Api.put(`/api/bays/${bayId}`, changes);
+    await DataStore.refresh();
+  }
+
+  public static async retireBay(bayId: string): Promise<void> {
+    await Api.post(`/api/bays/${bayId}/retire`);
+    await DataStore.refresh();
+  }
+
+  public static async restoreBay(bayId: string): Promise<void> {
+    await Api.post(`/api/bays/${bayId}/restore`);
+    await DataStore.refresh();
+  }
+
   public static async setTechnicianStatus(id: string, status: Technician['status']): Promise<void> {
     await Api.patch(`/api/technicians/${id}`, { status });
     await DataStore.refresh();

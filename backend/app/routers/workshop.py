@@ -8,8 +8,8 @@ from ..database import get_db
 from ..deps import get_current_user, require_permission, require_technician_or
 from ..models import Booking, PickupDropRequest, ServiceBay, Technician, User
 from ..permissions import CUSTOMER, DRIVER, VIEW_PICKUPS, VIEW_WORKSHOP, has_permission
-from ..schemas import AssignDriverIn, BayUpdateIn, PickupCreateIn, PickupStatusIn, TechnicianUpdateIn
-from ..services import pickups
+from ..schemas import AssignDriverIn, BayEditIn, BayIn, BayUpdateIn, PickupCreateIn, PickupStatusIn, TechnicianUpdateIn
+from ..services import bays as bay_service, pickups
 from ..services.common import ServiceError, log_action, new_id, notify_user
 from ..services.bookings import get_booking
 from ..utils import serialize, serialize_many
@@ -51,6 +51,30 @@ def update_bay(bay_id: str, body: BayUpdateIn, admin: User = Depends(require_per
     bay.status = body.status
     db.commit()
     return serialize(bay)
+
+
+# ------------------------------------------------------------------ workshop setup (workshop.setup): add, rename, retire bays
+_setup = require_permission("workshop.setup")
+
+
+@router.post("/bays", status_code=status.HTTP_201_CREATED)
+def add_bay(body: BayIn, user: User = Depends(_setup), db: Session = Depends(get_db)):
+    return serialize(bay_service.add(db, user, body))
+
+
+@router.put("/bays/{bay_id}")
+def edit_bay(bay_id: str, body: BayEditIn, user: User = Depends(_setup), db: Session = Depends(get_db)):
+    return serialize(bay_service.edit(db, user, bay_id, body))
+
+
+@router.post("/bays/{bay_id}/retire")
+def retire_bay(bay_id: str, user: User = Depends(_setup), db: Session = Depends(get_db)):
+    return serialize(bay_service.retire(db, user, bay_id))
+
+
+@router.post("/bays/{bay_id}/restore")
+def restore_bay(bay_id: str, user: User = Depends(_setup), db: Session = Depends(get_db)):
+    return serialize(bay_service.restore(db, user, bay_id))
 
 
 # ------------------------------------------------------------------ pickup & drop

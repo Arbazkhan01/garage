@@ -644,6 +644,34 @@ class BayUpdateIn(CamelModel):
     status: Literal["empty", "occupied", "maintenance"]
 
 
+BayType = Literal["Mechanical", "Diagnostics", "Detailing", "Wheel Bay", "Inspection Lift"]
+
+
+class BayIn(CamelModel):
+    name: str = Field(min_length=1, max_length=64)
+    type: BayType = "Mechanical"
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Name can't be empty")
+        return v
+
+
+class BayEditIn(CamelModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=64)
+    type: Optional[BayType] = None
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not v.strip():
+            raise ValueError("Name can't be empty")
+        return v.strip() if v else v
+
+
 # ------------------------------------------------------------------ contact form
 ContactStatus = Literal["new", "contacted", "closed"]
 

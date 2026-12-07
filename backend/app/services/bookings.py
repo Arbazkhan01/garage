@@ -25,7 +25,7 @@ def get_booking(db: Session, booking_id: str) -> Booking:
 
 
 def bay_capacity(db: Session, service_date: str, time_slot: str) -> dict:
-    bays = list(db.scalars(select(ServiceBay).order_by(ServiceBay.name)))
+    bays = list(db.scalars(select(ServiceBay).where(ServiceBay.active.is_(True)).order_by(ServiceBay.name)))
     all_names = [b.name for b in bays] or DEFAULT_BAY_NAMES
     total = len(all_names)
 
@@ -164,12 +164,20 @@ def _pick_technician(db: Session, preferred: str | None) -> Technician:
     return tech
 
 
+def ensure_bay_in_use(db: Session, bay_name: str) -> None:
+    """Refuse a bay the owner retired (names that match no bay row are left alone, as before)."""
+    bay = db.scalar(select(ServiceBay).where(func.lower(ServiceBay.name) == bay_name.strip().lower()))
+    if bay is not None and not bay.active:
+        raise ServiceError(f"{bay.name} is retired. Pick another bay.", 400)
+
+
 def check_in(db: Session, booking: Booking, technician_id: str | None, bay_number: str | None):
     """Vehicle Check-in Workflow: create the job card, occupy the bay, assign the lead technician."""
     if normalize_status(booking.status) != "BOOKING_CONFIRMED":
         raise ServiceError("Only a confirmed booking can be checked in", 409)
     tech = _pick_technician(db, technician_id or booking.technician_id)
     bay = bay_number or booking.bay_number or "Bay 01"
+    ensure_bay_in_use(db, bay)
     jc = jobcards.create_from_booking(db, booking, tech.id, tech.name, bay)
     return booking, jc
 

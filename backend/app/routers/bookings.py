@@ -233,6 +233,7 @@ def assign(booking_id: str, body: AssignIn, admin: User = Depends(require_permis
             jobcards._refresh_technician_load(db, old)
             jobcards._refresh_technician_load(db, tech.id)
     if body.bay_number:
+        booking_service.ensure_bay_in_use(db, body.bay_number)
         booking.bay_number = body.bay_number
     log_action(db, admin.role, admin.name, "ASSIGN_BOOKING", f"Booking {booking.id}: technician={body.technician_id}, bay={body.bay_number}", user_id=admin.id, entity="Booking", entity_id=booking.id)
     db.commit()

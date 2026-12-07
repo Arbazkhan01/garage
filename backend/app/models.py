@@ -209,6 +209,8 @@ class ServiceBay(Base):
     current_booking_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
     vehicle_model: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
     technician_name: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    # Retired bays are kept (old bookings name them) but no longer count towards slot capacity.
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("1"))
 
 
 # ---------------------------------------------------------------- bookings & workflow

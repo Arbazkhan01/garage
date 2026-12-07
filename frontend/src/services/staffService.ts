@@ -12,6 +12,7 @@ export interface StaffCreateInput {
   permissions: Permission[];
   password: string;
   specialization?: string;
+  experienceYears?: number;
 }
 
 export interface StaffUpdateInput {

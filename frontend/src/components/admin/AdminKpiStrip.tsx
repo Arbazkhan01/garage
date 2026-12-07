@@ -8,7 +8,7 @@ export const AdminKpiStrip = ({ m }: { m: AdminDashboardModel }) => {
   const kpis = [
     { label: 'Bookings', val: bookings.length, sub: 'all time' },
     { label: 'Open job cards', val: jobCards.filter((j) => j.jobStatus !== 'COMPLETED' && j.jobStatus !== 'CANCELLED').length, sub: 'in the workshop' },
-    { label: 'Bays in use', val: `${bays.filter((b) => b.status === 'occupied').length}/${bays.length}`, sub: 'lifts occupied' },
+    { label: 'Bays in use', val: `${bays.filter((b) => b.active !== false && b.status === 'occupied').length}/${bays.filter((b) => b.active !== false).length}`, sub: 'lifts occupied' },
     { label: 'Revenue billed', val: `₹${invoices.reduce((acc, i) => acc + i.total, 0).toLocaleString('en-IN')}`, sub: 'incl. GST' },
     { label: 'Technicians', val: technicians.length, sub: 'on the roster' },
   ];

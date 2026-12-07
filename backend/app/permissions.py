@@ -30,6 +30,7 @@ PERMISSIONS: dict[str, tuple[str, str]] = {
     "coupons.manage": ("Coupons", "Create, edit and delete coupons"),
     "reviews.manage": ("Reviews", "Approve, hide and delete customer reviews"),
     "workshop.manage": ("Technicians & bays", "Edit technician details and bay status"),
+    "workshop.setup": ("Workshop setup", "Add, rename and retire service bays (changes how many bookings fit in a slot)"),
     "reports.view": ("Reports", "See reports and completed service history"),
     "audit.view": ("Audit trail", "See who changed what, and when"),
     # In no preset: only the owner has it unless they grant it to someone.
