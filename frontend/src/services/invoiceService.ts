@@ -1,4 +1,4 @@
-import { BillSettings, Booking, Invoice, InvoiceRefund } from '../types';
+import { BillSettings, BillShow, Booking, Invoice, InvoiceRefund } from '../types';
 import { Api, saveFile } from './apiClient';
 import { DataStore } from './dataStore';
 
@@ -105,21 +105,42 @@ export class InvoiceService {
   }
 
   /** The bill's letterhead, footer and GSTIN. Saving needs bills.setup. */
-  public static getBillSettings(): Promise<BillSettings> {
-    return Api.get<BillSettings>('/api/bill-settings');
+  public static async getBillSettings(): Promise<BillSettings> {
+    return withDefaults(await Api.get<BillSettings>('/api/bill-settings'));
   }
 
-  public static saveBillSettings(settings: BillSettings): Promise<BillSettings> {
+  public static async saveBillSettings(settings: BillSettings): Promise<BillSettings> {
     const { signatureImage: _sign, stampImage: _stamp, ...body } = settings;  // images go through their own endpoint
-    return Api.put<BillSettings>('/api/bill-settings', body as unknown as Record<string, unknown>);
+    return withDefaults(await Api.put<BillSettings>('/api/bill-settings', body as unknown as Record<string, unknown>));
   }
 
   /** bills.setup: the company's signature or stamp (PNG/JPG data URL, up to 500 KB). */
-  public static uploadBillImage(kind: 'signature' | 'stamp', image: string): Promise<BillSettings> {
-    return Api.put<BillSettings>(`/api/bill-settings/images/${kind}`, { image });
+  public static async uploadBillImage(kind: 'signature' | 'stamp', image: string): Promise<BillSettings> {
+    return withDefaults(await Api.put<BillSettings>(`/api/bill-settings/images/${kind}`, { image }));
   }
 
-  public static removeBillImage(kind: 'signature' | 'stamp'): Promise<BillSettings> {
-    return Api.delete<BillSettings>(`/api/bill-settings/images/${kind}`);
+  public static async removeBillImage(kind: 'signature' | 'stamp'): Promise<BillSettings> {
+    return withDefaults(await Api.delete<BillSettings>(`/api/bill-settings/images/${kind}`));
   }
+}
+
+const ALL_ON: BillShow = {
+  bill: { qtyRate: true, payments: true, upi: true, warranty: true, signature: true },
+  jobCard: { complaint: true, findings: true, estimate: true, signatures: true },
+  quotation: { typeColumn: true, notes: true, howToApprove: true, estimateNote: true, signature: true },
+};
+
+/** An older API (e.g. mid-deploy) leaves out the switches and images: treat them as all on / none, never crash. */
+function withDefaults(s: BillSettings): BillSettings {
+  const show = s.show ?? ({} as Partial<BillShow>);
+  return {
+    ...s,
+    show: {
+      bill: { ...ALL_ON.bill, ...show.bill },
+      jobCard: { ...ALL_ON.jobCard, ...show.jobCard },
+      quotation: { ...ALL_ON.quotation, ...show.quotation },
+    },
+    signatureImage: s.signatureImage ?? '',
+    stampImage: s.stampImage ?? '',
+  };
 }
