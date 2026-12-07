@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { VEHICLE_DATABASE } from '../../data/vehicleData';
 import { PricingService } from '../../services/pricingService';
-import { type ServiceItem } from '../../types';
+import { type ServiceItem, type VehicleBrand } from '../../types';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 /** Check what a customer would pay for a car + service, using the live prices above. */
-export const AdminPriceCalculator = ({ services }: { services: ServiceItem[] }) => {
+export const AdminPriceCalculator = ({ services, brands }: { services: ServiceItem[]; brands: VehicleBrand[] }) => {
   const [brand, setBrand] = useState('BMW');
   const [model, setModel] = useState('3 Series');
   const [serviceId, setServiceId] = useState('periodic-service');
@@ -23,16 +22,16 @@ export const AdminPriceCalculator = ({ services }: { services: ServiceItem[] }) 
           <select id="admin-brand" value={brand} className={select}
             onChange={(e) => {
               setBrand(e.target.value);
-              const b = VEHICLE_DATABASE.find((item) => item.name === e.target.value);
+              const b = brands.find((item) => item.name === e.target.value);
               if (b && b.models.length > 0) setModel(b.models[0].name);
             }}>
-            {VEHICLE_DATABASE.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.category.toUpperCase()})</option>)}
+            {brands.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.category.toUpperCase()})</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="admin-model" className="block font-tech text-neutral-400 mb-1">Model</label>
           <select id="admin-model" value={model} onChange={(e) => setModel(e.target.value)} className={select}>
-            {VEHICLE_DATABASE.find((b) => b.name === brand)?.models.map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
+            {brands.find((b) => b.name === brand)?.models.map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
           </select>
         </div>
         <div>

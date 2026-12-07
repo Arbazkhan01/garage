@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Truck } from 'lucide-react';
 import { useCatalog } from '../services/catalogStore';
-import { VEHICLE_DATABASE } from '../data/vehicleData';
 import { formatRupees } from '../config/serviceCatalog';
-import { VehicleCategory } from '../types';
+import { type VehicleBrand, VehicleCategory } from '../types';
 
 /** Services listed on the home page price list, in display order (catalogue ids). */
 const LISTED_SERVICES = [
@@ -27,12 +26,12 @@ const CAR_CLASSES: { id: VehicleCategory; label: string; priceKey: 'basePriceEco
   { id: 'luxury', label: 'Luxury cars', priceKey: 'basePriceLuxury' },
 ];
 
-const brandsIn = (category: VehicleCategory) =>
-  VEHICLE_DATABASE.filter((b) => b.category === category).map((b) => b.name).join(', ');
+const brandsIn = (brands: VehicleBrand[], category: VehicleCategory) =>
+  brands.filter((b) => b.category === category).map((b) => b.name).join(', ');
 
 /** Home page price list: starting prices per car class, from the live catalogue (bundled prices before it loads). */
 export const PriceListSection: React.FC = () => {
-  const { services, pickupDropPrices } = useCatalog();
+  const { services, pickupDropPrices, brands } = useCatalog();
   const [carClass, setCarClass] = useState(CAR_CLASSES[0]);
 
   const rows = LISTED_SERVICES.map((id) => services.find((s) => s.id === id)).filter(
@@ -70,7 +69,7 @@ export const PriceListSection: React.FC = () => {
             </button>
           ))}
         </div>
-        <p className="text-center text-xs text-neutral-500 mb-8">{brandsIn(carClass.id)}</p>
+        <p className="text-center text-xs text-neutral-500 mb-8">{brandsIn(brands, carClass.id)}</p>
 
         <ul className="rounded-2xl border border-white/10 bg-[#141416] divide-y divide-white/8">
           {rows.map((s) => (

@@ -1,11 +1,10 @@
 import { m as motion } from 'motion/react';
 import { Car } from 'lucide-react';
 import { FuelType } from '../../types';
-import { VEHICLE_DATABASE } from '../../data/vehicleData';
 import { type BookingWizardModel } from './useBookingWizard';
 
 export const WizardVehicleStep = ({ m }: { m: BookingWizardModel }) => {
-  const { selectedBrand, selectedModel, selectedVariant, setSelectedVariant, fuelType, setFuelType, regNumber, setRegNumber, currentModels, currentModelObj, currentVariants, handleBrandChange, handleModelChange } = m;
+  const { selectedBrand, selectedModel, selectedVariant, setSelectedVariant, fuelType, setFuelType, regNumber, setRegNumber, currentModels, currentModelObj, currentVariants, handleBrandChange, handleModelChange, catalog } = m;
   return (
     <motion.div
       key="step-1"
@@ -35,7 +34,7 @@ export const WizardVehicleStep = ({ m }: { m: BookingWizardModel }) => {
           1. Brand
         </span>
         <div role="group" aria-labelledby="wizard-brand-label" className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-          {VEHICLE_DATABASE.map((b) => (
+          {catalog.brands.map((b) => (
             <button
               key={b.name}
               type="button"

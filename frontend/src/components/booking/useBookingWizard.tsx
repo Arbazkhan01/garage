@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { VehicleBrand, FuelType } from '../../types';
-import { VEHICLE_DATABASE } from '../../data/vehicleData';
 import { useCatalog } from '../../services/catalogStore';
 import { Analytics } from '../../services/analytics';
 import { PricingService } from '../../services/pricingService';
@@ -115,10 +114,12 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
   // Confirmed booking state
   const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
 
-  // Derived lists for Vehicle step
+  // Derived lists for Vehicle step (live catalogue, hidden brands/models/variants left out)
+  const catalog = useCatalog();
+  const brands = catalog.brands;
   const currentBrandObj: VehicleBrand | undefined = useMemo(() => {
-    return VEHICLE_DATABASE.find((b) => b.name === selectedBrand) || VEHICLE_DATABASE[0];
-  }, [selectedBrand]);
+    return brands.find((b) => b.name === selectedBrand) || brands[0];
+  }, [selectedBrand, brands]);
 
   const currentModels = useMemo(() => {
     return currentBrandObj?.models || [];
@@ -135,7 +136,7 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
   // Handle Brand selection
   const handleBrandChange = (brandName: string) => {
     setSelectedBrand(brandName);
-    const b = VEHICLE_DATABASE.find((brand) => brand.name === brandName);
+    const b = brands.find((brand) => brand.name === brandName);
     if (b && b.models.length > 0) {
       const firstModel = b.models[0];
       setSelectedModel(firstModel.name);
@@ -168,7 +169,6 @@ export function useBookingWizard({ initialServiceId }: BookingWizardProps) {
   };
 
   // Live prices from the backend (bundled ones until they load); recompute when they arrive.
-  const catalog = useCatalog();
 
   // Live Price Calculation
   const priceBreakdown = useMemo(() => {

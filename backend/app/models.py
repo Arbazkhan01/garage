@@ -99,10 +99,12 @@ class Addon(Base):
     price_premium: Mapped[int] = mapped_column(Integer, default=0)
     price_luxury: Mapped[int] = mapped_column(Integer, default=0)
     duration: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("1"))
 
 
 class VehicleBrand(Base):
-    """Brand with its nested models/variants kept as JSON (read-mostly reference data)."""
+    """Brand with its nested models/variants kept as JSON (read-mostly reference data).
+    Models and variants are never removed, only hidden (`"hidden": true` in the JSON), so old cars still price."""
     __tablename__ = "vehicle_brands"
 
     name: Mapped[str] = mapped_column(String(80), primary_key=True)
@@ -110,6 +112,7 @@ class VehicleBrand(Base):
     category: Mapped[str] = mapped_column(String(20), default="economy")
     logo: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     models: Mapped[list] = mapped_column(JSON, default=list)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("1"))
 
 
 class ServicePackage(Base):

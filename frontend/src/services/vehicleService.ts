@@ -1,16 +1,16 @@
 import { CustomerVehicle, VehicleBrand, VehicleModel, VehicleVariant } from '../types';
-import { VEHICLE_DATABASE } from '../data/vehicleData';
+import { CatalogStore } from './catalogStore';
 import { Api } from './apiClient';
 import { DataStore } from './dataStore';
 
 export class VehicleService {
-  // Brand / model / variant catalogue is static reference data bundled with the app.
+  // Brands / models / variants come from the live catalogue (CatalogStore); hidden ones are left out.
   public static getAllBrands(): VehicleBrand[] {
-    return VEHICLE_DATABASE;
+    return CatalogStore.pickableBrands;
   }
 
   public static getModelsForBrand(brandName: string): VehicleModel[] {
-    const brand = VEHICLE_DATABASE.find((b) => b.name.toLowerCase() === brandName.toLowerCase());
+    const brand = CatalogStore.pickableBrands.find((b) => b.name.toLowerCase() === brandName.toLowerCase());
     return brand ? brand.models : [];
   }
 

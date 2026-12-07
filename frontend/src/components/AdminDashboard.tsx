@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Calendar, Layers, IndianRupee, Users, Tag, Star, Car, FileText, Package, History, Truck, FileCheck, BarChart3, Inbox, UserCog, ShieldOff, Wallet } from 'lucide-react';
+import { Calendar, Layers, IndianRupee, Users, Tag, Star, Car, FileText, Package, History, Truck, FileCheck, BarChart3, Inbox, UserCog, ShieldOff, Wallet, BookOpen } from 'lucide-react';
 import { AuthService } from '../services/authService';
 import { can, isOwner, VIEW_JOB_CARDS, VIEW_PARTS, VIEW_PICKUPS, VIEW_SERVICE_HISTORY } from '../services/permissions';
 import type { Permission } from '../types';
@@ -18,6 +18,7 @@ import { AdminInventoryTab } from './admin/AdminInventoryTab';
 import { AdminPickupDropTab } from './admin/AdminPickupDropTab';
 import { AdminBaysTab } from './admin/AdminBaysTab';
 import { AdminPricingTab } from './admin/AdminPricingTab';
+import { AdminCatalogTab } from './admin/AdminCatalogTab';
 import { AdminTechniciansTab } from './admin/AdminTechniciansTab';
 import { AdminInvoicesTab } from './admin/AdminInvoicesTab';
 import { AdminCouponsTab } from './admin/AdminCouponsTab';
@@ -61,6 +62,7 @@ export const AdminDashboard: React.FC = () => {
         allow(...VIEW_PARTS) && { id: 'inventory', label: 'Parts & stock', icon: Package, count: lowStock || inventoryParts.length, alert: lowStock > 0, description: 'Parts catalogue, stock levels and restock alerts.' },
         allow('invoices.view') && { id: 'invoices', label: 'Invoices', icon: FileCheck, count: invoices.length, description: 'GST invoices and payment status.' },
         allow('invoices.view') && { id: 'dues', label: 'Dues', icon: Wallet, description: 'Customers who took their car with money still owed (owner-approved credit).' },
+        allow('catalog.manage') && { id: 'catalog', label: 'Catalogue', icon: BookOpen, description: 'Car brands, models and variants, services and add-ons: add, edit or hide.' },
         allow('pricing.manage') && { id: 'pricing', label: 'Pricing', icon: IndianRupee, description: 'Live service, add-on and pickup & drop prices.' },
         allow('coupons.manage') && { id: 'coupons', label: 'Coupons', icon: Tag, count: coupons.length, description: 'Discount codes and their usage.' },
       ],
@@ -129,6 +131,7 @@ export const AdminDashboard: React.FC = () => {
         {activeTab === 'pickup-drop' && <AdminPickupDropTab m={m} />}
         {activeTab === 'bays' && <AdminBaysTab m={m} />}
         {activeTab === 'pricing' && <AdminPricingTab />}
+        {activeTab === 'catalog' && <AdminCatalogTab />}
         {activeTab === 'technicians' && <AdminTechniciansTab m={m} />}
         {activeTab === 'invoices' && <AdminInvoicesTab m={m} />}
         {activeTab === 'dues' && <AdminDuesTab m={m} />}

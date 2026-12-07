@@ -19,7 +19,9 @@ export const TIME_SLOTS = [
 ];
 
 // The price catalogue's brands first, then other common brands it has no model list for yet.
-const BRANDS = [...VEHICLE_DATABASE.map((b) => b.name), 'Mahindra', 'Kia', 'MG', 'Renault', 'Nissan', 'Jeep', 'Land Rover', 'Other'];
+const EXTRA_BRANDS = ['Mahindra', 'Kia', 'MG', 'Renault', 'Nissan', 'Jeep', 'Land Rover'];
+const brandOptions = (catalogBrands: string[]) => [...new Set([...catalogBrands, ...EXTRA_BRANDS]), 'Other'];
+const BRANDS = brandOptions(VEHICLE_DATABASE.map((b) => b.name));
 
 export const emptyQuickBooking = (): BookingFormData => ({
   fullName: '',
@@ -49,7 +51,8 @@ interface Props {
 
 /** The short booking form on the home page (name, phone, car, service, date). */
 export const QuickBookingForm: React.FC<Props> = ({ preselectedService, onBooked }) => {
-  const { services } = useCatalog();
+  const { services, brands } = useCatalog();
+  const brandNames = brandOptions(brands.map((b) => b.name));
   const [formData, setFormData] = useState<BookingFormData>(emptyQuickBooking);
   const [serviceId, setServiceId] = useState(() => resolvePreselected(preselectedService).serviceId);
   const [requested, setRequested] = useState<string | null>(() => resolvePreselected(preselectedService).requested);
@@ -127,7 +130,7 @@ export const QuickBookingForm: React.FC<Props> = ({ preselectedService, onBooked
         <QuickField id="booking-vehicle-brand" label="Car brand *" icon={Car}>
           <select id="booking-vehicle-brand" value={formData.vehicleBrand}
             onChange={(e) => set('vehicleBrand', e.target.value)} className={inputCls()}>
-            {BRANDS.map((b) => <option key={b} value={b} className="bg-[#1c1c1f]">{b}</option>)}
+            {brandNames.map((b) => <option key={b} value={b} className="bg-[#1c1c1f]">{b}</option>)}
           </select>
         </QuickField>
         <QuickField id="booking-vehicle-model-year" label="Car model & year *" icon={Car} error={errors.vehicleModel}>

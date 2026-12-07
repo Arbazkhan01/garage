@@ -26,6 +26,7 @@ PERMISSIONS: dict[str, tuple[str, str]] = {
     "invoices.view": ("Invoices (view)", "See all invoices and payments"),
     "invoices.manage": ("Invoices (edit)", "Generate invoices and record or verify payments"),
     "pricing.manage": ("Pricing", "Change service, add-on and pickup/drop prices"),
+    "catalog.manage": ("Catalogue", "Add, edit and hide car brands, models, variants, services and add-ons"),
     "coupons.manage": ("Coupons", "Create, edit and delete coupons"),
     "reviews.manage": ("Reviews", "Approve, hide and delete customer reviews"),
     "workshop.manage": ("Technicians & bays", "Edit technician details and bay status"),

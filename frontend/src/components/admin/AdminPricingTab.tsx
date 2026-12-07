@@ -114,7 +114,7 @@ export const AdminPricingTab = () => {
         </div>
       </section>
 
-      <AdminPriceCalculator services={catalog.services} />
+      <AdminPriceCalculator services={catalog.services} brands={catalog.brands} />
     </div>
   );
 };

@@ -1,8 +1,9 @@
-import { VEHICLE_DATABASE } from '../../data/vehicleData';
+import { useCatalog } from '../../services/catalogStore';
 import { type CustomerDashboardModel } from './useCustomerDashboard';
 
 export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) => {
   const { setShowAddVehicleModal, addVehicleDialogRef, newBrand, setNewBrand, newModel, setNewModel, newVariant, setNewVariant, newReg, setNewReg, newKm, setNewKm, newFuel, setNewFuel, handleAddVehicleSubmit, showAddVehicleModal } = m;
+  const { brands } = useCatalog();
   if (!showAddVehicleModal) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -24,14 +25,14 @@ export const CustomerAddVehicleModal = ({ m }: { m: CustomerDashboardModel }) =>
               value={newBrand}
               onChange={(e) => {
                 setNewBrand(e.target.value);
-                const b = VEHICLE_DATABASE.find((item) => item.name === e.target.value);
+                const b = brands.find((item) => item.name === e.target.value);
                 if (b && b.models.length > 0) {
                   setNewModel(b.models[0].name);
                 }
               }}
               className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#ff5500]/60"
             >
-              {VEHICLE_DATABASE.map((b) => (
+              {brands.map((b) => (
                 <option key={b.name} value={b.name}>
                   {b.name}
                 </option>

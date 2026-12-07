@@ -6,6 +6,8 @@ export interface VehicleVariant {
   fuelTypes: FuelType[];
   engineSize?: string;
   multiplier: number; // e.g. 1.0 for base, 1.15 for higher trim/performance
+  /** Hidden by the owner: no longer offered, but old cars with it still price. */
+  hidden?: boolean;
 }
 
 export interface VehicleModel {
@@ -13,6 +15,7 @@ export interface VehicleModel {
   category: VehicleCategory;
   image?: string;
   variants: VehicleVariant[];
+  hidden?: boolean;
 }
 
 export interface VehicleBrand {
@@ -21,6 +24,8 @@ export interface VehicleBrand {
   category: VehicleCategory;
   logo?: string;
   models: VehicleModel[];
+  /** False when the owner hid the whole brand. Missing means shown. */
+  active?: boolean;
 }
 
 export interface CustomerVehicle {
@@ -57,6 +62,8 @@ export interface ServiceItem {
   basePricePremium?: number;
   basePriceLuxury?: number;
   isInspectionDependent?: boolean;
+  /** False when hidden (only the catalogue manager's list includes hidden services). */
+  active?: boolean;
 }
 
 export interface AddonOption {
@@ -68,6 +75,7 @@ export interface AddonOption {
   pricePremium: number;
   priceLuxury: number;
   duration?: string;
+  active?: boolean;
 }
 
 export type ServiceLifecycleStatus =
@@ -521,6 +529,7 @@ export type Permission =
   | 'invoices.view'
   | 'invoices.manage'
   | 'pricing.manage'
+  | 'catalog.manage'
   | 'coupons.manage'
   | 'reviews.manage'
   | 'workshop.manage'

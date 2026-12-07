@@ -1,6 +1,5 @@
 import { PriceBreakdown, VehicleCategory, Coupon } from '../types';
 import { CatalogStore } from './catalogStore';
-import { VEHICLE_DATABASE } from '../data/vehicleData';
 import { DataStore } from './dataStore';
 import { INITIAL_COUPONS } from '../data/pricingData';
 import { INITIAL_SERVICE_PACKAGES } from '../data/packageData';
@@ -15,7 +14,7 @@ export class PricingService {
   } {
     if (!brandName) return { category: 'premium', multiplier: 1.0 };
 
-    const brand = VEHICLE_DATABASE.find(
+    const brand = CatalogStore.brands.find(
       (b) => b.name.toLowerCase() === brandName.toLowerCase()
     );
 

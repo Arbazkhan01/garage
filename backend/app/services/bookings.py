@@ -4,7 +4,7 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import Booking, ServiceBay, Technician, User, utcnow
+from ..models import Addon, Booking, ServiceBay, Technician, User, utcnow
 from . import jobcards
 from .common import ServiceError, ist_now, log_action, notify_user
 from .pricing import calculate_pricing, get_service
@@ -92,6 +92,12 @@ def create_booking(db: Session, payload, user: User | None) -> Booking:
         )
 
     service = get_service(db, payload.service_id)
+    if not service.active:
+        raise ServiceError(f"{service.title} is not offered right now. Please choose another service.")
+    if payload.addon_ids:
+        hidden = db.scalars(select(Addon).where(Addon.id.in_(payload.addon_ids), Addon.active.is_(False))).all()
+        if hidden:
+            raise ServiceError(f"The add-on {hidden[0].title} is not offered right now. Please remove it.")
     price = calculate_pricing(
         db,
         service_id=payload.service_id,

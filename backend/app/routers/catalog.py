@@ -34,11 +34,13 @@ def get_service(service_id: str, db: Session = Depends(get_db)):
 
 @router.get("/addons")
 def list_addons(db: Session = Depends(get_db)):
-    return serialize_many(db.scalars(select(Addon).order_by(Addon.id)))
+    return serialize_many(db.scalars(select(Addon).where(Addon.active.is_(True)).order_by(Addon.id)))
 
 
 @router.get("/vehicle-brands")
 def list_brands(db: Session = Depends(get_db)):
+    """Every brand, hidden ones too, with `active` and per-model/variant `hidden` flags: the frontend prices
+    old cars from the full list and offers only the visible ones in its car pickers."""
     return serialize_many(db.scalars(select(VehicleBrand).order_by(VehicleBrand.name)))
 
 

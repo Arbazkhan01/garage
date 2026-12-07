@@ -59,19 +59,19 @@ export const ServicesPage: React.FC = () => {
             value={selectedBrand}
             onChange={(e) => {
               setSelectedBrand(e.target.value);
-              const b = VEHICLE_DATABASE.find((v) => v.name === e.target.value);
+              const b = catalog.brands.find((v) => v.name === e.target.value);
               if (b && b.models.length > 0) setSelectedModel(b.models[0].name);
             }}
             className={selectCls}
           >
-            {VEHICLE_DATABASE.map((b) => (
+            {catalog.brands.map((b) => (
               <option key={b.name} value={b.name} className="bg-[#141416]">
                 {b.name} ({b.category})
               </option>
             ))}
           </select>
           <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} className={selectCls}>
-            {VEHICLE_DATABASE.find((b) => b.name === selectedBrand)?.models.map((m) => (
+            {catalog.brands.find((b) => b.name === selectedBrand)?.models.map((m) => (
               <option key={m.name} value={m.name} className="bg-[#141416]">
                 {m.name}
               </option>

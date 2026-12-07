@@ -122,6 +122,117 @@ class SegmentPricesIn(CamelModel):
     luxury: int = Field(ge=0, le=MAX_PRICE)
 
 
+# ------------------------------------------------------------------ catalogue management (catalog.manage)
+VehicleCategory = Literal["economy", "premium", "luxury"]
+ServiceCategory = Literal["mechanical", "diagnostics", "detailing"]
+AddonCategory = Literal["engine", "climate", "wheels", "cleaning", "safety", "convenience"]
+def _strip_name(v: str) -> str:
+    v = (v or "").strip()
+    if not v:
+        raise ValueError("Name can't be empty")
+    return v
+
+
+def _unique(names: list[str], what: str) -> None:
+    seen: set[str] = set()
+    for n in names:
+        if n.lower() in seen:
+            raise ValueError(f"Two {what} are called '{n}'")
+        seen.add(n.lower())
+
+
+class VariantIn(CamelModel):
+    name: str = Field(min_length=1, max_length=80)
+    fuel_types: list[FuelType] = Field(min_length=1)
+    engine_size: Optional[str] = Field(default=None, max_length=40)
+    multiplier: float = Field(default=1.0, ge=0.5, le=10.0)
+    hidden: bool = False
+
+    _name = field_validator("name")(_strip_name)
+
+
+class ModelIn(CamelModel):
+    name: str = Field(min_length=1, max_length=80)
+    category: VehicleCategory
+    image: Optional[str] = Field(default=None, max_length=500)
+    variants: list[VariantIn] = Field(min_length=1)
+    hidden: bool = False
+
+    _name = field_validator("name")(_strip_name)
+
+    @model_validator(mode="after")
+    def _variants_unique(self):
+        _unique([v.name for v in self.variants], f"variants of {self.name}")
+        return self
+
+
+class BrandUpdateIn(CamelModel):
+    country: str = Field(default="", max_length=64)
+    category: VehicleCategory
+    logo: Optional[str] = Field(default=None, max_length=500)
+    models: list[ModelIn] = []
+    active: bool = True
+
+    @model_validator(mode="after")
+    def _models_unique(self):
+        _unique([m.name for m in self.models], "models")
+        return self
+
+
+class BrandIn(BrandUpdateIn):
+    name: str = Field(min_length=1, max_length=80)
+
+    _name = field_validator("name")(_strip_name)
+
+
+class CatalogServiceUpdateIn(CamelModel):
+    title: Optional[str] = Field(default=None, min_length=2, max_length=160)
+    category: Optional[ServiceCategory] = None
+    short_desc: Optional[str] = Field(default=None, max_length=500)
+    detailed_desc: Optional[str] = Field(default=None, max_length=5000)
+    duration: Optional[str] = Field(default=None, max_length=64)
+    icon_name: Optional[str] = Field(default=None, max_length=64)
+    image: Optional[str] = Field(default=None, max_length=500)
+    features: Optional[list[str]] = Field(default=None, max_length=20)
+    is_inspection_dependent: Optional[bool] = None
+    active: Optional[bool] = None
+
+
+class CatalogServiceIn(CamelModel):
+    title: str = Field(min_length=2, max_length=160)
+    category: ServiceCategory
+    short_desc: str = Field(default="", max_length=500)
+    detailed_desc: str = Field(default="", max_length=5000)
+    duration: str = Field(default="", max_length=64)
+    icon_name: str = Field(default="Wrench", max_length=64)
+    image: str = Field(default="", max_length=500)
+    features: list[str] = Field(default=[], max_length=20)
+    is_inspection_dependent: bool = False
+    base_price_economy: int = Field(default=0, ge=0, le=MAX_PRICE)
+    base_price_premium: int = Field(default=0, ge=0, le=MAX_PRICE)
+    base_price_luxury: int = Field(default=0, ge=0, le=MAX_PRICE)
+    active: bool = True
+
+
+class AddonUpdateIn(CamelModel):
+    title: Optional[str] = Field(default=None, min_length=2, max_length=160)
+    description: Optional[str] = Field(default=None, max_length=1000)
+    category: Optional[AddonCategory] = None
+    duration: Optional[str] = Field(default=None, max_length=64)
+    active: Optional[bool] = None
+
+
+class AddonIn(CamelModel):
+    title: str = Field(min_length=2, max_length=160)
+    description: str = Field(default="", max_length=1000)
+    category: AddonCategory
+    duration: Optional[str] = Field(default=None, max_length=64)
+    price_economy: int = Field(default=0, ge=0, le=MAX_PRICE)
+    price_premium: int = Field(default=0, ge=0, le=MAX_PRICE)
+    price_luxury: int = Field(default=0, ge=0, le=MAX_PRICE)
+    active: bool = True
+
+
 class PickupDropPricesIn(CamelModel):
     """Garage drop-off is always free; only the two pickup options have a price."""
     pickup_only: int = Field(ge=0, le=100_000)
