@@ -1,5 +1,5 @@
 import { Invoice, JobCard, JobStatus, QualityCheckAudit } from '../types';
-import { Api } from './apiClient';
+import { Api, saveFile } from './apiClient';
 import { DataStore } from './dataStore';
 
 type QCStatus = 'PASS' | 'FAIL' | 'NOT_CHECKED';
@@ -127,5 +127,26 @@ export class JobCardService {
 
   public static async cancelJob(jobCardId: string, reason?: string): Promise<JobCard> {
     return this.call<JobCard>(`${jobCardId}/cancel`, { reason });
+  }
+
+  /** The customer's vehicle receipt as a PDF. */
+  public static receiptPdf(jobCardId: string, jobCardNumber: string): Promise<File> {
+    return Api.pdf(`/api/job-cards/${jobCardId}/pdf`, `${jobCardNumber}.pdf`);
+  }
+
+  public static async downloadReceipt(jobCardId: string, jobCardNumber: string): Promise<void> {
+    saveFile(await this.receiptPdf(jobCardId, jobCardNumber));
+  }
+
+  /** The public link to the receipt PDF (opens without logging in). */
+  public static async receiptLink(jobCardId: string): Promise<string> {
+    const { token } = await Api.post<{ token: string }>(`/api/job-cards/${jobCardId}/share-link`);
+    return `${Api.baseUrl}/api/job-card-receipts/${token}`;
+  }
+
+  /** jobcards.manage: a fresh link; the old one stops working. */
+  public static async renewReceiptLink(jobCardId: string): Promise<string> {
+    const { token } = await Api.post<{ token: string }>(`/api/job-cards/${jobCardId}/share-link/renew`);
+    return `${Api.baseUrl}/api/job-card-receipts/${token}`;
   }
 }

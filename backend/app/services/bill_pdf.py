@@ -3,93 +3,23 @@
 One template for every way a bill leaves the garage: staff download, customer download and the shared link.
 Letterhead and footer come from `bill_settings` when the PDF is made; the GSTIN is the one the bill was made with.
 """
-from datetime import date
-from functools import lru_cache
-from pathlib import Path
-
-from fontTools.ttLib import TTFont
 from fastapi import Response
-from fpdf import FPDF
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import Invoice, Payment, Setting
 from . import bill_settings, billing
-from .common import inr
+from .pdf_kit import ACCENT, GREY, DocPdf as _BillPdf, day as _day, letterhead as _letterhead, pdf_response, rs as _rs, t as _t
 
-FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
-ACCENT = (255, 85, 0)
-GREY = (110, 110, 110)
 STAMPS = {"PAID": (22, 130, 70), "PAYMENT DUE": (200, 120, 0), "VOID": (200, 30, 30)}
 # Description, Qty, Rate, Amount (mm). A4 is 210 wide, 15 mm margins.
 COLS = (110, 15, 27, 28)
-
-
-@lru_cache(maxsize=1)
-def _glyphs() -> frozenset[int]:
-    """Characters the bundled font can draw; anything else (emoji, Devanagari) is left out instead of failing."""
-    return frozenset(TTFont(FONTS / "NotoSans-Regular.ttf").getBestCmap())
-
-
-def _t(value) -> str:
-    glyphs = _glyphs()
-    return "".join(ch for ch in str(value if value is not None else "") if ord(ch) in glyphs or ch == "\n").strip()
-
-
-def _rs(value) -> str:
-    amount = int(value or 0)
-    return ("-" if amount < 0 else "") + "₹" + inr(abs(amount))
 
 
 def _stamp(inv: Invoice) -> str:
     if inv.payment_status == "void":
         return "VOID"
     return "PAID" if inv.payment_status in ("paid", "settled") or (inv.remaining_amount or 0) <= 0 else "PAYMENT DUE"
-
-
-class _BillPdf(FPDF):
-    def __init__(self, footer_text: str):
-        super().__init__(format="A4")
-        self._footer_text = footer_text
-        self.add_font("Noto", "", str(FONTS / "NotoSans-Regular.ttf"))
-        self.add_font("Noto", "B", str(FONTS / "NotoSans-Bold.ttf"))
-        self.set_margins(15, 15, 15)
-        self.set_auto_page_break(True, margin=18)
-        self.set_title(footer_text)
-
-    def footer(self):
-        self.set_y(-12)
-        self.set_font("Noto", "", 7.5)
-        self.set_text_color(*GREY)
-        self.cell(0, 5, f"{self._footer_text} · Page {self.page_no()}/{{nb}}", align="C")
-
-
-def _letterhead(pdf: _BillPdf, s: dict, gstin: str | None) -> None:
-    pdf.set_text_color(20, 20, 20)
-    pdf.set_font("Noto", "B", 18)
-    pdf.multi_cell(0, 8, align="L", text=_t(s["businessName"]), new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Noto", "", 9)
-    pdf.set_text_color(*GREY)
-    for line in (s["tagline"], s["address"], " · ".join(x for x in (s["phone"], s["email"], s["website"]) if x)):
-        if _t(line):
-            pdf.multi_cell(0, 4.6, align="L", text=_t(line), new_x="LMARGIN", new_y="NEXT")
-    if gstin:
-        pdf.set_text_color(20, 20, 20)
-        pdf.set_font("Noto", "B", 9)
-        pdf.cell(0, 5, f"GSTIN: {gstin}", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(2)
-    pdf.set_draw_color(*ACCENT)
-    pdf.set_line_width(0.8)
-    pdf.line(15, pdf.get_y(), 195, pdf.get_y())
-    pdf.ln(4)
-
-
-def _day(value: str) -> str:
-    """'2026-12-07' -> '07 Dec 2026' (anything else is shown as stored)."""
-    try:
-        return date.fromisoformat((value or "")[:10]).strftime("%d %b %Y")
-    except ValueError:
-        return value
 
 
 def _heading(pdf: _BillPdf, inv: Invoice, gstin: str | None, stamp: str) -> None:
@@ -261,5 +191,4 @@ def render(db: Session, inv: Invoice) -> bytes:
 
 def response(db: Session, inv: Invoice, disposition: str) -> Response:
     """The PDF as an HTTP response: "attachment" (download) or "inline" (open in the browser)."""
-    return Response(render(db, inv), media_type="application/pdf",
-                    headers={"Content-Disposition": f'{disposition}; filename="{inv.invoice_number}.pdf"'})
+    return pdf_response(render(db, inv), inv.invoice_number, disposition)

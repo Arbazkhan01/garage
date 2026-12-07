@@ -1,5 +1,5 @@
 import { BillSettings, Booking, Invoice, InvoiceRefund } from '../types';
-import { Api, ApiError } from './apiClient';
+import { Api, saveFile } from './apiClient';
 import { DataStore } from './dataStore';
 
 /** Ways staff can record a payment taken at the workshop. */
@@ -84,30 +84,12 @@ export class InvoiceService {
   }
 
   /** The bill PDF (same file for staff, the customer and the shared link). */
-  public static async pdfFile(invoice: Invoice): Promise<File> {
-    let res: Response;
-    try {
-      res = await fetch(`${Api.baseUrl}/api/invoices/${invoice.id}/pdf`, { headers: { Authorization: `Bearer ${Api.getToken() ?? ''}` } });
-    } catch {
-      throw new ApiError('Cannot reach the server to make the PDF.', 0);
-    }
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      throw new ApiError(typeof body?.detail === 'string' ? body.detail : `Could not make the PDF (${res.status})`, res.status, body);
-    }
-    return new File([await res.blob()], `${invoice.invoiceNumber}.pdf`, { type: 'application/pdf' });
+  public static pdfFile(invoice: Invoice): Promise<File> {
+    return Api.pdf(`/api/invoices/${invoice.id}/pdf`, `${invoice.invoiceNumber}.pdf`);
   }
 
   public static async downloadPdf(invoice: Invoice): Promise<void> {
-    const file = await this.pdfFile(invoice);
-    const url = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveFile(await this.pdfFile(invoice));
   }
 
   /** The public link to this bill's PDF (opens without logging in). */

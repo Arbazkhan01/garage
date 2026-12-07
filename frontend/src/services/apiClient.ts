@@ -90,7 +90,34 @@ export const Api = {
   put: <T = any>(path: string, body: Json = {}) => request<T>('PUT', path, body),
   patch: <T = any>(path: string, body: Json = {}) => request<T>('PATCH', path, body),
   delete: <T = any>(path: string) => request<T>('DELETE', path),
+  /** A PDF from the API (with the login token) as a File named `fileName`. */
+  pdf: async (path: string, fileName: string): Promise<File> => {
+    const token = Api.getToken();
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    } catch {
+      throw new ApiError('Cannot reach the server to make the PDF.', 0);
+    }
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new ApiError(messageFrom(body, `Could not make the PDF (${res.status})`), res.status, body);
+    }
+    return new File([await res.blob()], fileName, { type: 'application/pdf' });
+  },
 };
+
+/** Save a file to the user's downloads. */
+export function saveFile(file: File): void {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 /** Human-readable message for any thrown value (for alerts / toasts). */
 export function errorMessage(err: unknown): string {

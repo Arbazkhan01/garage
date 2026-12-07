@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Clock, MessageSquare, User } from 'lucide-react'
 import { ServiceStatus } from '../../types';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { LIFECYCLE_STAGES } from '../../services/serviceStateMachine';
+import { JobCardShareButtons } from '../payment/JobCardShareButtons';
 import { type ServiceTrackerModel } from './useServiceTracker';
 
 const STAGES = LIFECYCLE_STAGES.filter((s) => s.status !== 'CANCELLED');
@@ -46,6 +47,12 @@ export const TrackerHeader = ({ m }: { m: ServiceTrackerModel }) => {
                 </span>
               )}
             </p>
+            {booking.jobCardId && booking.jobCardNumber && (
+              <div className="mt-3">
+                <JobCardShareButtons jobCardId={booking.jobCardId} jobCardNumber={booking.jobCardNumber}
+                  customerName={booking.customerName} customerPhone={booking.customerPhone} />
+              </div>
+            )}
           </div>
           <a
             href={`https://wa.me/${BRAND_INFO.whatsappNumber}?text=${encodeURIComponent(`Hi, I have a question about booking ${booking.id}`)}`}

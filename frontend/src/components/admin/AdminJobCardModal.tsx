@@ -1,8 +1,9 @@
 import { X } from 'lucide-react';
 import { type AdminDashboardModel } from './useAdminDashboard';
+import { JobCardShareButtons } from '../payment/JobCardShareButtons';
 
 export const AdminJobCardModal = ({ m }: { m: AdminDashboardModel }) => {
-  const { selectedJobCard, setSelectedJobCard, jobCardDialogRef } = m;
+  const { selectedJobCard, setSelectedJobCard, jobCardDialogRef, allowed } = m;
   if (!selectedJobCard) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -132,7 +133,9 @@ export const AdminJobCardModal = ({ m }: { m: AdminDashboardModel }) => {
           </div>
         )}
 
-        <div className="pt-4 border-t border-white/10 flex justify-end gap-3">
+        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <JobCardShareButtons jobCardId={selectedJobCard.id} jobCardNumber={selectedJobCard.jobCardNumber}
+            customerName={selectedJobCard.customerName} customerPhone={selectedJobCard.customerPhone} staff canRenew={allowed.jobCards} />
           <button
             onClick={() => setSelectedJobCard(null)}
             className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-tech text-xs"

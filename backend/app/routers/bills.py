@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import require_permission
-from ..models import Invoice, User
+from ..models import Invoice, JobCard, User
 from ..ratelimit import rate_limit
 from ..schemas import BillSettingsIn
-from ..services import bill_pdf, bill_settings
+from ..services import bill_pdf, bill_settings, job_card_pdf
 
 router = APIRouter(prefix="/api", tags=["bills"])
 
@@ -32,6 +32,18 @@ def public_bill(token: str, db: Session = Depends(get_db)):
     if inv is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Bill not found")
     res = bill_pdf.response(db, inv, "inline")
+    res.headers["Cache-Control"] = "no-store"
+    res.headers["X-Robots-Tag"] = "noindex"
+    return res
+
+
+@router.get("/job-card-receipts/{token}", dependencies=[Depends(rate_limit("job-card-link", 30, 60))])
+def public_job_card_receipt(token: str, db: Session = Depends(get_db)):
+    """The job card receipt PDF for whoever holds the secret link. No login."""
+    jc = db.scalar(select(JobCard).where(JobCard.share_token == token)) if len(token) >= 20 else None
+    if jc is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Receipt not found")
+    res = job_card_pdf.response(db, jc, "inline")
     res.headers["Cache-Control"] = "no-store"
     res.headers["X-Robots-Tag"] = "noindex"
     return res

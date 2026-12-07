@@ -324,6 +324,8 @@ class JobCard(Base):
     photos: Mapped[list] = mapped_column(JSON, default=list)
     # When the technician's work ended (QC passed / marked complete); drives the performance stats.
     work_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    # Secret for the public receipt link (/api/job-card-receipts/<token>); made on first share, replaced by "New link".
+    share_token: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 

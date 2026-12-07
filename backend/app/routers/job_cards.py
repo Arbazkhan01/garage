@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -20,8 +22,8 @@ from ..schemas import (
     PhotoIn,
     QualityCheckIn,
 )
-from ..services import dues, jobcards
-from ..services.common import ServiceError
+from ..services import dues, job_card_pdf, jobcards
+from ..services.common import ServiceError, log_action
 from ..services.state_machine import can_transition, is_known_status, normalize_status
 from ..utils import serialize, serialize_many
 
@@ -63,6 +65,32 @@ def list_job_cards(
 @router.get("/{ref}")
 def get_job_card(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return serialize(_get(db, user, ref))
+
+
+@router.get("/{ref}/pdf")
+def job_card_pdf_download(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The customer's vehicle receipt as a PDF (anyone who may see the job card)."""
+    return job_card_pdf.response(db, _get(db, user, ref), "attachment")
+
+
+@router.post("/{ref}/share-link")
+def job_card_share_link(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    jc = _get(db, user, ref)
+    if not jc.share_token:
+        jc.share_token = secrets.token_urlsafe(24)
+        db.commit()
+    return {"token": jc.share_token}
+
+
+@router.post("/{ref}/share-link/renew")
+def renew_job_card_share_link(ref: str, staff: User = Depends(require_permission("jobcards.manage")), db: Session = Depends(get_db)):
+    """A fresh receipt link; the old one stops working."""
+    jc = _get(db, staff, ref)
+    jc.share_token = secrets.token_urlsafe(24)
+    log_action(db, staff.role, staff.name, "RENEW_JOB_CARD_LINK", f"New share link for job card {jc.job_card_number}",
+               user_id=staff.id, entity="JobCard", entity_id=jc.id)
+    db.commit()
+    return {"token": jc.share_token}
 
 
 @router.get("/{ref}/quality-checks")
