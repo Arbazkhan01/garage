@@ -1,3 +1,4 @@
+import secrets
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -27,7 +28,7 @@ from ..services import bookings as booking_service
 from ..services import advances as advance_rules
 from ..services import dues, insurance
 from ..services import invoices as invoice_service
-from ..services import jobcards
+from ..services import jobcards, quotation_pdf
 from ..services.common import ServiceError, js_round, log_action, new_id, notify_admins, notify_user
 from ..services.state_machine import allowed_transitions, is_known_status, normalize_status
 from ..utils import serialize, serialize_many
@@ -333,6 +334,39 @@ def get_quotation(booking_id: str, user: User = Depends(get_current_user), db: S
     if quote is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No quotation for this booking yet")
     return serialize(quote)
+
+
+def _quote_for(db: Session, user: User, booking_id: str) -> Quotation:
+    booking = _load(db, user, booking_id)
+    quote = db.scalar(select(Quotation).where(Quotation.booking_id == booking.id))
+    if quote is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No quotation for this booking yet")
+    return quote
+
+
+@router.get("/{booking_id}/quotation/pdf")
+def quotation_pdf_file(booking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return quotation_pdf.response(db, _quote_for(db, user, booking_id), "attachment")
+
+
+@router.post("/{booking_id}/quotation/share-link")
+def quotation_share_link(booking_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    quote = _quote_for(db, user, booking_id)
+    if not quote.share_token:
+        quote.share_token = secrets.token_urlsafe(24)
+        db.commit()
+    return {"token": quote.share_token}
+
+
+@router.post("/{booking_id}/quotation/share-link/renew")
+def renew_quotation_share_link(booking_id: str, staff: User = Depends(require_permission("bookings.manage")), db: Session = Depends(get_db)):
+    """A fresh quotation link; the old one stops working."""
+    quote = _quote_for(db, staff, booking_id)
+    quote.share_token = secrets.token_urlsafe(24)
+    log_action(db, staff.role, staff.name, "RENEW_QUOTATION_LINK", f"New share link for quotation {quote.quotation_number}",
+               user_id=staff.id, entity="Quotation", entity_id=quote.id)
+    db.commit()
+    return {"token": quote.share_token}
 
 
 @router.put("/{booking_id}/quotation")

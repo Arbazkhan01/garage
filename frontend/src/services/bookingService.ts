@@ -1,5 +1,5 @@
 import { Booking, InspectionReport, Invoice, Quotation, ServiceStatus, Technician, JobCard } from '../types';
-import { Api } from './apiClient';
+import { Api, saveFile } from './apiClient';
 import { DataStore } from './dataStore';
 
 export interface TrackingData {
@@ -129,5 +129,25 @@ export class BookingService {
     const quote = await Api.post<Quotation>(`/api/bookings/${bookingId}/quotation/respond`, { status, customerNotes });
     await DataStore.refresh();
     return quote;
+  }
+
+  public static quotationPdf(bookingId: string, quotationNumber: string): Promise<File> {
+    return Api.pdf(`/api/bookings/${bookingId}/quotation/pdf`, `${quotationNumber}.pdf`);
+  }
+
+  public static async downloadQuotation(bookingId: string, quotationNumber: string): Promise<void> {
+    saveFile(await this.quotationPdf(bookingId, quotationNumber));
+  }
+
+  /** The public link to the quotation PDF (opens without logging in). */
+  public static async quotationLink(bookingId: string): Promise<string> {
+    const { token } = await Api.post<{ token: string }>(`/api/bookings/${bookingId}/quotation/share-link`);
+    return `${Api.baseUrl}/api/quotations/${token}`;
+  }
+
+  /** bookings.manage: a fresh link; the old one stops working. */
+  public static async renewQuotationLink(bookingId: string): Promise<string> {
+    const { token } = await Api.post<{ token: string }>(`/api/bookings/${bookingId}/quotation/share-link/renew`);
+    return `${Api.baseUrl}/api/quotations/${token}`;
   }
 }

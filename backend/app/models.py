@@ -285,6 +285,7 @@ class Quotation(Base):
     total: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(24), default="pending")
     customer_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    share_token: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, unique=True, index=True)
 
 
 class JobCard(Base):

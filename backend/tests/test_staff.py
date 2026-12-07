@@ -132,6 +132,7 @@ def test_staff_without_permissions_is_denied_everywhere(client, admin):
         ("GET", "/api/payments/config"),  # public: which payment options are on
         ("GET", "/api/bills/{token}"),  # public: a bill for whoever holds its secret link
         ("GET", "/api/job-card-receipts/{token}"),  # public: a job card receipt for whoever holds its secret link
+        ("GET", "/api/quotations/{token}"),  # public: a quotation for whoever holds its secret link
     }
     leaks, checked = [], 0
     # The OpenAPI schema lists every endpoint (app.routes doesn't flatten included routers in this FastAPI version).

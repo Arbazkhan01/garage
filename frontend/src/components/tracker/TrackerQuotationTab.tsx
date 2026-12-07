@@ -1,8 +1,14 @@
 import { CheckCircle2, Check } from 'lucide-react';
+import { BookingService } from '../../services/bookingService';
+import { can } from '../../services/permissions';
+import { QuotationShareButtons } from '../payment/QuotationShareButtons';
 import { type ServiceTrackerModel } from './useServiceTracker';
 
 export const TrackerQuotationTab = ({ m }: { m: ServiceTrackerModel }) => {
-  const { quotation, setActiveTab, quoteSuccessMsg, setShowChangeModal, handleApproveQuotation } = m;
+  const { quotation, booking, currentUser, setActiveTab, quoteSuccessMsg, setShowChangeModal, handleApproveQuotation } = m;
+  const staff = can(currentUser, 'bookings.manage', 'jobcards.manage');
+  // The tracking API leaves the phone out; staff have it in their own bookings list.
+  const phone = staff && booking ? BookingService.getBookingById(booking.id)?.customerPhone : undefined;
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -13,6 +19,13 @@ export const TrackerQuotationTab = ({ m }: { m: ServiceTrackerModel }) => {
           <p className="text-sm text-neutral-400">
             Parts and labour the workshop recommends after the inspection. Work starts once you approve.
           </p>
+          {booking && quotation?.quotationNumber && (
+            <div className="mt-3">
+              <QuotationShareButtons bookingId={booking.id} quotationNumber={quotation.quotationNumber} total={quotation.total}
+                customerName={booking.customerName} customerPhone={phone}
+                staff={staff} canRenew={can(currentUser, 'bookings.manage')} />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
