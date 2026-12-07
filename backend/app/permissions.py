@@ -38,6 +38,7 @@ PERMISSIONS: dict[str, tuple[str, str]] = {
     "credit.approve": ("Credit approval", "Approve letting a car go with money still owed"),
     "invoices.void": ("Void bills & refunds", "Cancel a wrong bill (a fresh one is made at once) and record money given back to customers"),
     "discounts.approve": ("Big discounts", "Give any discount on a bill (others are held to the owner's % limit) and set that limit"),
+    "bills.setup": ("Bill letterhead & GSTIN", "Change the bill's letterhead, footer and GSTIN"),
 }
 
 # Holding the key on the left also grants the keys on the right.

@@ -130,6 +130,7 @@ def test_staff_without_permissions_is_denied_everywhere(client, admin):
         ("GET", "/api/services"), ("GET", "/api/addons"), ("GET", "/api/vehicle-brands"), ("GET", "/api/packages"),
         ("GET", "/api/offers"), ("GET", "/api/coupons"), ("GET", "/api/reviews"), ("GET", "/api/settings"), ("GET", "/api/bookings/availability"),
         ("GET", "/api/payments/config"),  # public: which payment options are on
+        ("GET", "/api/bills/{token}"),  # public: a bill for whoever holds its secret link
     }
     leaks, checked = [], 0
     # The OpenAPI schema lists every endpoint (app.routes doesn't flatten included routers in this FastAPI version).
@@ -198,10 +199,10 @@ def test_staff_can_work_a_job_with_jobcards_permission(client, admin):
 def test_permission_presets_endpoint(client, admin):
     data = client.get("/api/admin/permissions", headers=admin).json()
     keys = {p["key"] for p in data["permissions"]}
-    assert "bookings.manage" in keys and "audit.view" in keys and len(keys) == 20
+    assert "bookings.manage" in keys and "audit.view" in keys and len(keys) == 21
     presets = {p["id"]: set(p["permissions"]) for p in data["presets"]}
     assert presets["accountant"] == {"invoices.manage", "reports.view"}
-    assert "pricing.manage" not in presets["manager"] and "catalog.manage" not in presets["manager"] and "workshop.setup" not in presets["manager"] and "audit.view" not in presets["manager"]
+    assert "pricing.manage" not in presets["manager"] and "catalog.manage" not in presets["manager"] and "workshop.setup" not in presets["manager"] and "bills.setup" not in presets["manager"] and "audit.view" not in presets["manager"]
 
 
 def test_mutations_with_real_ids_need_the_right_permission(client, admin):

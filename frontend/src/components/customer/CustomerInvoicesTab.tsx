@@ -1,6 +1,7 @@
 import { type CustomerDashboardModel } from './useCustomerDashboard';
 import { isClosed } from '../../services/paymentService';
 import { InsuranceLine } from '../payment/InsuranceLine';
+import { BillShareButtons } from '../payment/BillShareButtons';
 
 export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
   const { navigate, invoices, setPayingInvoice } = m;
@@ -35,7 +36,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
               </div>
 
               <h3 className="font-semibold text-base text-white">{inv.vehicleDetails}</h3>
-              <p className="text-xs text-neutral-400 font-mono">Reg: {inv.vehicleReg || 'MH 12 AB 1234'}</p>
+              {inv.vehicleReg && <p className="text-xs text-neutral-400 font-mono">Reg: {inv.vehicleReg}</p>}
 
               <div className="mt-4 pt-3 border-t border-white/5 space-y-1 text-xs">
                 <div className="flex justify-between text-neutral-400">
@@ -53,6 +54,7 @@ export const CustomerInvoicesTab = ({ m }: { m: CustomerDashboardModel }) => {
               </div>
             </div>
 
+            <BillShareButtons invoice={inv} />
             <div className="flex items-center gap-2 pt-3 border-t border-white/10">
               {!isClosed(inv) ? (
                 <button

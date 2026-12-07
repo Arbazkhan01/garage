@@ -86,6 +86,5 @@ def get_settings() -> Settings:
 
 # Business constants (mirrors the frontend's hard-coded values)
 GST_RATE = 0.18
-GSTIN = "27AAACT2026Q1Z5"
 SAC_CODE = "998714"
 DEFAULT_LABOUR_RATE_PER_HOUR = 950

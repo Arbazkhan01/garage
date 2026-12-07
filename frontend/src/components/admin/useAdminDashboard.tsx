@@ -372,6 +372,7 @@ export function useAdminDashboard() {
     credit: can(me, 'credit.approve'),
     voidBills: can(me, 'invoices.void'),
     bigDiscounts: can(me, 'discounts.approve'),
+    billsSetup: can(me, 'bills.setup'),
   };
 
   return {

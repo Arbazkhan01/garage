@@ -3,7 +3,7 @@ from typing import Any, Iterable
 
 from sqlalchemy import inspect as sa_inspect
 
-_HIDDEN = {"password_hash", "token_version"}
+_HIDDEN = {"password_hash", "token_version", "share_token"}
 
 
 def to_camel(name: str) -> str:

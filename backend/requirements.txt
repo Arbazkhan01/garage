@@ -9,7 +9,9 @@ pydantic-settings>=2.3
 PyJWT>=2.8
 bcrypt>=4.1
 python-multipart>=0.0.9
+fpdf2>=2.8             # bill PDFs (services/bill_pdf.py)
 
 # tests
 pytest>=8.0
 httpx>=0.27
+pypdf>=4.0              # reads bill PDFs in tests

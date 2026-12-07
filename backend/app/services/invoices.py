@@ -6,9 +6,10 @@ from datetime import timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from ..config import GSTIN, SAC_CODE
+from ..config import SAC_CODE
 from ..models import Booking, Invoice, JobCard, Payment, Quotation, utcnow
 from ..utils import iso
+from . import bill_settings
 from .common import ServiceError, inr, js_round, log_action, new_id, notify_admins, notify_user
 
 
@@ -79,7 +80,7 @@ def create_from_booking(db: Session, booking: Booking, quiet: bool = False) -> I
         discount=discount,
         coupon_code=pb.get("couponCode"),
         gst=gst_total, cgst=cgst, sgst=sgst,
-        gstin=GSTIN, sac_code=SAC_CODE,
+        gstin=bill_settings.gstin(db) or None, sac_code=SAC_CODE,
         total=total, paid_amount=0, remaining_amount=total,
         payment_status="pending",
     )
@@ -130,7 +131,7 @@ def create_from_job_card(db: Session, jc: JobCard, quiet: bool = False) -> Invoi
         vehicle_details=f"{jc.vehicle_brand} {jc.vehicle_model} {jc.vehicle_variant}",
         vehicle_reg=jc.vehicle_reg_number,
         items=items, subtotal=subtotal, discount=0,
-        gst=gst, cgst=cgst, sgst=sgst, gstin=GSTIN, sac_code=SAC_CODE,
+        gst=gst, cgst=cgst, sgst=sgst, gstin=bill_settings.gstin(db) or None, sac_code=SAC_CODE,
         total=total, paid_amount=0, remaining_amount=total,
         payment_status="pending",
     )

@@ -1,0 +1,37 @@
+"""Bill letterhead, footer and GSTIN settings, and the public bill link."""
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..deps import require_permission
+from ..models import Invoice, User
+from ..ratelimit import rate_limit
+from ..schemas import BillSettingsIn
+from ..services import bill_pdf, bill_settings
+
+router = APIRouter(prefix="/api", tags=["bills"])
+
+
+@router.get("/bill-settings")
+def get_bill_settings(staff: User = Depends(require_permission("invoices.view", "bills.setup")), db: Session = Depends(get_db)):
+    return bill_settings.get(db)
+
+
+@router.put("/bill-settings")
+def put_bill_settings(body: BillSettingsIn, owner: User = Depends(require_permission("bills.setup")), db: Session = Depends(get_db)):
+    saved = bill_settings.save(db, body, owner)
+    db.commit()
+    return saved
+
+
+@router.get("/bills/{token}", dependencies=[Depends(rate_limit("bill-link", 30, 60))])
+def public_bill(token: str, db: Session = Depends(get_db)):
+    """The bill PDF for whoever holds the secret link (sent to the customer on WhatsApp). No login."""
+    inv = db.scalar(select(Invoice).where(Invoice.share_token == token)) if len(token) >= 20 else None
+    if inv is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bill not found")
+    res = bill_pdf.response(db, inv, "inline")
+    res.headers["Cache-Control"] = "no-store"
+    res.headers["X-Robots-Tag"] = "noindex"
+    return res

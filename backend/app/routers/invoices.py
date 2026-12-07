@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -9,8 +11,8 @@ from ..models import Invoice, InvoiceWaiver, JobCard, Payment, User
 from ..permissions import CUSTOMER, has_permission
 from ..config import get_settings
 from ..schemas import DiscountIn, DueRequestIn, PayInvoiceIn, RefundIn, UpiClaimIn, VoidInvoiceIn, WaiveIn
-from ..services import billing, dues, insurance, invoices, mailer, razorpay
-from ..services.common import ServiceError
+from ..services import bill_pdf, billing, dues, insurance, invoices, mailer, razorpay
+from ..services.common import ServiceError, log_action
 from ..utils import serialize, serialize_many
 
 router = APIRouter(prefix="/api/invoices", tags=["invoices"])
@@ -146,6 +148,33 @@ def request_due_approval(ref: str, body: DueRequestIn, background: BackgroundTas
         for to in dues.approver_emails(db):
             background.add_task(mailer.send, to, *dues.request_email(approval, inv))
     return serialize(approval)
+
+
+# ------------------------------------------------------------------ bill PDF and share link (services/bill_pdf.py)
+@router.get("/{ref}/pdf")
+def invoice_pdf(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return bill_pdf.response(db, _get(db, user, ref), "attachment")
+
+
+@router.post("/{ref}/share-link")
+def share_link(ref: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The secret for the public bill link, made the first time anyone shares this bill."""
+    inv = _get(db, user, ref)
+    if not inv.share_token:
+        inv.share_token = secrets.token_urlsafe(24)
+        db.commit()
+    return {"token": inv.share_token}
+
+
+@router.post("/{ref}/share-link/renew")
+def renew_share_link(ref: str, staff: User = Depends(require_permission("invoices.manage")), db: Session = Depends(get_db)):
+    """A fresh link; the old one stops working (e.g. it went to the wrong person)."""
+    inv = _get(db, staff, ref)
+    inv.share_token = secrets.token_urlsafe(24)
+    log_action(db, staff.role, staff.name, "RENEW_BILL_LINK", f"New share link for bill {inv.invoice_number}",
+               user_id=staff.id, entity="Invoice", entity_id=inv.id)
+    db.commit()
+    return {"token": inv.share_token}
 
 
 # ------------------------------------------------------------------ owner corrections (services/billing.py)

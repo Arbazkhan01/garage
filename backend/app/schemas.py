@@ -625,6 +625,43 @@ class DiscountRulesIn(CamelModel):
     staff_max_percent: int = Field(ge=0, le=100)
 
 
+GSTIN_PATTERN = r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]"
+
+
+class BillSettingsIn(CamelModel):
+    """The bill's letterhead, footer and GSTIN (bills.setup). Empty fields fall back to the garage details."""
+    business_name: str = Field(min_length=1, max_length=120)
+    tagline: str = Field(default="", max_length=160)
+    address: str = Field(default="", max_length=400)
+    phone: str = Field(default="", max_length=40)
+    email: str = Field(default="", max_length=190)
+    website: str = Field(default="", max_length=190)
+    gstin: str = Field(default="", max_length=20)
+    footer_lines: list[str] = Field(default=[], max_length=6)
+    signature_text: str = Field(default="", max_length=120)
+
+    @field_validator("business_name", "tagline", "address", "phone", "email", "website", "signature_text")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("gstin")
+    @classmethod
+    def _gstin(cls, v: str) -> str:
+        v = v.strip().upper()
+        if v and not re.fullmatch(GSTIN_PATTERN, v):
+            raise ValueError("GSTIN must be 15 characters, e.g. 27ABCDE1234F1Z5")
+        return v
+
+    @field_validator("footer_lines")
+    @classmethod
+    def _footer(cls, v: list[str]) -> list[str]:
+        lines = [line.strip() for line in v if line.strip()]
+        if any(len(line) > 160 for line in lines):
+            raise ValueError("Each footer line can be up to 160 characters")
+        return lines
+
+
 class WaiveIn(CamelModel):
     """Owner lets part of a bill's balance go (settlement)."""
     amount: int = Field(ge=1)

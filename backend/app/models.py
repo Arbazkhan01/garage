@@ -389,6 +389,8 @@ class Invoice(Base):
     voided_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     void_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     replaced_by: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    # Secret for the public bill link (/api/bills/<token>); made on first share, replaced by "New link".
+    share_token: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, unique=True, index=True)
 
 
 class Refund(Base):

@@ -1,7 +1,11 @@
-import { CheckCircle2, ShieldCheck, Download, CreditCard, Printer } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, CreditCard } from 'lucide-react';
 import { BRAND_INFO } from '../../data/automotiveData';
 import { type ServiceTrackerModel } from './useServiceTracker';
 import { InsuranceLine } from '../payment/InsuranceLine';
+import { BillShareButtons } from '../payment/BillShareButtons';
+
+/** Bills made before the owner could set a GSTIN carry this placeholder; it is never shown. */
+const PLACEHOLDER_GSTIN = '27AAACT2026Q1Z5';
 
 export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
   const { invoice, setShowPaymentModal, invoicePaid, remainingBalance, activeTab } = m;
@@ -22,18 +26,14 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
               {invoice.paymentStatus === 'settled' ? 'Settled' : invoicePaid ? 'Paid' : 'Payment due'}
             </span>
           </div>
-          <p className="text-xs text-neutral-400 mt-1">
-            GSTIN: <strong>{invoice.gstin || '27AAACT2026Q1Z5'}</strong> • SAC Code: <strong>{invoice.sacCode || '998714'}</strong> (Automotive Maintenance Services)
-          </p>
+          {invoice.gstin && invoice.gstin !== PLACEHOLDER_GSTIN && (
+            <p className="text-xs text-neutral-400 mt-1">
+              GSTIN: <strong>{invoice.gstin}</strong> • SAC Code: <strong>{invoice.sacCode || '998714'}</strong> (Automotive Maintenance Services)
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors"
-          >
-            <Printer className="w-4 h-4" />
-            <span>Print</span>
-          </button>
+          <BillShareButtons invoice={invoice} />
           {!invoicePaid && (
             <button
               onClick={() => setShowPaymentModal(true)}
@@ -163,17 +163,10 @@ export const TrackerInvoiceTab = ({ m }: { m: ServiceTrackerModel }) => {
             <div>
               <h3 className="text-white font-semibold text-sm">Invoice Settled in Full</h3>
               <p className="text-xs text-neutral-400">
-                Payment verified. {invoice?.transactionId && <>Transaction Ref: <strong className="font-mono text-emerald-400">{invoice.transactionId}</strong> • </>}12 Months Warranty Active.
+                Payment verified. {invoice?.transactionId && <>Transaction Ref: <strong className="font-mono text-emerald-400">{invoice.transactionId}</strong> • </>}Warranty: {BRAND_INFO.warranty}.
               </p>
             </div>
           </div>
-          <button
-            onClick={() => window.print()}
-            className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white font-tech text-xs transition-colors flex items-center gap-1.5"
-          >
-            <Download className="w-4 h-4" />
-            <span>Save PDF Receipt</span>
-          </button>
         </div>
       )}
     </div>

@@ -9,6 +9,8 @@ import { AdminVoidInvoiceModal } from './AdminVoidInvoiceModal';
 import { AdminRefundModal } from './AdminRefundModal';
 import { AdminDiscountModal } from './AdminDiscountModal';
 import { AdminDiscountRules } from './AdminDiscountRules';
+import { BillShareModal } from '../payment/BillShareModal';
+import { AdminBillLetterhead } from './AdminBillLetterhead';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 /** A discount can only go on a bill nobody has paid towards yet (the server checks the same). */
@@ -24,9 +26,11 @@ export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
   const [voiding, setVoiding] = useState<Invoice | null>(null);
   const [refunding, setRefunding] = useState<Invoice | null>(null);
   const [discounting, setDiscounting] = useState<Invoice | null>(null);
+  const [sharing, setSharing] = useState<Invoice | null>(null);
   return (
     <div className="bg-[#121214] border border-white/[0.06] rounded-xl p-4 sm:p-6 space-y-6">
       <h2 className="sr-only">Invoices</h2>
+      {allowed.billsSetup && <AdminBillLetterhead />}
       {allowed.bigDiscounts && <AdminDiscountRules />}
       <AdminPaymentQueue canManage={allowed.invoices} invoices={invoices} />
 
@@ -81,6 +85,9 @@ export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
                     >
                       View
                     </button>
+                    <button onClick={() => setSharing(inv)} aria-label={`PDF and share for ${inv.invoiceNumber}`} className={`text-white ${link}`}>
+                      PDF / Share
+                    </button>
                     {allowed.invoices && balanceDue(inv) > 0 && (
                       <button onClick={() => setRecording(inv)} aria-label={`Record a counter payment for ${inv.invoiceNumber}`}
                         className="text-emerald-400 hover:underline font-tech text-[11px] whitespace-nowrap">
@@ -119,6 +126,7 @@ export const AdminInvoicesTab = ({ m }: { m: AdminDashboardModel }) => {
       {waiving && <AdminWaiveModal invoiceId={waiving} onClose={() => setWaiving(null)} />}
       {voiding && <AdminVoidInvoiceModal invoice={voiding} onClose={() => setVoiding(null)} />}
       {refunding && <AdminRefundModal invoice={refunding} onClose={() => setRefunding(null)} />}
+      {sharing && <BillShareModal invoice={sharing} canRenew={allowed.invoices} onClose={() => setSharing(null)} />}
       {discounting && <AdminDiscountModal invoice={discounting} unlimited={allowed.bigDiscounts} onClose={() => setDiscounting(null)} />}
     </div>
   );

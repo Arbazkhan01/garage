@@ -564,7 +564,22 @@ export type Permission =
   /** Owner only by default: let a car go with money still owed (credit). */
   | 'credit.approve'
   | 'invoices.void'
-  | 'discounts.approve';
+  | 'discounts.approve'
+  | 'bills.setup';
+
+/** The bill's letterhead, footer and GSTIN (GET/PUT /api/bill-settings). Empty letterhead fields show the garage details. */
+export interface BillSettings {
+  businessName: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  /** Empty = the garage has no GSTIN; bills then say "Bill" instead of "Tax Invoice". */
+  gstin: string;
+  footerLines: string[];
+  signatureText: string;
+}
 
 export interface UserProfile {
   id: string;
