@@ -9,11 +9,12 @@ from sqlalchemy.orm import Session
 
 from ..models import Invoice, Payment, Setting
 from . import bill_settings, billing
-from .pdf_kit import ACCENT, GREY, DocPdf as _BillPdf, day as _day, letterhead as _letterhead, pdf_response, rs as _rs, t as _t
+from .pdf_kit import ACCENT, GREY, DocPdf as _BillPdf, company_sign, day as _day, letterhead as _letterhead, pdf_response, rs as _rs, t as _t
 
 STAMPS = {"PAID": (22, 130, 70), "PAYMENT DUE": (200, 120, 0), "VOID": (200, 30, 30)}
 # Description, Qty, Rate, Amount (mm). A4 is 210 wide, 15 mm margins.
 COLS = (110, 15, 27, 28)
+COLS_NO_QTY = (152, 0, 0, 28)  # the owner turned Qty and Rate off
 
 
 def _stamp(inv: Invoice) -> str:
@@ -61,31 +62,34 @@ def _customer(pdf: _BillPdf, inv: Invoice) -> None:
     pdf.ln(4)
 
 
-def _table_header(pdf: _BillPdf) -> None:
+def _table_header(pdf: _BillPdf, cols: tuple) -> None:
     pdf.set_fill_color(245, 245, 245)
     pdf.set_text_color(20, 20, 20)
     pdf.set_font("Noto", "B", 9)
-    for width, title, align in zip(COLS, ("Description", "Qty", "Rate", "Amount"), ("L", "R", "R", "R")):
-        pdf.cell(width, 7, title, align=align, fill=True)
+    for width, title, align in zip(cols, ("Description", "Qty", "Rate", "Amount"), ("L", "R", "R", "R")):
+        if width:
+            pdf.cell(width, 7, title, align=align, fill=True)
     pdf.ln(7)
     pdf.set_font("Noto", "", 9)
 
 
-def _items(pdf: _BillPdf, inv: Invoice) -> None:
-    _table_header(pdf)
+def _items(pdf: _BillPdf, inv: Invoice, qty_rate: bool) -> None:
+    cols = COLS if qty_rate else COLS_NO_QTY
+    _table_header(pdf, cols)
     for item in inv.items or []:
         text = _t(item.get("description")) or "-"
-        lines = pdf.multi_cell(COLS[0], 5, text, align="L", dry_run=True, output="LINES")
+        lines = pdf.multi_cell(cols[0], 5, text, align="L", dry_run=True, output="LINES")
         height = 5 * max(1, len(lines)) + 1.5
         if pdf.get_y() + height > pdf.page_break_trigger:
             pdf.add_page()
-            _table_header(pdf)
+            _table_header(pdf, cols)
         y = pdf.get_y()
-        pdf.multi_cell(COLS[0], 5, text, align="L", new_x="RIGHT", new_y="TOP")
-        pdf.set_xy(15 + COLS[0], y)
-        pdf.cell(COLS[1], 5, str(item.get("quantity", 1)), align="R")
-        pdf.cell(COLS[2], 5, _rs(item.get("rate", 0)), align="R")
-        pdf.cell(COLS[3], 5, _rs(item.get("amount", 0)), align="R")
+        pdf.multi_cell(cols[0], 5, text, align="L", new_x="RIGHT", new_y="TOP")
+        pdf.set_xy(15 + cols[0], y)
+        if qty_rate:
+            pdf.cell(cols[1], 5, str(item.get("quantity", 1)), align="R")
+            pdf.cell(cols[2], 5, _rs(item.get("rate", 0)), align="R")
+        pdf.cell(cols[3], 5, _rs(item.get("amount", 0)), align="R")
         pdf.set_xy(15, y + height)
         pdf.set_draw_color(230, 230, 230)
         pdf.set_line_width(0.2)
@@ -142,6 +146,7 @@ def _money_moves(pdf: _BillPdf, db: Session, inv: Invoice) -> None:
 
 
 def _closing(pdf: _BillPdf, db: Session, inv: Invoice, s: dict, brand: dict, stamp: str) -> None:
+    show = s["show"]["bill"]
     pdf.ln(4)
     pdf.set_text_color(20, 20, 20)
     pdf.set_font("Noto", "", 9)
@@ -154,18 +159,16 @@ def _closing(pdf: _BillPdf, db: Session, inv: Invoice, s: dict, brand: dict, sta
                        new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(20, 20, 20)
         pdf.set_font("Noto", "", 9)
-    elif stamp == "PAYMENT DUE" and brand.get("upiId"):
+    elif stamp == "PAYMENT DUE" and brand.get("upiId") and show["upi"]:
         pdf.multi_cell(0, 5, align="L", text=_t(f"Pay by UPI to {brand['upiId']} (mention bill {inv.invoice_number})."), new_x="LMARGIN", new_y="NEXT")
     for line in s["footerLines"]:
         pdf.multi_cell(0, 5, align="L", text=_t(line), new_x="LMARGIN", new_y="NEXT")
-    if s["signatureText"]:
-        pdf.ln(10)
-        pdf.set_x(120)
-        pdf.cell(75, 5, _t(s["signatureText"]), align="R", new_x="LMARGIN", new_y="NEXT")
+    if show["signature"]:
+        company_sign(pdf, s, bill_settings.images(db))
     pdf.ln(3)
     pdf.set_text_color(*GREY)
     pdf.set_font("Noto", "", 8)
-    if brand.get("warranty"):
+    if brand.get("warranty") and show["warranty"]:
         pdf.multi_cell(0, 4.5, align="L", text=_t(f"Workshop warranty on repairs: {brand['warranty']}."), new_x="LMARGIN", new_y="NEXT")
     pdf.multi_cell(0, 4.5, align="L", text="This is a computer-generated bill.", new_x="LMARGIN", new_y="NEXT")
 
@@ -182,9 +185,10 @@ def render(db: Session, inv: Invoice) -> bytes:
     _letterhead(pdf, s, gstin)
     _heading(pdf, inv, gstin, stamp)
     _customer(pdf, inv)
-    _items(pdf, inv)
+    _items(pdf, inv, s["show"]["bill"]["qtyRate"])
     _totals(pdf, inv)
-    _money_moves(pdf, db, inv)
+    if s["show"]["bill"]["payments"]:
+        _money_moves(pdf, db, inv)
     _closing(pdf, db, inv, s, brand, stamp)
     return bytes(pdf.output())
 

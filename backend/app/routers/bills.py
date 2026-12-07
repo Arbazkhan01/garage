@@ -7,7 +7,7 @@ from ..database import get_db
 from ..deps import require_permission
 from ..models import Invoice, JobCard, Quotation, User
 from ..ratelimit import rate_limit
-from ..schemas import BillSettingsIn
+from ..schemas import BillImageIn, BillSettingsIn
 from ..services import bill_pdf, bill_settings, job_card_pdf, quotation_pdf
 
 router = APIRouter(prefix="/api", tags=["bills"])
@@ -21,6 +21,21 @@ def get_bill_settings(staff: User = Depends(require_permission("invoices.view", 
 @router.put("/bill-settings")
 def put_bill_settings(body: BillSettingsIn, owner: User = Depends(require_permission("bills.setup")), db: Session = Depends(get_db)):
     saved = bill_settings.save(db, body, owner)
+    db.commit()
+    return saved
+
+
+@router.put("/bill-settings/images/{kind}")
+def put_bill_image(kind: str, body: BillImageIn, owner: User = Depends(require_permission("bills.setup")), db: Session = Depends(get_db)):
+    """Upload the company's signature or stamp (PNG/JPG); it is printed above the signatory line."""
+    saved = bill_settings.save_image(db, kind, body.image, owner)
+    db.commit()
+    return saved
+
+
+@router.delete("/bill-settings/images/{kind}")
+def delete_bill_image(kind: str, owner: User = Depends(require_permission("bills.setup")), db: Session = Depends(get_db)):
+    saved = bill_settings.delete_image(db, kind, owner)
     db.commit()
     return saved
 

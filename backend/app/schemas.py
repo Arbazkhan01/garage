@@ -628,6 +628,41 @@ class DiscountRulesIn(CamelModel):
 GSTIN_PATTERN = r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]"
 
 
+class BillShowBill(CamelModel):
+    qty_rate: bool = True
+    payments: bool = True
+    upi: bool = True
+    warranty: bool = True
+    signature: bool = True
+
+
+class BillShowJobCard(CamelModel):
+    complaint: bool = True
+    findings: bool = True
+    estimate: bool = True
+    signatures: bool = True
+
+
+class BillShowQuotation(CamelModel):
+    type_column: bool = True
+    notes: bool = True
+    how_to_approve: bool = True
+    estimate_note: bool = True
+    signature: bool = True
+
+
+class BillShowIn(CamelModel):
+    """Which parts each printed document shows (all on unless the owner turns them off)."""
+    bill: BillShowBill = Field(default_factory=BillShowBill)
+    job_card: BillShowJobCard = Field(default_factory=BillShowJobCard)
+    quotation: BillShowQuotation = Field(default_factory=BillShowQuotation)
+
+
+class BillImageIn(CamelModel):
+    """The company's signature or stamp as a data URL (PNG or JPEG, up to 500 KB)."""
+    image: str = Field(min_length=1, max_length=700_000)
+
+
 class BillSettingsIn(CamelModel):
     """The bill's letterhead, footer and GSTIN (bills.setup). Empty fields fall back to the garage details."""
     business_name: str = Field(min_length=1, max_length=120)
@@ -639,6 +674,7 @@ class BillSettingsIn(CamelModel):
     gstin: str = Field(default="", max_length=20)
     footer_lines: list[str] = Field(default=[], max_length=6)
     signature_text: str = Field(default="", max_length=120)
+    show: BillShowIn = Field(default_factory=BillShowIn)
 
     @field_validator("business_name", "tagline", "address", "phone", "email", "website", "signature_text")
     @classmethod

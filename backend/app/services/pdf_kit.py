@@ -1,5 +1,6 @@
 """Shared pieces of the printed documents (bill, job card receipt): A4 page with the Noto font, the owner's
 letterhead (from `bill_settings`), safe text, rupee amounts and the HTTP response."""
+import io
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -82,3 +83,27 @@ def letterhead(pdf: DocPdf, s: dict, gstin: str | None) -> None:
 def pdf_response(data: bytes, name: str, disposition: str) -> Response:
     """"attachment" (download) or "inline" (open in the browser), saved as <name>.pdf."""
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'{disposition}; filename="{name}.pdf"'})
+
+
+def sign_images(pdf: DocPdf, images: dict, x: float, bottom: float) -> None:
+    """The company stamp, then the signature, side by side in a 75 mm box whose lower edge is at `bottom`."""
+    if images.get("stamp"):
+        pdf.image(io.BytesIO(images["stamp"]), x=x, y=bottom - 20, w=28, h=20, keep_aspect_ratio=True)
+    if images.get("signature"):
+        pdf.image(io.BytesIO(images["signature"]), x=x + 31, y=bottom - 16, w=44, h=15, keep_aspect_ratio=True)
+
+
+def company_sign(pdf: DocPdf, s: dict, images: dict) -> None:
+    """Stamp and signature (if uploaded) above the signatory line, on the right. Nothing if neither is set."""
+    text = s["signatureText"] or ("Authorised signatory" if images else "")
+    if not text:
+        return
+    room = 30 if images else 16
+    if pdf.get_y() + room > pdf.page_break_trigger:
+        pdf.add_page()
+    pdf.ln(22 if images else 10)
+    sign_images(pdf, images, 120, pdf.get_y())
+    pdf.set_x(120)
+    pdf.set_text_color(*INK)
+    pdf.set_font("Noto", "", 9)
+    pdf.cell(75, 5, t(text), align="R", new_x="LMARGIN", new_y="NEXT")

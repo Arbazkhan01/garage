@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..models import Booking, JobCard
 from . import bill_settings
 from .common import js_round
-from .pdf_kit import GREY, INK, DocPdf, letterhead, pdf_response, rs, t
+from .pdf_kit import GREY, INK, DocPdf, letterhead, pdf_response, rs, sign_images, t
 
 GST_RATE = 0.18
 COLS = (125, 25, 30)  # Item, Qty/Hours, Amount
@@ -119,13 +119,14 @@ def _estimate(pdf: DocPdf, db: Session, jc: JobCard) -> None:
     pdf.ln(3)
 
 
-def _signatures(pdf: DocPdf, jc: JobCard) -> None:
-    if pdf.get_y() + 40 > pdf.page_break_trigger:
+def _signatures(pdf: DocPdf, jc: JobCard, images: dict) -> None:
+    if pdf.get_y() + 46 > pdf.page_break_trigger:
         pdf.add_page()
     pdf.set_font("Noto", "", 9)
     _para(pdf, "I have handed over the vehicle above for the work listed and agree to the estimate on this receipt.")
-    pdf.ln(14)
+    pdf.ln(22 if images else 14)
     y = pdf.get_y()
+    sign_images(pdf, images, 120, y - 1)
     pdf.set_draw_color(*GREY)
     pdf.set_line_width(0.3)
     pdf.line(15, y, 90, y)
@@ -151,11 +152,12 @@ def render(db: Session, jc: JobCard) -> bytes:
     letterhead(pdf, s, None)
     _heading(pdf, jc)
     _customer_and_car(pdf, jc)
-    if t(jc.customer_complaint):
+    show = s["show"]["jobCard"]
+    if t(jc.customer_complaint) and show["complaint"]:
         _label(pdf, "Customer's complaint")
         _para(pdf, jc.customer_complaint)
         pdf.ln(2)
-    if t(jc.technician_diagnosis):
+    if t(jc.technician_diagnosis) and show["findings"]:
         _label(pdf, "Our findings")
         _para(pdf, jc.technician_diagnosis)
         pdf.ln(2)
@@ -164,8 +166,10 @@ def render(db: Session, jc: JobCard) -> bytes:
         for item in jc.work_required:
             _para(pdf, f"• {item}")
         pdf.ln(2)
-    _estimate(pdf, db, jc)
-    _signatures(pdf, jc)
+    if show["estimate"]:
+        _estimate(pdf, db, jc)
+    if show["signatures"]:
+        _signatures(pdf, jc, bill_settings.images(db))
     pdf.set_font("Noto", "", 9)
     for line in s["footerLines"]:
         _para(pdf, line)

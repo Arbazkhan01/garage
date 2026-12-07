@@ -3,6 +3,8 @@ import type { BillSettings } from '../../types';
 import { reportError, showToast } from '../../services/apiClient';
 import { InvoiceService } from '../../services/invoiceService';
 import { cardCls, fieldCls, labelCls, primaryBtn } from './catalogUi';
+import { AdminPdfSwitches } from './AdminPdfSwitches';
+import { AdminSignStamp } from './AdminSignStamp';
 
 // Same check as the server (schemas.GSTIN_PATTERN).
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -17,7 +19,7 @@ const FIELDS: { key: TextField; id: string; label: string; max: number; placehol
   { key: 'signatureText', id: 'bill-signature', label: 'Signature line (optional)', max: 120, placeholder: 'e.g. For Car On Mechanic, Authorised signatory' },
 ];
 
-/** Owner (bills.setup): the bill PDF's letterhead, footer and GSTIN. Every bill PDF uses them from the next download. */
+/** Owner (bills.setup): letterhead, footer, GSTIN, sign and stamp, and what each PDF shows (bill, job card, quotation). */
 export const AdminBillLetterhead = () => {
   const [s, setS] = useState<BillSettings | null>(null);
   const [footer, setFooter] = useState('');
@@ -45,7 +47,7 @@ export const AdminBillLetterhead = () => {
       const saved = await InvoiceService.saveBillSettings({ ...s, footerLines });
       setS(saved);
       setFooter(saved.footerLines.join('\n'));
-      showToast('Bill letterhead saved');
+      showToast('PDF settings saved');
     } catch (err) {
       reportError(err);
     } finally {
@@ -55,8 +57,8 @@ export const AdminBillLetterhead = () => {
 
   return (
     <section aria-labelledby="bill-letterhead" className={cardCls}>
-      <h3 id="bill-letterhead" className="font-tech text-sm font-semibold text-white">Bill letterhead, footer & GSTIN</h3>
-      <p className="text-xs text-neutral-400">Shown on every bill PDF (downloads and shared links). Each bill keeps the GSTIN it was made with.</p>
+      <h3 id="bill-letterhead" className="font-tech text-sm font-semibold text-white">PDF letterhead, footer, signature & GSTIN</h3>
+      <p className="text-xs text-neutral-400">Used on every bill, job card and quotation PDF (downloads and shared links). Each bill keeps the GSTIN it was made with.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         {FIELDS.map((f) => (
           <div key={f.key}>
@@ -90,12 +92,23 @@ export const AdminBillLetterhead = () => {
         <div className="border-t-2 border-[#ff5500] my-2" />
         <p className="text-neutral-400 italic">... bill items and totals ...</p>
         {footerLines.map((l, i) => <p key={i}>{l}</p>)}
-        {s.signatureText && <p className="text-right pt-2">{s.signatureText}</p>}
+        {(s.signatureImage || s.stampImage) && (
+          <div className="flex justify-end items-end gap-2 pt-2">
+            {s.stampImage && <img src={s.stampImage} alt="" className="h-12 object-contain" />}
+            {s.signatureImage && <img src={s.signatureImage} alt="" className="h-9 object-contain" />}
+          </div>
+        )}
+        {(s.signatureText || s.signatureImage || s.stampImage) && (
+          <p className="text-right pt-1">{s.signatureText || 'Authorised signatory'}</p>
+        )}
       </div>
+
+      <AdminSignStamp s={s} onSaved={(saved) => setS({ ...s, signatureImage: saved.signatureImage, stampImage: saved.stampImage })} />
+      <AdminPdfSwitches show={s.show} onChange={(show) => set({ show })} />
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         {issue && <p role="status" className="text-xs text-amber-400 mr-auto">{issue}</p>}
-        <button type="button" onClick={save} disabled={!!issue || busy} className={primaryBtn}>{busy ? 'Saving...' : 'Save letterhead'}</button>
+        <button type="button" onClick={save} disabled={!!issue || busy} className={primaryBtn}>{busy ? 'Saving...' : 'Save letterhead and switches'}</button>
       </div>
     </section>
   );

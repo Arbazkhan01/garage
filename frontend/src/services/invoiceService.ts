@@ -110,6 +110,16 @@ export class InvoiceService {
   }
 
   public static saveBillSettings(settings: BillSettings): Promise<BillSettings> {
-    return Api.put<BillSettings>('/api/bill-settings', settings as unknown as Record<string, unknown>);
+    const { signatureImage: _sign, stampImage: _stamp, ...body } = settings;  // images go through their own endpoint
+    return Api.put<BillSettings>('/api/bill-settings', body as unknown as Record<string, unknown>);
+  }
+
+  /** bills.setup: the company's signature or stamp (PNG/JPG data URL, up to 500 KB). */
+  public static uploadBillImage(kind: 'signature' | 'stamp', image: string): Promise<BillSettings> {
+    return Api.put<BillSettings>(`/api/bill-settings/images/${kind}`, { image });
+  }
+
+  public static removeBillImage(kind: 'signature' | 'stamp'): Promise<BillSettings> {
+    return Api.delete<BillSettings>(`/api/bill-settings/images/${kind}`);
   }
 }

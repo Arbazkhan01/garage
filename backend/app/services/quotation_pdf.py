@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session
 
 from ..models import Booking, Quotation, Setting
 from . import bill_settings
-from .pdf_kit import GREY, INK, DocPdf, day, letterhead, pdf_response, rs, t
+from .pdf_kit import GREY, INK, DocPdf, company_sign, day, letterhead, pdf_response, rs, t
 
 COLS = (120, 30, 30)  # Item, Type, Amount
+COLS_NO_TYPE = (150, 0, 30)  # the owner turned the Type column off
 TYPES = {"parts": "Parts", "labour": "Labour", "addon": "Add-on"}
 STAMPS = {
     "pending": ("AWAITING APPROVAL", (200, 120, 0)),
@@ -58,29 +59,33 @@ def _customer_and_car(pdf: DocPdf, booking: Booking) -> None:
     pdf.ln(4)
 
 
-def _items(pdf: DocPdf, q: Quotation) -> None:
+def _items(pdf: DocPdf, q: Quotation, type_column: bool) -> None:
+    cols = COLS if type_column else COLS_NO_TYPE
+
     def header():
         pdf.set_fill_color(245, 245, 245)
         pdf.set_text_color(*INK)
         pdf.set_font("Noto", "B", 9)
-        for width, title, align in zip(COLS, ("Item", "Type", "Amount"), ("L", "L", "R")):
-            pdf.cell(width, 7, title, align=align, fill=True)
+        for width, title, align in zip(cols, ("Item", "Type", "Amount"), ("L", "L", "R")):
+            if width:
+                pdf.cell(width, 7, title, align=align, fill=True)
         pdf.ln(7)
         pdf.set_font("Noto", "", 9)
 
     header()
     for item in q.items or []:
         text = t(item.get("name")) or "-"
-        lines = pdf.multi_cell(COLS[0], 5, text, align="L", dry_run=True, output="LINES")
+        lines = pdf.multi_cell(cols[0], 5, text, align="L", dry_run=True, output="LINES")
         height = 5 * max(1, len(lines)) + 1.5
         if pdf.get_y() + height > pdf.page_break_trigger:
             pdf.add_page()
             header()
         y = pdf.get_y()
-        pdf.multi_cell(COLS[0], 5, text, align="L", new_x="RIGHT", new_y="TOP")
-        pdf.set_xy(15 + COLS[0], y)
-        pdf.cell(COLS[1], 5, TYPES.get(item.get("type"), t(item.get("type"))))
-        pdf.cell(COLS[2], 5, rs(item.get("cost", 0)), align="R")
+        pdf.multi_cell(cols[0], 5, text, align="L", new_x="RIGHT", new_y="TOP")
+        pdf.set_xy(15 + cols[0], y)
+        if type_column:
+            pdf.cell(cols[1], 5, TYPES.get(item.get("type"), t(item.get("type"))))
+        pdf.cell(cols[2], 5, rs(item.get("cost", 0)), align="R")
         pdf.set_xy(15, y + height)
     if pdf.get_y() + 26 > pdf.page_break_trigger:
         pdf.add_page()
@@ -104,17 +109,18 @@ def render(db: Session, q: Quotation) -> bytes:
     letterhead(pdf, s, None)
     _heading(pdf, q, booking)
     _customer_and_car(pdf, booking)
-    _items(pdf, q)
+    show = s["show"]["quotation"]
+    _items(pdf, q, show["typeColumn"])
     pdf.ln(4)
     pdf.set_text_color(*INK)
     pdf.set_font("Noto", "", 9.5)
-    if t(q.customer_notes):
+    if t(q.customer_notes) and show["notes"]:
         pdf.set_font("Noto", "B", 9)
         pdf.cell(0, 6, "Notes", new_x="LMARGIN", new_y="NEXT")
         pdf.set_font("Noto", "", 9.5)
         _para(pdf, q.customer_notes)
         pdf.ln(2)
-    if q.status in ("pending", "changes_requested"):
+    if q.status in ("pending", "changes_requested") and show["howToApprove"]:
         site = _site_url(db)
         where = f"{site}/service/{booking.id}" if site else f"your service tracker (booking {booking.id})"
         _para(pdf, f"To approve this quotation or ask for changes, open {where}, or reply to us on WhatsApp.")
@@ -122,9 +128,13 @@ def render(db: Session, q: Quotation) -> bytes:
     pdf.ln(2)
     for line in s["footerLines"]:
         _para(pdf, line)
-    pdf.set_text_color(*GREY)
-    pdf.set_font("Noto", "", 8)
-    _para(pdf, "This quotation is an estimate; the final bill follows the work actually done.", 4.5)
+    if show["signature"]:
+        company_sign(pdf, s, bill_settings.images(db))
+    if show["estimateNote"]:
+        pdf.ln(2)
+        pdf.set_text_color(*GREY)
+        pdf.set_font("Noto", "", 8)
+        _para(pdf, "This quotation is an estimate; the final bill follows the work actually done.", 4.5)
     return bytes(pdf.output())
 
 

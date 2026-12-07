@@ -579,6 +579,17 @@ export interface BillSettings {
   gstin: string;
   footerLines: string[];
   signatureText: string;
+  /** Which parts each PDF shows (all on by default). */
+  show: BillShow;
+  /** Uploaded company signature and stamp as PNG data URLs ('' = none). Saved through their own endpoint. */
+  signatureImage: string;
+  stampImage: string;
+}
+
+export interface BillShow {
+  bill: { qtyRate: boolean; payments: boolean; upi: boolean; warranty: boolean; signature: boolean };
+  jobCard: { complaint: boolean; findings: boolean; estimate: boolean; signatures: boolean };
+  quotation: { typeColumn: boolean; notes: boolean; howToApprove: boolean; estimateNote: boolean; signature: boolean };
 }
 
 export interface UserProfile {
